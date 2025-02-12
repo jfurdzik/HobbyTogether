@@ -13,6 +13,7 @@ const Profile = (props) => {
   const [favoriteColor, setFavoriteColor] = useState("");
   const [responseMessage, setResponseMessage] = useState("");
   const [picture, setPicture] = useState("");
+  const [bio, setBio] = useState("");
 
   // Replace componentDidMount for fetching data
   useEffect(() => {
@@ -38,6 +39,7 @@ const Profile = (props) => {
           setLastName(result.attributes.lastName || "");
           setFavoriteColor(result.attributes.favoritecolor || "");
           setPicture(result.attributes.picture || "");
+          setBio(result.attributes.bio || "");
         }
       })
       .catch((error) => {
@@ -70,6 +72,7 @@ const Profile = (props) => {
             lastName: lastName,
             favoritecolor: favoriteColor,
             picture: picture,
+            bio: bio,
           },
         }),
       }
@@ -157,9 +160,18 @@ const Profile = (props) => {
             value={favoriteColor}
           />
         </label>
+        <label>
+          Bio
+          <input
+            type="text"
+            onChange={(e) => setBio(e.target.value)}
+            value={bio}
+          />
+          </label>
         <input type="submit" value="submit" />
         <p>Username is : {username}</p>
         <p>Firstname is : {firstName}</p>
+        <p>Bio: {bio}</p>
         {responseMessage}
       </form>
     </>
