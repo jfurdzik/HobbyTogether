@@ -20,7 +20,7 @@ const Settings = () => {
 
   return (
     <div className="settings">
-      <p>Settings</p>
+      <p>Profile</p>
       <Profile userid={sessionStorage.getItem("user")} />
     </div>
   );
