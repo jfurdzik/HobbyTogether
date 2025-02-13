@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 // pull in the images for the menu items
 import postIcon from "../assets/post.svg";
 import friendIcon from "../assets/friends.svg";
-import settingIcon from "../assets/settings.svg";
+import settingsIcon from "../assets/settings.png";
 import helpIcon from "../assets/help.svg";
 import exitIcon from "../assets/exit.png";
 import groupIcon from "../assets/group.png";
@@ -26,6 +26,7 @@ const Navbar = ({ toggleModal, logout }) => {
               title="Posts"
             />
           </Link>
+          Posts
         </li>
         <li className="pm admin">
           <Link to="/friends">
@@ -36,16 +37,18 @@ const Navbar = ({ toggleModal, logout }) => {
               title="Friends"
             />
           </Link>
+          Friends
         </li>
         <li className="pm admin">
           <Link to="/settings">
             <img
-              src={settingIcon}
+              src={settingsIcon}
               className="sidenav-icon"
               alt="Settings"
               title="Settings"
             />
           </Link>
+          Profile
         </li>
         <li className="pm admin">
           <button
@@ -59,6 +62,7 @@ const Navbar = ({ toggleModal, logout }) => {
               title="Modal"
             />
           </button>
+          Help
         </li>
         <li className="pm admin">
           <button className="link-button" onClick={logout}>
@@ -69,6 +73,7 @@ const Navbar = ({ toggleModal, logout }) => {
               title="Logout"
             />
           </button>
+          Logout
         </li>
         <li className="pm admin">
           <Link to="/groups">
@@ -79,6 +84,7 @@ const Navbar = ({ toggleModal, logout }) => {
               title="groups"
             />
           </Link>
+          Groups
         </li>
       </ul>
     </div>

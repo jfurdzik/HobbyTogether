@@ -122,12 +122,10 @@ const Profile = (props) => {
   // as you type them.
   return (
     <>
-      <img src={picture} alt="picture" />
+    <div>
+      <img src={picture} alt="picture" style={{width: "500px", height: "500px"}}/>
+      </div>
       <form onSubmit={submitHandler} className="profileform">
-        <label>
-          Picture
-          <input type="file" accept="image/*" onChange={uploadPicture} />
-        </label>
         <label>
           Username
           <input
@@ -168,6 +166,10 @@ const Profile = (props) => {
             value={bio}
           />
           </label>
+          <label>
+          Picture
+          <input type="file" accept="image/*" onChange={uploadPicture} />
+        </label>
         <input type="submit" value="submit" />
         <p>Username is : {username}</p>
         <p>Firstname is : {firstName}</p>

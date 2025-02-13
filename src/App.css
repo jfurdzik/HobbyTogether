@@ -8,14 +8,14 @@
 }
 
 .App-header {
-  background-color: #7c2667;
+  background-color: #ffffff;
   min-height: 100vh;
   display: flex;
   flex-direction: row;
   align-items: flex-center;
   justify-content: center;
   font-size: calc(10px + 2vmin);
-  color: white;
+  color: rgb(0, 0, 0);
 }
 
 .deletePost{
@@ -48,9 +48,10 @@
 }
 
 .submitbutton{
-  background-color: blue;
+  background-color: #4A4E69;
   margin:10px;
   border-radius: 5px;
+  color: white;
 }
 
 .no-suggestions {
@@ -109,35 +110,58 @@
 
 .postlist {
   text-align: left;
-  background: blue;
+  background: #4A4E69;
   border-radius: 20px;
   padding:30px;
   margin:10px;
-
   width:60%;
   display: inline-flex;
 }
 
 .userlist {
   text-align: left;
-  background: blue;
+  background: #4A4E69;
   border-radius: 20px;
-  padding:30px;
-  margin:10px;
-  width:60%;
-  display: inline-flex;
+  padding: 30px;
+  margin: 10px auto;
+  width: 60%;
+  display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
+  align-items: center;
+  color: white;
+  max-width: 800px; /* Prevents it from stretching too much on large screens */
 }
 
-.comments{
-    background:white;
-    width:90%;
-    display:block;
-    border-radius: 20px;
-    padding:10px;
-    margin:10px;
-    color:black;
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .userlist {
+    width: 90%; /* Takes up more width on smaller screens */
+    flex-direction: column;
+    text-align: center;
+  }
 }
+
+.comments {
+  background: white;
+  width: 90%;
+  max-width: 800px; /* Prevents excessive stretching on large screens */
+  display: block;
+  border-radius: 20px;
+  padding: 10px;
+  margin: 10px auto; /* Centers the element */
+  color: black;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Adds subtle shadow for better visibility */
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+  .comments {
+      width: 95%; /* Increases width slightly for better use of space */
+      padding: 15px; /* Adds more padding for readability */
+  }
+}
+
 
 .commentlist {
   text-align: left;
@@ -369,7 +393,7 @@
 }
 
 .message__sender {
-  background-color: blue;
+  background-color: #4A4E69;
   max-width: 400px;
   padding: 8px;
   margin-left: auto;
