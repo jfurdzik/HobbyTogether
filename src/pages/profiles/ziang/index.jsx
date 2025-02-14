@@ -1,6 +1,6 @@
 import IconButton from "@mui/material/IconButton";
 import React from "react";
-import IMG64311 from './assets/IMG_0247.JPG';
+import IMG64311 from './assets/image.jpg';
 import icon2 from "./assets/icon-2.svg";
 import icon3 from "./assets/icon-3.svg";
 import icon4 from "./assets/icon-4.svg";
