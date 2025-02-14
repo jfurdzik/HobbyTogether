@@ -1,0 +1,112 @@
+.profile-page-ziang {
+    background-color: #fef7ff;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+  
+ 
+  
+  .profile-page-ziang .overlap-group {
+    height: 899px;
+    position: relative;
+    width: 913px;
+  }
+  
+
+  
+  .profile-page-ziang .top-app-bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 64px;
+    padding: 8px 12px;
+    width: 817px;
+  }
+  
+  
+  .profile-page-ziang .header {
+    display: flex;
+    gap: 24px;
+    padding: 8px 24px;
+    width: 817px;
+  }
+  
+  .profile-page-ziang .IMG {
+    height: 303.4px;
+    object-fit: cover;
+    width: 216px;
+  }
+  
+  .profile-page-ziang .text-column {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    gap: 24px;
+  }
+  
+  .profile-page-ziang .text-wrapper {
+    font-size: 24px;
+    line-height: 32px;
+  }
+  
+  .profile-page-ziang .supporting-text {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  
+ 
+  
+  
+  
+  .profile-page-ziang .group {
+    position: absolute;
+    top: 443px;
+    width: 836px;
+  }
+  
+  .profile-page-ziang .title-header {
+    display: flex;
+    align-items: center;
+    background-color: #ffffff;
+    padding: 8px 24px;
+    width: 836px;
+  }
+  
+  .profile-page-ziang .column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 0px 24px;
+    width: 836px;
+  }
+  
+  .profile-page-ziang .list-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  
+  .profile-page-ziang .text-and-image {
+    display: flex;
+    gap: 16px;
+  }
+  
+  .profile-page-ziang .image {
+    background-image: url('./assets/image.png');
+    background-size: cover;
+    border-radius: 16px;
+    height: 120px;
+    width: 120px;
+  }
+  
+  .profile-page-ziang .leading-trailing {
+    display: flex;
+    justify-content: space-between;
+  }
+  
+  .profile-page-ziang .leading {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
