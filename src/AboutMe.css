@@ -1,0 +1,12 @@
+.about-me {
+    @apply hidden 
+      sm:block /* Visible on small screens and larger */
+      absolute right-10 top-72 w-screen bg-pattern-2 bg-cover bg-center 
+      md:-right-0 xl:-top-20;
+  
+    max-width: 50%;
+    max-height: 50%;
+    aspect-ratio: 1 / 1; /* Ensures a square shape */
+    border-radius: 10%; /* Creates curved corners for the square */
+    overflow: hidden;
+  }
