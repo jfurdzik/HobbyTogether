@@ -15,6 +15,10 @@ import { io } from "socket.io-client";
 import AboutMe from "./Component/AboutMe";
 import { ProfilePageZiang } from "./pages/profiles/ziang/index";
 import { ProfilePageEric } from "./pages/profiles/eric/index";
+import { ProfilePageJen } from "./pages/profiles/Jen/index";
+import { ProfilePageJohn } from "./pages/profiles/John/index";
+import { ProfilePageMirna } from "./pages/profiles/Mirna/index";
+import {ProfileTeams} from "./Component/Team"
 
 
 // App.jsx is the starting point for the application.  This is the component called by index, which will be rendered when
@@ -117,6 +121,10 @@ function App() {
               <Route path="/aboutme" element={<AboutMe />} />
               <Route path="/ziang_chen" element={<ProfilePageZiang />} />
               <Route path="/eric_conroy" element={<ProfilePageEric />} />
+              <Route path="/jen_furdzik" element={<ProfilePageJen />} />
+              <Route path="/john_nguyen" element={<ProfilePageJohn />} />
+              <Route path="/mirna_ahmed" element={<ProfilePageMirna />} />
+              <Route path="/team" element={<ProfileTeams />} />
             </Routes>
           </div>
         </header>

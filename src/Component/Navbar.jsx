@@ -6,6 +6,7 @@ import postIcon from "../assets/post.svg";
 import friendIcon from "../assets/friends.svg";
 import settingsIcon from "../assets/settings.png";
 import helpIcon from "../assets/help.svg";
+import teamIcon from "../assets/team.svg";
 import exitIcon from "../assets/exit.png";
 import groupIcon from "../assets/group.png";
 
@@ -20,10 +21,10 @@ const Navbar = ({ toggleModal, logout }) => {
         <li className="pm admin student">
           <Link to="/">
             <img
-              src={postIcon}
-              className="sidenav-icon"
-              alt="Posts"
-              title="Posts"
+                src={postIcon}
+                className="sidenav-icon"
+                alt="Posts"
+                title="Posts"
             />
           </Link>
           Posts
@@ -31,10 +32,10 @@ const Navbar = ({ toggleModal, logout }) => {
         <li className="pm admin">
           <Link to="/friends">
             <img
-              src={friendIcon}
-              className="sidenav-icon"
-              alt="Friends"
-              title="Friends"
+                src={friendIcon}
+                className="sidenav-icon"
+                alt="Friends"
+                title="Friends"
             />
           </Link>
           Friends
@@ -42,24 +43,24 @@ const Navbar = ({ toggleModal, logout }) => {
         <li className="pm admin">
           <Link to="/settings">
             <img
-              src={settingsIcon}
-              className="sidenav-icon"
-              alt="Settings"
-              title="Settings"
+                src={settingsIcon}
+                className="sidenav-icon"
+                alt="Settings"
+                title="Settings"
             />
           </Link>
           Profile
         </li>
         <li className="pm admin">
           <button
-            className="link-button"
-            onClick={toggleModal}
+              className="link-button"
+              onClick={toggleModal}
           >
             <img
-              src={helpIcon}
-              className="sidenav-icon"
-              alt="Modal"
-              title="Modal"
+                src={helpIcon}
+                className="sidenav-icon"
+                alt="Modal"
+                title="Modal"
             />
           </button>
           Help
@@ -67,10 +68,10 @@ const Navbar = ({ toggleModal, logout }) => {
         <li className="pm admin">
           <button className="link-button" onClick={logout}>
             <img
-              src={exitIcon}
-              className="sidenav-icon"
-              alt="Logout"
-              title="Logout"
+                src={exitIcon}
+                className="sidenav-icon"
+                alt="Logout"
+                title="Logout"
             />
           </button>
           Logout
@@ -78,13 +79,24 @@ const Navbar = ({ toggleModal, logout }) => {
         <li className="pm admin">
           <Link to="/groups">
             <img
-              src={groupIcon}
-              className="sidenav-icon"
-              alt="groups"
-              title="groups"
+                src={groupIcon}
+                className="sidenav-icon"
+                alt="groups"
+                title="groups"
             />
           </Link>
           Groups
+        </li>
+        <li className="pm admin">
+          <Link to="/team">
+            <img
+                src={teamIcon}
+                className="sidenav-icon"
+                alt="Team"
+                title="Team"
+            />
+          </Link>
+          Team
         </li>
       </ul>
     </div>
