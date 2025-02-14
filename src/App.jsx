@@ -13,6 +13,7 @@ import ResetPassword from "./Component/ResetPassword";
 import Messaging from "./Component/Messaging";
 import { io } from "socket.io-client";
 import AboutMe from "./Component/AboutMe";
+import { ProfilePageEric } from "./pages/profiles/eric/index";
 
 // App.jsx is the starting point for the application.  This is the component called by index, which will be rendered when
 // a user goes to your app URL.  This component will handle routing to other parts of your app, and any initial setup.
@@ -112,6 +113,7 @@ function App() {
               as well as how this path is being set up in the FriendList component */}
               <Route path="/messages/:roomID" element={<Messaging />} />
               <Route path="/aboutme" element={<AboutMe />} />
+              <Route path="/eric_conroy" element={<ProfilePageEric />} />
             </Routes>
           </div>
         </header>
