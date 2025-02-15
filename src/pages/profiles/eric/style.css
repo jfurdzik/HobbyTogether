@@ -1,0 +1,112 @@
+.profile-page-eric {
+    background-color: #fef7ff;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+  
+ 
+  
+  .profile-page-eric .overlap-group {
+    height: 899px;
+    position: relative;
+    width: 913px;
+  }
+  
+
+  
+  .profile-page-eric .top-app-bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 64px;
+    padding: 8px 12px;
+    width: 817px;
+  }
+  
+  
+  .profile-page-eric .header {
+    display: flex;
+    gap: 24px;
+    padding: 8px 24px;
+    width: 817px;
+  }
+  
+  .profile-page-eric .IMG {
+    height: 303.4px;
+    object-fit: cover;
+    width: 216px;
+  }
+  
+  .profile-page-eric .text-column {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    gap: 24px;
+  }
+  
+  .profile-page-eric .text-wrapper {
+    font-size: 24px;
+    line-height: 32px;
+  }
+  
+  .profile-page-eric .supporting-text {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  
+ 
+  
+  
+  
+  .profile-page-eric .group {
+    position: absolute;
+    top: 443px;
+    width: 836px;
+  }
+  
+  .profile-page-eric .title-header {
+    display: flex;
+    align-items: center;
+    background-color: #ffffff;
+    padding: 8px 24px;
+    width: 836px;
+  }
+  
+  .profile-page-eric .column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 0px 24px;
+    width: 836px;
+  }
+  
+  .profile-page-eric .list-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  
+  .profile-page-eric .text-and-image {
+    display: flex;
+    gap: 16px;
+  }
+  
+  .profile-page-eric .image {
+    background-image: url('./assets/image.png');
+    background-size: cover;
+    border-radius: 16px;
+    height: 120px;
+    width: 120px;
+  }
+  
+  .profile-page-eric .leading-trailing {
+    display: flex;
+    justify-content: space-between;
+  }
+  
+  .profile-page-eric .leading {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
