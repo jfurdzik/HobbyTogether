@@ -7,7 +7,7 @@ import Friends from "./Component/Friends";
 import Groups from "./Component/Groups";
 import Modal from "./Component/Modal";
 import PromiseComponent from "./Component/PromiseComponent";
-//import LoginForm from "./Component/LoginForm";
+import LoginForm from "./Component/LoginForm";
 import RegisterForm from "./Component/RegisterForm";
 import ResetPassword from "./Component/ResetPassword";
 import Messaging from "./Component/Messaging";
@@ -71,11 +71,17 @@ function App() {
     console.log(openModal);
   };
 
+
   useEffect(() => {
+    const token = sessionStorage.getItem("token");
+    if (token) {
+      setLoggedIn(true);
+    }
+  
     socket.on("connect", () => {
-      console.log("Connected to HCI socket server")
-    })
-  }, [])
+      console.log("Connected to HCI socket server");
+    });
+  }, []);
 
   return (
     // the app is wrapped in a router component, that will render the
