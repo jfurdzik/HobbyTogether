@@ -53,21 +53,21 @@ const LoginForm = ({ setLoggedIn }) => {
 
   return (
     <div className="login-container">
-      <h1>Login</h1>
+      <h1 className="login-title">Login</h1>
       {error && <p className="error-message">{error}</p>}
-      <form onSubmit={submitHandler}>
-        <label>
+      <form className="login-form" onSubmit={submitHandler}>
+        <label className="login-label">
           Email
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <input className="login-input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </label>
-        <label>
+        <label className="login-label">
           Password
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <input className="login-input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </label>
-        <button type="submit" disabled={loading}>{loading ? "Logging in..." : "Log In"}</button>
+        <button className="login-button" type="submit" disabled={loading}>{loading ? "Logging in..." : "Log In"}</button>
       </form>
-      <p>Forgot password? <Link to="/forgotPassword">Click here</Link></p>
-      <p>New to ALT-F4? <Link to="/register">Sign Up</Link></p>
+      <p className="login-links">Forgot password? <Link to="/forgotPassword">Click here</Link></p>
+      <p className="login-links">New to ALT-F4? <Link to="/register">Sign Up</Link></p>
     </div>
   );
 };
