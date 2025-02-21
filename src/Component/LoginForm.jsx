@@ -31,7 +31,6 @@ const LoginForm = ({ setLoggedIn }) => {
         }
       }
       
-      // Check if response has content before parsing JSON
       const text = await response.text();
       const result = text ? JSON.parse(text) : {}; 
 
@@ -53,21 +52,42 @@ const LoginForm = ({ setLoggedIn }) => {
 
   return (
     <div className="login-container">
-      <h1 className="login-title">Login</h1>
-      {error && <p className="error-message">{error}</p>}
-      <form className="login-form" onSubmit={submitHandler}>
-        <label className="login-label">
-          Email
-          <input className="login-input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        </label>
-        <label className="login-label">
-          Password
-          <input className="login-input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-        </label>
-        <button className="login-button" type="submit" disabled={loading}>{loading ? "Logging in..." : "Log In"}</button>
-      </form>
-      <p className="login-links">Forgot password? <Link to="/forgotPassword">Click here</Link></p>
-      <p className="login-links">New to ALT-F4? <Link to="/register">Sign Up</Link></p>
+      <div className="login-wrapper">
+        <div className="login-section">
+          <h1 className="login-title">Sign In</h1>
+          {error && <p className="error-message">{error}</p>}
+          <form className="login-form" onSubmit={submitHandler}>
+            <div className="input-container">
+              <label className="input-label">Email or Username</label>
+              <input
+                className="login-input"
+                type="text"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@example.com"
+                required
+              />
+            </div>
+            <div className="input-container">
+              <label className="input-label">Password</label>
+              <input
+                className="login-input"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password"
+                required
+              />
+            </div>
+            <p className="forgot-password">Forgot password?</p>
+            <button className="login-button" type="submit" disabled={loading}>{loading ? "Logging in..." : "Next"}</button>
+          </form>
+        </div>
+        <div className="signup-section">
+          <h1 className="new-user-title">New to ALT-F4?</h1>
+          <Link to="/register" className="signup-button">Create account</Link>
+        </div>
+      </div>
     </div>
   );
 };
