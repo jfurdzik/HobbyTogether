@@ -1,0 +1,81 @@
+.registerHeading {
+  font-family: "Fira Code", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+  font-size: xx-large;
+}
+
+
+.textField {
+  font-family: "Fira Code", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+  font-size: large;
+  color: #2e2e2e;
+  background-color: #9d9dae;
+  border-radius: 10px;
+}
+
+input::placeholder {
+   color: #2e2e2e;
+}
+
+.signUpButton {
+  font-family: "Fira Code", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+  font-size: large;
+  color: white;
+  background-color: #4A4E69;
+  border-radius: 10px;
+  padding-left: 0.5vw;
+  padding-right: 0.5vw;
+}
+
+.signUpButtonBad {
+  font-family: "Fira Code", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+  font-size: large;
+  color: white;
+  background-color: #aeaeae;
+  border-radius: 10px;
+  padding-left: 0.5vw;
+  padding-right: 0.5vw;
+}
+
+.badButton {
+  font-family: "Fira Code", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+  font-size: medium;
+  color: black;
+  display: inline-block;
+  background-color: #d8a0a0;
+  border-radius: 10px;
+}
+
+.goodButton {
+  font-family: "Fira Code", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+  font-size: medium;
+  color: black;
+  display: inline-block;
+  background-color: #97c597;
+  border-radius: 10px;
+}
+
+.passBox {
+  display: inline-block;
+  text-align: left;
+  border: 15px #8a8a8a;
+  margin: 20px;
+  background-color: #8a8a8a;
+  box-shadow: 2px 4px 4px #9c9999;
+  padding-bottom: 1vw;
+  padding-top: 1vw;
+  padding-left: 1vw;
+  padding-right: 1vw;
+  border-radius: 10px;
+}
