@@ -18,11 +18,15 @@ const Settings = () => {
     }
   }, [userToken]);
 
+  const handleClickDelete = () => alert("Hello world!");
+
   return (
     <div className="settings">
       <p>Profile</p>
       <Profile userid={sessionStorage.getItem("user")} />
+      <button onClick={handleClickDelete} style={{ backgroundColor: 'red', color: 'white', padding: '10px 20px', border: 'none', borderRadius: '5px' }}>Delete Profile</button>
     </div>
+    
   );
 };
 
