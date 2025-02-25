@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import Modal from "./Modal";
+import DeleteModal from "./DeleteModal";
 
 function DeleteButton() {
     //modal code - cp from app.jsx and modal.jsx
@@ -12,10 +12,9 @@ function DeleteButton() {
     console.log(openModal);
   };
 
-  //hover state for changing color when mouse over
+  //hover state for changing button color when mouse over
   const [isHovering, setIsHovering] = useState(false);
-  //const handleClickDelete = () => window.confirm("Are you sure you want to delete?\nThis action cannot be undone!!");
-  const handleClickDelete = (e) => toggleModal(e);
+  const handleClickDelete = (e) => toggleModal(e); //make sure its a function
 
   return (
     <>
@@ -23,9 +22,10 @@ function DeleteButton() {
         onMouseLeave={() => setIsHovering(false)} style={{ backgroundColor: isHovering ? "brown" : "crimson" }} onClick={handleClickDelete}>
         DELETE PROFILE
         </button>
-        <Modal show={openModal} onClose={(e) => toggleModal(e)}>
-            Are you sure you want to delete your account? This action cannot be undone!!
-        </Modal>
+        <DeleteModal show={openModal} onClose={(e) => toggleModal(e)}>
+            Are you sure you want to delete your account? This action cannot be undone!! <br/> <br/>
+            Yes No
+        </DeleteModal>
     </>
   );
 }
