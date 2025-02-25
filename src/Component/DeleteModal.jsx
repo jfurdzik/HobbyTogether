@@ -12,6 +12,7 @@ const Modal = ({ onClose, show, children, onConfirm}) => {
 
   const handleConfirm = (response) => {
     setUserResponse(response);
+    console.log("Confirm clicked, closing modal");
     onClose(); // Close the modal after selection
   };
 
@@ -31,7 +32,7 @@ const Modal = ({ onClose, show, children, onConfirm}) => {
       <div className="delete-modal-content">
         <div id="deletemodalcontent">{children}
         <div className="menu-options">
-          <DeleteConfirm onClick={(e) => handleConfirm(e)}>Yes</DeleteConfirm>
+          <DeleteConfirm onClick={() => handleConfirm(true)}>Yes</DeleteConfirm>
           <DeleteCancel onClick={(e) => handleClose(e)}>No</DeleteCancel>
         </div>
         </div>

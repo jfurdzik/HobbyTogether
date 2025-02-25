@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 
-function DeleteButton({children, onClick}) {
+function DeleteConfirm({children, onClick}) {
   
 
   //hover state for changing button color when mouse over
@@ -15,4 +15,4 @@ function DeleteButton({children, onClick}) {
     </>
   );
 }
-export default DeleteButton;
+export default DeleteConfirm;
