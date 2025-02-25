@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Profile from "./Profile"
-import DeleteButton from "./Delete";
+import DeleteButton from "./DeleteButton";
 import Modal from "./Modal";
 
 

@@ -24,7 +24,6 @@ function DeleteButton() {
         </button>
         <DeleteModal show={openModal} onClose={(e) => toggleModal(e)}>
             Are you sure you want to delete your account? This action cannot be undone!! <br/> <br/>
-            Yes No
         </DeleteModal>
     </>
   );
