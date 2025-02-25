@@ -1,0 +1,23 @@
+.popup{
+    position: fixed;
+    top: 30%;
+    left: 15%;
+    background: rgba(51, 170, 51, 1);
+    color: white;
+    padding: 10vh 5vh;
+    border-radius: 5px;
+    width: 100vh;
+    font-size: 7vmin;
+    align-items: center;
+    justify-content: center;
+    animation: fadeOut 3s ease-in-out forwards;
+}
+
+@keyframes fadeOut {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./register.css"
+import {height} from "@mui/system";
 
 function countMatchingElements(stringList, targetString) {
   let count = 0;
@@ -13,8 +14,9 @@ function countMatchingElements(stringList, targetString) {
 }
 
 const RegisterForm = ({ setLoggedIn }) => {
-        const stringIncludesAny = (text, stringList) => {
-  for (const str of stringList) {
+
+    const stringIncludesAny = (text, stringList) => {
+    for (const str of stringList) {
     if (text.includes(str)) {
       return true;
     }
@@ -32,10 +34,10 @@ const RegisterForm = ({ setLoggedIn }) => {
   });
   const navigate = useNavigate();
 
-  const isCharPresent = false;
   const [text, setText] = useState('');
+  const [validUsername, setValidUsername] = useState("Bad");
   const [validEmail, setValidEmail] = useState("Bad");
-  const [validPass, setValidPass] = useState("Bad");
+  const [validPass, setValidPass] = useState("Weak");
 
   const [validCaps, setValidCaps] = useState("Must have at least one capital letter.");
   const [validNum, setValidNum] = useState("Must have at least one number.");
@@ -49,6 +51,10 @@ const RegisterForm = ({ setLoggedIn }) => {
   const [validReg, setValidReg] = React.useState(false);
   const [enterPass, setEnterPass] = React.useState(false);
 
+  const handleChangeUser = (event) => {
+      if(event.target.value.length > 2){
+      setValidUsername('Good');}
+  }
     const handleChangeEmail = (event) => {
     setText(event.target.value);
     setEmail(event.target.value);
@@ -62,10 +68,15 @@ const RegisterForm = ({ setLoggedIn }) => {
 
   };
 
-        const handleChangePass = (event) => {
+    let typingTimeout; // To clear timeout when needed
+    const [isTyping, setIsTyping] = useState(false);
+
+    const handleChangePass = (event) => {
     setText(event.target.value);
     setPassword(event.target.value);
-    setEnterPass(true)
+    setEnterPass(true);
+    setIsTyping(true);
+
 
     const nums = ["1","2","3","4","5","6","7","8","9","0"];
     const isNumberPresent = stringIncludesAny(event.target.value, nums);
@@ -79,12 +90,12 @@ const RegisterForm = ({ setLoggedIn }) => {
     const size = event.target.value.toString().length >= 8
 
     if((isNumberPresent === true) && (isCharsPresent === true) && (manyCaps === true) && (size === true)){
-        setValidPass('Good')
+        setValidPass('Strong')
         setValidReg(true)
         document.getElementById("signUpButton").disabled = false;
     }
     else{
-        setValidPass('Bad')
+        setValidPass('Weak')
         setValidReg(false)
         document.getElementById("signUpButton").disabled = true;
     }
@@ -117,6 +128,9 @@ const RegisterForm = ({ setLoggedIn }) => {
         setSizeInd(false)
     }
 
+    // Clear previous timeout and set a new one
+    clearTimeout(typingTimeout);
+    typingTimeout = setTimeout(() => setIsTyping(false), 10000); // Hide after 1s of inactivity
 
   };
 
@@ -155,74 +169,79 @@ const RegisterForm = ({ setLoggedIn }) => {
         // Reload the window for when the user logs in to show the posts
         navigate("/");
         window.location.reload();
+        alert("Welcome to Alt+F4!")
       });
   };
 
   return (
       <>
           <h1 className={'registerHeading'}>Register</h1>
-          <form onSubmit={submitHandler}>
 
-              <label>
-                  <input className={"textField"}
-                         type="username"
-                      // event.target refers to the DOM that is triggered from an event, such as onChange, onClick, etc.
-                      // event.target.value holds the value that is passed in to the input field from the onChange
-                         placeholder={"Username"}
-                         onChange={(event) => handleChangeEmail(event)}
-                         //Need to change, how should we implement username? Profile Edit after register or right on form?
-                  />
-              </label>
-              <label id='validateEmail' className={'signUpButton'}>{validEmail}</label>
-              <br/>
-              <label>
-                  <input className={"textField"}
-                         type="email"
-                      // event.target refers to the DOM that is triggered from an event, such as onChange, onClick, etc.
-                      // event.target.value holds the value that is passed in to the input field from the onChange
-                         placeholder={"Email-Address"}
-                         onChange={(event) => handleChangeEmail(event)}
-                  />
-              </label>
-              <label id='validateEmail' className={'signUpButton'}>{validEmail}</label>
-              <br/>
-              <label>
-                  <input className={"textField"}
-                         type="password"
-                         placeholder={"Password"}
-                         onChange={(event) => handleChangePass(event)}
-                  />
-              </label>
+          <div className={'formContainer'}>
+              <form onSubmit={submitHandler}>
 
-              <label id='validatePassword' className={'signUpButton'}>{validPass}</label>
+                  <label>
+                      <input className={"textField"}
+                             type="username"
+                          // event.target refers to the DOM that is triggered from an event, such as onChange, onClick, etc.
+                          // event.target.value holds the value that is passed in to the input field from the onChange
+                             placeholder={"Username"}
+                             onChange={(event) => handleChangeUser(event)}
+                          //Need to change, how should we implement username? Profile Edit after register or right on form?
+                      />
+                  </label>
+                  <label id='validateEmail' className={'verifyButton'}>{validUsername}</label>
+                  <br/>
+                  <label>
+                      <input className={"textField"}
+                             type="email"
+                          // event.target refers to the DOM that is triggered from an event, such as onChange, onClick, etc.
+                          // event.target.value holds the value that is passed in to the input field from the onChange
+                             placeholder={"Email-Address"}
+                             onChange={(event) => handleChangeEmail(event)}
+                      />
+                  </label>
+                  <label id='validateEmail' className={'verifyButton'}>{validEmail}</label>
+                  <br/>
+                  <label>
+                      <input className={"textField"}
+                             type="password"
+                             placeholder={"Password"}
+                             onChange={(event) => handleChangePass(event)}
+                      />
+                  </label>
+
+                  <label id='validatePassword' className={'verifyButton'}>{validPass}</label>
+                  <br/>
+                  {isTyping &&
+                      <div className={"passBox"}>
+                          <label id='validSize' className={sizeInd ? "goodButton" : "badButton"}>{validSize}</label>
+                          <br/>
+                          <label id='validSpecial'
+                                 className={specInd ? "goodButton" : "badButton"}>{validSpecial}</label>
+                          <br/>
+                          <label id='validNum' className={numInd ? "goodButton" : "badButton"}>{validNum}</label>
+                          <br/>
+                          <label id='validCaps' className={capInd ? "goodButton" : "badButton"}>{validCaps}</label>
+                      </div>}
+                  <br/>
+
+                  <input id="signUpButton" type="submit" style={{height: '7vh', width: '15vw', fontSize: '3.5vmin'}}
+                         className={validReg ? "signUpButton" : "signUpButtonBad"}
+                         value="Sign Up" disabled={true}/>
+              </form>
               <br/>
-              <br/>
-              <div className={"passBox"}>
-                  <label id='validSize' className={sizeInd ? "goodButton" : "badButton"}>{validSize}</label>
-                  <br/>
-                  <label id='validSpecial' className={specInd ? "goodButton" : "badButton"}>{validSpecial}</label>
-                  <br/>
-                  <label id='validNum' className={numInd ? "goodButton" : "badButton"}>{validNum}</label>
-                  <br/>
-                  <label id='validCaps' className={capInd ? "goodButton" : "badButton"}>{validCaps}</label>
+              <div>
+                  <p>
+                      <Link to="/login">
+                          <button className={'signUpButton'}>Already have an account?</button>
+                      </Link>
+                      <br/>
+                      <Link to="/reset-password">
+                          <button className={'signUpButton'}>Forgot Password?</button>
+                      </Link>
+                  </p>
               </div>
-              <br/>
-              <br/>
-              <br/>
-
-              <input id="signUpButton" type="submit" className={validReg ? "signUpButton" : "signUpButtonBad"}
-                     value="Sign Up" disabled={true}/>
-          </form>
-          <div>
-              <p>
-                  <Link to="/login">
-                      <button className={'signUpButton'}>Already have an account?</button>
-                  </Link>
-                  <br/>
-                  <Link to="/reset-password">
-                      <button className={'signUpButton'}>Forgot Password?</button>
-                  </Link>
-              </p>
           </div>
       </>
   );
