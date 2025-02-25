@@ -459,6 +459,8 @@
   justify-content: space-around;
 }
 
-.cancel {
+.delete-cancel {
   border-radius: 50%;
+  width: 5vw;
+  height: 4vh;
 }

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import "../App.css";
 import PropTypes from 'prop-types';
 import DeleteConfirm from "./DeleteConfirm"
+import DeleteCancel from './DeleteCancel';
 
 // This component is an example of a modal dialog.  The content can be swapped out for different uses, and
 // should be passed in from the parent class.
@@ -31,7 +32,7 @@ const Modal = ({ onClose, show, children, onConfirm}) => {
         <div id="deletemodalcontent">{children}
         <div className="menu-options">
           <DeleteConfirm onClick={(e) => handleConfirm(e)}>Yes</DeleteConfirm>
-          <button className="cancel" onClick={(e) => handleClose(e)}>No</button>
+          <DeleteCancel onClick={(e) => handleClose(e)}>No</DeleteCancel>
         </div>
         </div>
       </div>
