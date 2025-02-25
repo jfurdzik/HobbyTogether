@@ -449,9 +449,16 @@
 
 .delete-confirm {
   color: white;
+  border-radius: 50%;
+  width: 5vw;
+  height: 4vh;
 }
 
 .menu-options {
   display: flex;
   justify-content: space-around;
+}
+
+.cancel {
+  border-radius: 50%;
 }

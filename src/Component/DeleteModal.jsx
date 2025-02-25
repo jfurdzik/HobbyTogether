@@ -31,7 +31,7 @@ const Modal = ({ onClose, show, children, onConfirm}) => {
         <div id="deletemodalcontent">{children}
         <div className="menu-options">
           <DeleteConfirm onClick={(e) => handleConfirm(e)}>Yes</DeleteConfirm>
-          <button onClick={(e) => handleClose(e)}>No</button>
+          <button className="cancel" onClick={(e) => handleClose(e)}>No</button>
         </div>
         </div>
       </div>
