@@ -440,11 +440,18 @@
   background-color: white;
   color: red;
   border: 1px solid black;
-  display: flex;
   width: 35vw;
   height: 15vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .delete-confirm {
   color: white;
+}
+
+.menu-options {
+  display: flex;
+  justify-content: space-around;
 }
