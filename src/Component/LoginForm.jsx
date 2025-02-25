@@ -25,9 +25,9 @@ const LoginForm = ({ setLoggedIn }) => {
       });
       if (!response.ok) {
         if (response.status === 401) {
-          throw new Error("Incorrect password.");
+          throw new Error("Incorrect email or password.");
         } else {
-          throw new Error("Login failed.");
+          throw new Error("Incorrect email or password.");
         }
       }
       
@@ -80,7 +80,7 @@ const LoginForm = ({ setLoggedIn }) => {
               />
             </div>
             <p className="forgot-password">Forgot password?</p>
-            <button className="login-button" type="submit" disabled={loading}>{loading ? "Logging in..." : "Next"}</button>
+            <button className="login-button" type="submit" disabled={loading}>{loading ? "Logging in..." : "Submit"}</button>
           </form>
         </div>
         <div className="signup-section">
