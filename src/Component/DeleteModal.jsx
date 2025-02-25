@@ -5,13 +5,12 @@ import DeleteConfirm from "./DeleteConfirm"
 
 // This component is an example of a modal dialog.  The content can be swapped out for different uses, and
 // should be passed in from the parent class.
-const Modal = ({ onClose, show, children }) => {
+const Modal = ({ onClose, show, children, onConfirm}) => {
 
   const [userResponse, setUserResponse] = useState(null); //user confirm/delete, init null
 
   const handleConfirm = (response) => {
     setUserResponse(response);
-    //onClick(response); // Pass the response back to the parent
     onClose(); // Close the modal after selection
   };
 
@@ -33,10 +32,11 @@ const Modal = ({ onClose, show, children }) => {
           &times;
         </span>
         <div id="deletemodalcontent">{children}
-        <DeleteConfirm>Yes</DeleteConfirm>
-        <button>No</button>
+        <div className="menu-options">
+          <DeleteConfirm onClick={(e) => handleConfirm(e)}>Yes</DeleteConfirm>
+          <button onClick={(e) => handleClose(e)}>No</button>
         </div>
-        {/* <button onClick={() => handleConfirm("No")}>No</button></div> */}
+        </div>
       </div>
     </div>
   );

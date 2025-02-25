@@ -23,7 +23,8 @@ function DeleteButton() {
         DELETE PROFILE
         </button>
         <DeleteModal show={openModal} onClose={(e) => toggleModal(e)}>
-            Are you sure you want to delete your account? This action cannot be undone!! <br/> <br/>
+            Are you sure you want to delete your account? <br/>
+            This action cannot be undone!! <br/> <br/>
         </DeleteModal>
     </>
   );
