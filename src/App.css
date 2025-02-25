@@ -417,3 +417,9 @@
   color: #000;
   text-align: right;
 }
+
+#delete-button {
+  color: white;
+  width: 200px;
+  height: 50px;
+}
