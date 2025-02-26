@@ -30,13 +30,18 @@ function DeleteButton() {
         onMouseLeave={() => setIsHovering(false)} style={{ backgroundColor: isHovering ? "brown" : "crimson" }} onClick={handleClickDelete}>
         DELETE PROFILE
         </button>
-        <DeleteModal show={openModal} onClose={() => setOpenModal(false)} modalsOpened={0}>
+        <DeleteModal 
+        show={openModal} 
+        onClose={() => setOpenModal(false)} 
+        modalsOpened={0} 
+        onOpenNestedModal={() => setOpenNestedModal(true)}>
             Are you sure you want to delete your account? <br/>
             This action cannot be undone!! <br/> <br/>
         </DeleteModal>
 
         <DeleteModal show={openNestedModal} onClose={() => setOpenNestedModal(false)} modalsOpened={1}>
-            Are you really really sure?
+          Please enter your username to confirm account deletion. Deletion cannot be undone.  <br/>
+            <input type="text"></input>
         </DeleteModal>
     </>
   );
