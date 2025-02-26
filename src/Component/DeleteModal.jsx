@@ -6,14 +6,15 @@ import DeleteCancel from './DeleteCancel';
 
 // This component is an example of a modal dialog.  The content can be swapped out for different uses, and
 // should be passed in from the parent class.
-const Modal = ({ onClose, show, children, onConfirm}) => {
+const Modal = ({ onClose, show, children, modalsOpened}) => {
 
-  const [userResponse, setUserResponse] = useState(null); //user confirm/delete, init null
-
-  const handleConfirm = (response) => {
-    setUserResponse(response);
+  const handleConfirm = () => {
     console.log("Confirm clicked, closing modal");
     onClose(); // Close the modal after selection
+      //open another modal
+    if (modalsOpened<1) { //controls nesting and recursion so no infinite. only first modal can open new
+      console.log("open the new modal here")
+    }
   };
 
   // Function to handle close event
@@ -32,7 +33,7 @@ const Modal = ({ onClose, show, children, onConfirm}) => {
       <div className="delete-modal-content">
         <div id="deletemodalcontent">{children}
         <div className="menu-options">
-          <DeleteConfirm onClick={() => handleConfirm(true)}>Yes</DeleteConfirm>
+          <DeleteConfirm onClick={() => handleConfirm()}>Yes</DeleteConfirm>
           <DeleteCancel onClick={(e) => handleClose(e)}>No</DeleteCancel>
         </div>
         </div>

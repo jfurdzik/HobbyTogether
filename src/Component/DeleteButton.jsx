@@ -3,13 +3,21 @@ import DeleteModal from "./DeleteModal";
 
 function DeleteButton() {
     //modal code - cp from app.jsx and modal.jsx
-    const [openModal, setOpenModal] = useState(false);
-    const toggleModal = (e) => {
+    const [openModal, setOpenModal] = useState(false); //first modal
+    const [openNestedModal, setOpenNestedModal] = useState(false); //second modal
+
+    const toggleModal = (e) => { //first modal toggle function
     e.preventDefault();
     // Take the current state of openModal, and update it to be the negated value of that
     // ex) if openModal == false, this will update openModal to true
     setOpenModal((prev) => !prev);
     console.log(openModal);
+  };
+
+  const toggleNestedModal = (e) => { //second modal toggle function
+    e.preventDefault();
+    setOpenNestedModal((prev) => !prev);
+    console.log(openNestedModal);
   };
 
   //hover state for changing button color when mouse over
@@ -22,9 +30,13 @@ function DeleteButton() {
         onMouseLeave={() => setIsHovering(false)} style={{ backgroundColor: isHovering ? "brown" : "crimson" }} onClick={handleClickDelete}>
         DELETE PROFILE
         </button>
-        <DeleteModal show={openModal} onClose={() => setOpenModal(false)}>
+        <DeleteModal show={openModal} onClose={() => setOpenModal(false)} modalsOpened={0}>
             Are you sure you want to delete your account? <br/>
             This action cannot be undone!! <br/> <br/>
+        </DeleteModal>
+
+        <DeleteModal show={openNestedModal} onClose={() => setOpenNestedModal(false)} modalsOpened={1}>
+            Are you really really sure?
         </DeleteModal>
     </>
   );
