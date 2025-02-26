@@ -24,6 +24,11 @@ function DeleteButton() {
   const [isHovering, setIsHovering] = useState(false);
   const handleClickDelete = (e) => toggleModal(e); //make sure its a function
 
+  const handleSubmit = () => {
+    console.log("final confirmation: form submission triggered");
+    //api call for deletion here
+  }
+
   return (
     <>
         <button id="delete-button" onMouseEnter={() => setIsHovering(true)}
@@ -39,7 +44,11 @@ function DeleteButton() {
             This action cannot be undone!! <br/> <br/>
         </DeleteModal>
 
-        <DeleteModal show={openNestedModal} onClose={() => setOpenNestedModal(false)} modalsOpened={1}>
+        <DeleteModal 
+        show={openNestedModal} 
+        onClose={() => setOpenNestedModal(false)} 
+        modalsOpened={1}
+        submitForm={handleSubmit}>
           Please enter your username to confirm account deletion. Deletion cannot be undone.  <br/>
             <input type="text"></input>
         </DeleteModal>

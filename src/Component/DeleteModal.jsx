@@ -6,15 +6,26 @@ import DeleteCancel from './DeleteCancel';
 
 // This component is an example of a modal dialog.  The content can be swapped out for different uses, and
 // should be passed in from the parent class.
-const Modal = ({ onClose, show, children, modalsOpened, onOpenNestedModal}) => {
+const Modal = ({ onClose, show, children, modalsOpened, onOpenNestedModal, submitForm}) => {
+  const [formData, setFormData] = useState({username: ""})
+
+  const handleChange = (e) => {
+         setFormData({...formData, [e.target.name]: e.target.value}) //update existing information using spread
+       };
 
   const handleConfirm = () => {
-    console.log("Confirm clicked, closing modal");
-    onClose(); // Close the modal after selection
+    if (modalsOpened===1) {
+      if (formData.username === "expectedUsername") { //change expected -> get their uname somehow
+        submitForm(); //only submit if username matches
+      } else {
+        console.log("Username incorrect, please try again!");
+        return; //stop here don't go on
+      }
+    }
+    onClose(); // Close the modal after selection of no
       //open another modal
-    if (modalsOpened<1 && onOpenNestedModal) { //controls nesting and recursion so no infinite. only first modal can open new
-      console.log("open the new modal here")
-      onOpenNestedModal()
+    if (modalsOpened == 0 && onOpenNestedModal) { //controls nesting and recursion so no infinite. only first modal can open new
+      onOpenNestedModal() //open new modal here
     }
   };
 
