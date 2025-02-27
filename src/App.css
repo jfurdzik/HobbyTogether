@@ -789,3 +789,50 @@
   color: #000;
   text-align: right;
 }
+
+#delete-button {
+  color: white;
+  width: 200px;
+  height: 50px;
+}
+
+.delete-modal { /*the entire div including background*/
+  position: fixed; /*put modal at top layer!*/
+  top: 0; /*move modal to correct spot of screen*/
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0,0,0,0.5)
+}
+
+.delete-modal-content { /*the modal actual content*/
+  background-color: white;
+  color: red;
+  border: 1px solid black;
+  width: 35vw;
+  height: 20vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.delete-confirm {
+  color: white;
+  border-radius: 50%;
+  width: 5vw;
+  height: 4vh;
+}
+
+.menu-options {
+  display: flex;
+  justify-content: space-around;
+}
+
+.delete-cancel {
+  border-radius: 50%;
+  width: 5vw;
+  height: 4vh;
+}
