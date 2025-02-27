@@ -8,13 +8,6 @@ function DeleteConfirm({children, onClick}) {
 
     // FORM HANDLING SHOULD BE HANDLED IN PARENT NOT BUTTON
 
-//   const handleSubmit = (e) => {
-//     e.preventDefault(); //prevent default HTML form submission
-//     console.log("form submitted:", formData);
-//     //send data to api here IF THE USERNAME MATCHES
-//     //if username doesnt match then show feedback and show the modal again
-//   }
-
   return (
     <>
         <button className="delete-confirm" onMouseEnter={() => setIsHovering(true)}
