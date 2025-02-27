@@ -20,6 +20,8 @@ const Modal = ({ onClose, show, children, modalsOpened, onOpenNestedModal, submi
       setIsVisible(false); //set it here so when it renders it hides
 
       const userID = sessionStorage.getItem("user"); //get the user id from session storage -> see LoginForm.jsx
+      const token = sessionStorage.getItem("token");
+      
       if (!userID) { //user id error handling
         console.error("No user ID found in session storage");
       }
@@ -43,6 +45,23 @@ const Modal = ({ onClose, show, children, modalsOpened, onOpenNestedModal, submi
           if (formData.username === username) { //matches! - proceed to delete
             submitForm(); //only submit if username matches
             console.log("Username matches, form submitted!")
+            console.log("Extracted token: ", token);
+
+            //fetch a DELETE request to delete their profile
+            fetch(process.env.REACT_APP_API_PATH + "/users/" + userID + "?relatedObjectsAction=delete", {
+              method: "DELETE",
+              headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`, // Add Authorization header with token
+              },
+            })//.then(res => {
+              //if (res.ok) {
+                //return res.json(); //process as json request if successful
+              //} else {
+                //throw new Error("Failed to delete the user.");
+              //}
+            //})
+
             navigate("/delete_confirmation"); //then bring them to confirmation page
           } else {
             console.log("Username incorrect, please try again!");
@@ -61,7 +80,7 @@ const Modal = ({ onClose, show, children, modalsOpened, onOpenNestedModal, submi
     }
     onClose(); // Close the modal after selection of no
       //open another modal
-    if (modalsOpened == 0 && onOpenNestedModal) { //controls nesting and recursion so no infinite. only first modal can open new
+    if (modalsOpened === 0 && onOpenNestedModal) { //controls nesting and recursion so no infinite. only first modal can open new
       setIsVisible(false); //reset feedback visibility before opening 2nd modal
       onOpenNestedModal() //open new modal here
     }
