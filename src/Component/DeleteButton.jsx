@@ -5,6 +5,7 @@ function DeleteButton() {
     //modal code - cp from app.jsx and modal.jsx
     const [openModal, setOpenModal] = useState(false); //first modal
     const [openNestedModal, setOpenNestedModal] = useState(false); //second modal
+    const [formData, setFormData] = useState({ username: "" }); //formData state for username
 
     const toggleModal = (e) => { //first modal toggle function
     e.preventDefault();
@@ -24,6 +25,11 @@ function DeleteButton() {
   const [isHovering, setIsHovering] = useState(false);
   const handleClickDelete = (e) => toggleModal(e); //make sure its a function
 
+  // Handle change for input field
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
   const handleSubmit = () => {
     console.log("final confirmation: form submission triggered");
     //api call for deletion here
@@ -39,7 +45,10 @@ function DeleteButton() {
         show={openModal} 
         onClose={() => setOpenModal(false)} 
         modalsOpened={0} 
-        onOpenNestedModal={() => setOpenNestedModal(true)}>
+        onOpenNestedModal={() => setOpenNestedModal(true)}
+        submitForm={handleSubmit}
+        formData={formData}
+        handleChange={handleChange}>
             Are you sure you want to delete your account? <br/>
             This action cannot be undone!! <br/> <br/>
         </DeleteModal>
@@ -48,9 +57,15 @@ function DeleteButton() {
         show={openNestedModal} 
         onClose={() => setOpenNestedModal(false)} 
         modalsOpened={1}
-        submitForm={handleSubmit}>
+        submitForm={handleSubmit}
+        formData={formData}
+        handleChange={handleChange}>
           Please enter your username to confirm account deletion. Deletion cannot be undone.  <br/>
-            <input type="text"></input>
+            <input type="text"
+            name="username"
+            value={formData.username}
+            onChange={handleChange}
+            placeholder="Enter Username"></input>
         </DeleteModal>
     </>
   );

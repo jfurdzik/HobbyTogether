@@ -11,7 +11,10 @@ function DeleteConfirm({children, onClick}) {
   return (
     <>
         <button className="delete-confirm" onMouseEnter={() => setIsHovering(true)}
-        onMouseLeave={() => setIsHovering(false)} style={{ backgroundColor: isHovering ? "brown" : "crimson" }} onClick={onClick}>
+        onMouseLeave={() => setIsHovering(false)} style={{ backgroundColor: isHovering ? "brown" : "crimson" }} onClick={() => {
+          console.log("DeleteConfirm button clicked!"); // Debugging line
+          onClick(); // Trigger the onClick prop function passed from the parent
+        }}>
         {children}
         </button>
     </>

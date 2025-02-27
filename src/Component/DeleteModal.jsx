@@ -4,24 +4,24 @@ import PropTypes from 'prop-types';
 import DeleteConfirm from "./DeleteConfirm"
 import DeleteCancel from './DeleteCancel';
 import IncorrectUsernameFeedback from './IncorrectUsernameFeedback';
+import { useNavigate } from 'react-router-dom';
 
 // This component is an example of a modal dialog.  The content can be swapped out for different uses, and
 // should be passed in from the parent class.
-const Modal = ({ onClose, show, children, modalsOpened, onOpenNestedModal, submitForm}) => {
-  const [formData, setFormData] = useState({username: ""})
-
-  const handleChange = (e) => {
-         setFormData({...formData, [e.target.name]: e.target.value}) //update existing information using spread
-       };
+const Modal = ({ onClose, show, children, modalsOpened, onOpenNestedModal, submitForm, formData, handleChange}) => {
   
   const [isVisible, setIsVisible] = useState(false); //state for the feedback component, initially false (hidden)
+  
+  const navigate = useNavigate(); //for navigating auto/redirect
 
   const handleConfirm = () => {
+    console.log("Username entered:", formData.username);
     if (modalsOpened===1) {
       setIsVisible(false); //set it here so when it renders it hides
       if (formData.username === "expectedUsername") { //change expected -> get their uname somehow
         submitForm(); //only submit if username matches
-        //then bring them to confirmation page
+        console.log("Username matches, form submitted!")
+        navigate("/delete_confirmation"); //then bring them to confirmation page
       } else {
         console.log("Username incorrect, please try again!");
         setIsVisible(true);
@@ -53,7 +53,7 @@ const Modal = ({ onClose, show, children, modalsOpened, onOpenNestedModal, submi
       <div className="delete-modal-content">
         <div id="deletemodalcontent">{children}
         <div className="menu-options">
-          <DeleteConfirm onClick={() => handleConfirm()}>Yes</DeleteConfirm>
+          <DeleteConfirm onClick={handleConfirm}>Yes</DeleteConfirm>
           <DeleteCancel onClick={(e) => handleClose(e)}>No</DeleteCancel>
         </div>
         <IncorrectUsernameFeedback isVisible={isVisible}>Username incorrect, please try again!</IncorrectUsernameFeedback>
