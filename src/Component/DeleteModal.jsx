@@ -18,15 +18,46 @@ const Modal = ({ onClose, show, children, modalsOpened, onOpenNestedModal, submi
     console.log("Username entered:", formData.username);
     if (modalsOpened===1) {
       setIsVisible(false); //set it here so when it renders it hides
-      if (formData.username === "expectedUsername") { //change expected -> get their uname somehow
-        submitForm(); //only submit if username matches
-        console.log("Username matches, form submitted!")
-        navigate("/delete_confirmation"); //then bring them to confirmation page
-      } else {
-        console.log("Username incorrect, please try again!");
-        setIsVisible(true);
-        return; //stop here don't go on
+
+      const userID = sessionStorage.getItem("user"); //get the user id from session storage -> see LoginForm.jsx
+      if (!userID) { //user id error handling
+        console.error("No user ID found in session storage");
       }
+      
+      try {
+        const response = fetch(process.env.REACT_APP_API_PATH + "/users/" + userID, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      })
+      .then(res => res.json())
+      .then(data => {
+        console.log("User Data:", data);
+        if (data.attributes?.username) {
+          //get the username from the fetched data
+          const username = data.attributes.username;
+          console.log("Extracted username: ", username);
+        
+
+          if (formData.username === username) { //matches! - proceed to delete
+            submitForm(); //only submit if username matches
+            console.log("Username matches, form submitted!")
+            navigate("/delete_confirmation"); //then bring them to confirmation page
+          } else {
+            console.log("Username incorrect, please try again!");
+            setIsVisible(true); //show the feedback
+            //return; //stop here don't go on
+          }
+        } else {
+          console.error("Username not found in response");
+        }
+      })
+      } catch(error) {
+        console.error("Error fetching user data"+error);
+      }
+      
+      
     }
     onClose(); // Close the modal after selection of no
       //open another modal
