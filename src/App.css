@@ -921,3 +921,89 @@
   border-radius: 10px;
   margin-top: 10px;
 }
+.postbody {
+  background-color: #2d2f4a;
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 16px auto;
+  max-width: 600px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s ease-in-out;
+}
+
+.postbody:hover {
+  transform: scale(1.02);
+}
+.post-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  color: #b0b3d6;
+  font-weight: bold;
+}
+
+.post-author {
+  color: #ffcc00;
+}
+
+.post-date {
+  font-size: 12px;
+  opacity: 0.8;
+}
+.comment-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.comment-count {
+  font-size: 14px;
+  font-weight: bold;
+  color: #ff4d4d;
+}
+textarea {
+  width: 80%; /* Reduce width slightly for better alignment */
+  height: 120px; /* Slightly larger for better readability */
+  border-radius: 8px;
+  border: 2px solid #6c63ff; /* Highlight the border */
+  padding: 12px;
+  font-size: 16px;
+  background-color: #f8f9fa; /* Light background for contrast */
+  color: #333; /* Dark text for better readability */
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2); /* Add slight shadow */
+  transition: all 0.3s ease-in-out;
+}
+
+textarea:focus {
+  border-color: #5548d4;
+  outline: none;
+  box-shadow: 0px 0px 12px rgba(108, 99, 255, 0.7);
+  background-color: #ffffff; /* Ensure a clean background on focus */
+}
+
+
+button {
+  background-color: #6c63ff;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+button:hover {
+  background-color: #5548d4;
+}
+h1 {
+  text-align: center;
+  font-size: 28px;
+  color: #333;
+  margin-bottom: 20px;
+}
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
