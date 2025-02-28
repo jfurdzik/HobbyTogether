@@ -35,10 +35,9 @@ This style guide is mostly based on the Figma prototype created for our app. Bel
 }
 
 .SuccessColor {
-    background-color: #a7d8a0;
-    background: rgba(51, 170, 51);
+    background-color: #28a745
 }
 .ErrorColor {
-    background-color: #d8bcbc;
+    background-color: #dc3545;
 }
 ```

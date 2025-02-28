@@ -4,6 +4,7 @@ import CommentForm from "./CommentForm.jsx";
 import helpIcon from "../assets/delete.png";
 import commentIcon from "../assets/comment.svg";
 import likeIcon from "../assets/thumbsup.png";
+import Comment from "../Component/Comment";
 
 /* This will render a single post, with all of the options like comments, delete, tags, etc. 
   
@@ -153,9 +154,9 @@ const Post = ({ post, type, loadPosts }) => {
   // Function to handle the display of comments and related functionality
   const commentDisplay = () => {
     return (
-      <div className="comment-block">
+      <div className="comment-block" >
         {/* Tag button */}
-        <div className="tag-block">
+        <div className="tag-block" >
           <button
             value="tag post"
             onClick={(e) => setShowTags((prev) => !prev)}
@@ -174,7 +175,7 @@ const Post = ({ post, type, loadPosts }) => {
         {/* Display the number of reactions for a given post */}
         <p>({post.reactions.length})</p>
          {/* Comment indicator and icon */}
-        <div className="comment-indicator">
+        <div className="comment-indicator" >
           <div className="comment-indicator-text">{comments} Comments</div>
           <img
             src={commentIcon}
@@ -195,12 +196,12 @@ const Post = ({ post, type, loadPosts }) => {
           />
 
           {/* Display existing comments using the same Post component recursively */}
-          <div className="posts">
+          <div className="commentsNew" style={{backgroundColor: '#a6a6a6'}}>
             <div>
               {/* Check if there are comments before mapping through them */}
               {postComments.length > 0 &&
                 postComments.map((comment) => (
-                  <Post
+                  <Comment
                     key={comment.id}
                     post={comment} // pass in the comment as the post to recursively get all the comments (comments of a comment)
                     type="commentlist" // Indicate that this is a comment of a post
@@ -242,7 +243,7 @@ const Post = ({ post, type, loadPosts }) => {
   return (
     <div key={post.id} className={[type, "postbody"].join(" ")}>
       <div className="deletePost">
-        {getUsername(post.author) } ({post.created}){showDelete()}
+        {getUsername(post.author) }({post.created}){showDelete()}
       </div>
       <br /> {post.content}
       {commentDisplay()}
