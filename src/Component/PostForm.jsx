@@ -9,7 +9,7 @@ const PostForm = ({ refresh, loadPosts }) => {
   const handleImageUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    
+
     setImage(file);
 
     const formData = new FormData();
@@ -38,6 +38,12 @@ const PostForm = ({ refresh, loadPosts }) => {
   const submitHandler = (event) => {
     event.preventDefault();
 
+    if (!postText.trim() && !image) {
+      setPostMessage("Nothing Submitted");
+      setTimeout(() => setPostMessage(""), 1000);
+      return;
+    }
+
     fetch(`${process.env.REACT_APP_API_PATH}/posts`, {
       method: "POST",
       headers: {
@@ -58,7 +64,7 @@ const PostForm = ({ refresh, loadPosts }) => {
           setImage(null);
           setImageURL("");
           setPostMessage("Post Added!");
-          setTimeout(() => setPostMessage(""), 3000);
+          setTimeout(() => setPostMessage(""), 1000);
         },
         () => {
           alert("Error posting!");
@@ -85,7 +91,7 @@ const PostForm = ({ refresh, loadPosts }) => {
         <br />
         <input type="submit" value="Submit" />
         <br />
-        {postMessage}
+        {postMessage && <p className="temporary-message">{postMessage}</p>}
       </form>
     </div>
   );

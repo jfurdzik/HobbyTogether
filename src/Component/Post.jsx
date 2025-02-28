@@ -12,17 +12,7 @@ const Post = ({ post, type, loadPosts }) => {
   const [postComments, setPostComments] = useState([]);
   const [message, setMessage] = useState("");
 
-  useEffect(() => {
-    if (showModal) loadComments();
-  }, [showModal]);
-
-  useEffect(() => {
-    if (!post.content.trim() && !post.imageURL) {
-      setMessage("Nothing submitted");
-      setTimeout(() => setMessage(""), 1000);
-    }
-  }, [post.content, post.imageURL]);
-
+ 
   const tagPost = (tag, postID) => {
     const userID = parseInt(sessionStorage.getItem("user"));
     const userReaction = post.reactions.find(reaction => reaction.reactorID === userID);
