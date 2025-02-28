@@ -962,17 +962,64 @@
   font-size: 14px;
   font-weight: bold;
   color: #ff4d4d;
+}/* 🌟 General Page Styling */
+body {
+  font-family: "Arial", sans-serif;
+  background-color: #f4f4f4;
+  color: #333;
 }
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* 🎨 Post Styling */
+.postbody {
+  background-color: #2d2f4a;
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 16px auto;
+  max-width: 600px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s ease-in-out;
+}
+
+.postbody:hover {
+  transform: scale(1.02);
+}
+
+.post-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  color: #b0b3d6;
+  font-weight: bold;
+}
+
+.post-author {
+  color: #ffcc00;
+}
+
+.post-date {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+/* 📝 Textbox (Textarea) */
 textarea {
-  width: 80%; /* Reduce width slightly for better alignment */
-  height: 120px; /* Slightly larger for better readability */
+  width: 80%;
+  height: 120px;
   border-radius: 8px;
-  border: 2px solid #6c63ff; /* Highlight the border */
+  border: 2px solid #6c63ff;
   padding: 12px;
   font-size: 16px;
-  background-color: #f8f9fa; /* Light background for contrast */
-  color: #333; /* Dark text for better readability */
-  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2); /* Add slight shadow */
+  background-color: #f8f9fa;
+  color: #333;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
   transition: all 0.3s ease-in-out;
 }
 
@@ -980,10 +1027,10 @@ textarea:focus {
   border-color: #5548d4;
   outline: none;
   box-shadow: 0px 0px 12px rgba(108, 99, 255, 0.7);
-  background-color: #ffffff; /* Ensure a clean background on focus */
+  background-color: #ffffff;
 }
 
-
+/* 📌 Buttons */
 button {
   background-color: #6c63ff;
   color: white;
@@ -991,19 +1038,40 @@ button {
   border-radius: 8px;
   cursor: pointer;
   transition: background 0.3s;
+  border: none;
 }
 
 button:hover {
   background-color: #5548d4;
 }
-h1 {
-  text-align: center;
-  font-size: 28px;
-  color: #333;
-  margin-bottom: 20px;
-}
-.container {
+
+/* 📎 Comment Section */
+.comment-section {
   display: flex;
-  flex-direction: column;
   align-items: center;
+  gap: 10px;
+}
+
+.comment-count {
+  font-size: 14px;
+  font-weight: bold;
+  color: #ff4d4d;
+}
+
+.comments-container {
+  background-color: #1e1f3b;
+  padding: 10px;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+.post-image-container {
+  margin-top: 10px;
+  text-align: center;
+}
+
+.post-image {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
 }

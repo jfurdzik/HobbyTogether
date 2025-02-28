@@ -81,9 +81,14 @@ const Post = ({ post, type, loadPosts }) => {
         )}
       </div>
       <div className="post-content">{post.content}</div>
+      {post.imageURL && (
+        <div className="post-image-container">
+          <img src={post.imageURL} alt="Post Attachment" className="post-image" />
+        </div>
+      )}
       
       <div className="post-actions">
-        <button className="tag-btn" onClick={() => setShowTags(!showTags)}>Tag Post</button>
+        <button className="tag-btn" onClick={() => setShowTags(!showTags)}>Like Post</button>
         {showTags && (
           <div className="tags-container">
             <img
