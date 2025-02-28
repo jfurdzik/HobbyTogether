@@ -10,10 +10,18 @@ const Post = ({ post, type, loadPosts }) => {
   const [showTags, setShowTags] = useState(post.reactions.length > 0);
   const [comments, setComments] = useState(parseInt(post._count.children));
   const [postComments, setPostComments] = useState([]);
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
     if (showModal) loadComments();
   }, [showModal]);
+
+  useEffect(() => {
+    if (!post.content.trim() && !post.imageURL) {
+      setMessage("Nothing submitted");
+      setTimeout(() => setMessage(""), 1000);
+    }
+  }, [post.content, post.imageURL]);
 
   const tagPost = (tag, postID) => {
     const userID = parseInt(sessionStorage.getItem("user"));
@@ -64,63 +72,74 @@ const Post = ({ post, type, loadPosts }) => {
   };
 
   const getUsername = (author) => author?.attributes?.username || "";
+  const formatDate = (dateString) => {
+    const options = { year: 'numeric', month: 'long', day: 'numeric' };
+    return new Date(dateString).toLocaleDateString(undefined, options);
+  };
+
+  if (!post.content.trim() && !post.imageURL) {
+    return message ? <p className="temporary-message">{message}</p> : null;
+  }
 
   return (
-    <div key={post.id} className={`postbody ${type}`}>
-      <div className="post-header">
-        <span className="post-author">{getUsername(post.author)}</span>
-        <span className="post-date">({post.created})</span>
-        {post.authorID === parseInt(sessionStorage.getItem("user")) && (
-          <img
-            src={helpIcon}
-            className="delete-icon"
-            alt="Delete Post"
-            title="Delete Post"
-            onClick={() => deletePost(post.id)}
-          />
-        )}
-      </div>
-      <div className="post-content">{post.content}</div>
-      {post.imageURL && (
-        <div className="post-image-container">
-          <img src={post.imageURL} alt="Post Attachment" className="post-image" />
-        </div>
-      )}
-      
-      <div className="post-actions">
-        <button className="tag-btn" onClick={() => setShowTags(!showTags)}>Like Post</button>
-        {showTags && (
-          <div className="tags-container">
+    <>
+      {message && <p className="temporary-message">{message}</p>}
+      <div key={post.id} className={`postbody ${type}`}>
+        <div className="post-header">
+          <span className="post-author">{getUsername(post.author)}</span>
+          <span className="post-date">({formatDate(post.created)})</span>
+          {post.authorID === parseInt(sessionStorage.getItem("user")) && (
             <img
-              src={likeIcon}
-              className="reaction-icon"
-              onClick={() => tagPost("like", post.id)}
-              alt="Like Post"
+              src={helpIcon}
+              className="delete-icon"
+              alt="Delete Post"
+              title="Delete Post"
+              onClick={() => deletePost(post.id)}
             />
-            <span className="reaction-count">({post.reactions.length})</span>
+          )}
+        </div>
+        <div className="post-content">{post.content}</div>
+        {post.imageURL && (
+          <div className="post-image-container">
+            <img src={post.imageURL} alt="Post Attachment" className="post-image" />
           </div>
         )}
+        
+        <div className="post-actions">
+          <button className="tag-btn" onClick={() => setShowTags(!showTags)}>Like Post</button>
+          {showTags && (
+            <div className="tags-container">
+              <img
+                src={likeIcon}
+                className="reaction-icon"
+                onClick={() => tagPost("like", post.id)}
+                alt="Like Post"
+              />
+              <span className="reaction-count">({post.reactions.length})</span>
+            </div>
+          )}
 
-        <div className="comment-section">
-          <span className="comment-count">{comments} Comments</span>
-          <img
-            src={commentIcon}
-            className="comment-icon"
-            onClick={() => setShowModal(!showModal)}
-            alt="View Comments"
-          />
+          <div className="comment-section">
+            <span className="comment-count">{comments} Comments</span>
+            <img
+              src={commentIcon}
+              className="comment-icon"
+              onClick={() => setShowModal(!showModal)}
+              alt="View Comments"
+            />
+          </div>
         </div>
+        
+        {showModal && (
+          <div className="comments-container">
+            <CommentForm parent={post.id} loadPosts={loadPosts} loadComments={loadComments} />
+            {postComments.length > 0 && postComments.map(comment => (
+              <Post key={comment.id} post={comment} type="commentlist" loadPosts={loadComments} />
+            ))}
+          </div>
+        )}
       </div>
-      
-      {showModal && (
-        <div className="comments-container">
-          <CommentForm parent={post.id} loadPosts={loadPosts} loadComments={loadComments} />
-          {postComments.length > 0 && postComments.map(comment => (
-            <Post key={comment.id} post={comment} type="commentlist" loadPosts={loadComments} />
-          ))}
-        </div>
-      )}
-    </div>
+    </>
   );
 };
 
