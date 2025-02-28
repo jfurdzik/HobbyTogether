@@ -21,7 +21,56 @@ const Post = ({ post, type, loadPosts }) => {
  
   const [isLoaded, setIsLoaded] = useState(false);
   const [postComments, setPostComments] = useState([]);
+  const [isEditing, setIsEditing] = useState(false);
+const [editedContent, setEditedContent] = useState(post.content);
 
+// Function to update the post
+const editPost = () => {
+  const apiUrl = process.env.REACT_APP_API_PATH + "/posts/" + post.id;
+
+  console.log("Updating post at:", apiUrl);
+  console.log("Token:", sessionStorage.getItem("token"));
+  console.log("Request Body:", JSON.stringify({ content: editedContent }));
+
+  fetch(apiUrl, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + sessionStorage.getItem("token"),
+    },
+    body: JSON.stringify({
+      content: editedContent, // Ensure this is not empty
+    }),
+  })
+    .then((res) => {
+      if (!res.ok) {
+        return res.text().then((text) => {
+          throw new Error(`HTTP error! Status: ${res.status}, Response: ${text}`);
+        });
+      }
+      return res.json();
+    })
+    .then(() => {
+      setIsEditing(false);
+      loadPosts();
+    })
+    .catch((error) => {
+      console.error("Error updating post:", error);
+      alert("Error updating post: " + error.message);
+    });
+};
+
+// Function to show the edit button for the author
+const showEdit = () => {
+  if (post.authorID === parseInt(sessionStorage.getItem("user"))) {
+    return (
+      <button className="edit-btn" onClick={() => setIsEditing(true)}>
+        Edit
+      </button>
+    );
+  }
+  return null;
+};
   const tagPost = (tag, thisPostID) => {
     //find the appropriate reaction to delete - namely, the one from the current user
     let userReaction = -1;
@@ -243,8 +292,23 @@ const Post = ({ post, type, loadPosts }) => {
     <div key={post.id} className={[type, "postbody"].join(" ")}>
       <div className="deletePost">
         {getUsername(post.author) } ({post.created}){showDelete()}
+        {/* {showDelete()} */}
+        {showEdit()}
       </div>
-      <br /> {post.content}
+      <br /> {isEditing ? (
+  <div className="edit-mode">
+    <textarea
+      value={editedContent}
+      onChange={(e) => setEditedContent(e.target.value)}
+      rows="3"
+      className="edit-textarea"
+    />
+    <button onClick={editPost} className="save-btn">Save</button>
+    <button onClick={() => setIsEditing(false)} className="cancel-btn">Cancel</button>
+  </div>
+) : (
+  <p>{post.content}</p>
+)}
       {commentDisplay()}
     </div>
   );
