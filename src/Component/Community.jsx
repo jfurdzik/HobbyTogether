@@ -1,12 +1,17 @@
 import IconButton from "@mui/material/IconButton";
 import React from "react";
-//import Settings from "./Settings";
+import { Link, useNavigate } from "react-router-dom";
 import accountCircle from "../pages/community_page/assets/account-circle.svg";
 import icon from "../pages/community_page/assets/icon.svg";
 import notifications from "../pages/community_page/assets/notifications.svg"
 import styles from "../pages/community_page/community.module.css";
 
 export const Community = () => {
+  const navigate = useNavigate();
+  
+  const handleTopicClick = (topicName) => {
+    navigate(`/topic/${topicName.toLowerCase().replace(/\s+/g, '-')}`);
+  };
   return (
     <div className={styles.content}>
       <header className={styles["top-app-bar"]}>
@@ -66,13 +71,21 @@ export const Community = () => {
               "Reading",
               "Ice Skating",
             ].map((name, index) => (
-              <div key={index} className={styles.item}>
-                <div className={styles["image-wrapper"]}
-                style={{
-                  backgroundColor: `hsl(${index * 40}, 70%, 60%)`,
-                  backgroundImage: `url("/api/placeholder/${96}/${96}")`,
-                  backgroundPosition: 'center',
-                  backgroundRepeat: 'no-repeat'}}>
+              <div 
+                key={index} 
+                className={styles.item}
+                onClick={() => handleTopicClick(name)}
+                style={{ cursor: 'pointer' }}
+              >
+                <div 
+                  className={styles["image-wrapper"]}
+                  style={{
+                    backgroundColor: `hsl(${index * 40}, 70%, 60%)`,
+                    backgroundImage: `url("/api/placeholder/${96}/${96}")`,
+                    backgroundPosition: 'center',
+                    backgroundRepeat: 'no-repeat'
+                  }}
+                >
                   <div className={`image image-${index + 1}`} />
                 </div>
                 <span className={styles.label}>{name}</span>
