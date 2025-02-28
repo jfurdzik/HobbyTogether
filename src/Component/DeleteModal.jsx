@@ -54,19 +54,13 @@ const Modal = ({ onClose, show, children, modalsOpened, onOpenNestedModal, submi
                 "Content-Type": "application/json",
                 "Authorization": `Bearer ${token}`, // Add Authorization header with token
               },
-            })//.then(res => {
-              //if (res.ok) {
-                //return res.json(); //process as json request if successful
-              //} else {
-                //throw new Error("Failed to delete the user.");
-              //}
-            //})
+            })
 
             navigate("/delete_confirmation"); //then bring them to confirmation page
+            onClose(); //close modal once deletion successful
           } else {
             console.log("Username incorrect, please try again!");
-            setIsVisible(true); //show the feedback
-            //return; //stop here don't go on
+            setIsVisible(true); //show the feedback but DONT CLOSE MODAL
           }
         } else {
           console.error("Username not found in response");
@@ -78,7 +72,7 @@ const Modal = ({ onClose, show, children, modalsOpened, onOpenNestedModal, submi
       
       
     }
-    onClose(); // Close the modal after selection of no
+    //onClose(); // Close the modal after selection of no
       //open another modal
     if (modalsOpened === 0 && onOpenNestedModal) { //controls nesting and recursion so no infinite. only first modal can open new
       setIsVisible(false); //reset feedback visibility before opening 2nd modal
