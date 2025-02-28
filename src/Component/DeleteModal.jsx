@@ -11,8 +11,16 @@ import { useNavigate } from 'react-router-dom';
 const Modal = ({ onClose, show, children, modalsOpened, onOpenNestedModal, submitForm, formData, handleChange}) => {
   
   const [isVisible, setIsVisible] = useState(false); //state for the feedback component, initially false (hidden)
-  
-  const navigate = useNavigate(); //for navigating auto/redirect
+  const [loggedIn, setLoggedIn] = useState(true); //for logging out
+
+  const logout = (e) => {
+    if (e) e.preventDefault(); //only if e exists remove e
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("user");
+    setLoggedIn(false);
+    // reloads the window, so we get back to the login form
+    window.location.reload();
+  };
 
   const handleConfirm = () => {
     console.log("Username entered:", formData.username);
@@ -33,7 +41,15 @@ const Modal = ({ onClose, show, children, modalsOpened, onOpenNestedModal, submi
           "Content-Type": "application/json",
         },
       })
-      .then(res => res.json())
+      .then(res => {
+        if (!res.ok) {
+          throw new Error(`HTTP error! Status: ${res.status}`);
+        }
+        return res.text(); //1st get response as text
+      })
+      .then(text => {
+        return text ? JSON.parse(text) : {}; // Parse JSON only if text exists
+      })
       .then(data => {
         console.log("User Data:", data);
         if (data.attributes?.username) {
@@ -56,7 +72,8 @@ const Modal = ({ onClose, show, children, modalsOpened, onOpenNestedModal, submi
               },
             })
 
-            navigate("/delete_confirmation"); //then bring them to confirmation page
+            logout(); //log them out after deletion
+            
             onClose(); //close modal once deletion successful
           } else {
             console.log("Username incorrect, please try again!");
