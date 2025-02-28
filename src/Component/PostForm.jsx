@@ -1,16 +1,18 @@
 import React, { useState } from "react";
 
-const PostForm = ({ refresh, loadPosts }) => {
+const PostForm = ({ loadPosts }) => {
   const [postText, setPostText] = useState("");
   const [postMessage, setPostMessage] = useState("");
   const [image, setImage] = useState(null);
   const [imageURL, setImageURL] = useState("");
+  const [uploading, setUploading] = useState(false);
 
   const handleImageUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
 
     setImage(file);
+    setUploading(true); // Show the uploading message
 
     const formData = new FormData();
     formData.append("image", file);
@@ -30,15 +32,18 @@ const PostForm = ({ refresh, loadPosts }) => {
 
       const data = await response.json();
       setImageURL(data.imageURL);
+      setUploading(false); // Hide the uploading message when done
     } catch (error) {
       console.error("Image upload failed:", error);
+      setUploading(false);
     }
   };
 
   const submitHandler = (event) => {
     event.preventDefault();
 
-    if (!postText.trim() && !image) {
+    // Prevent empty posts
+    if (!postText.trim() && !imageURL) {
       setPostMessage("Nothing Submitted");
       setTimeout(() => setPostMessage(""), 1000);
       return;
@@ -52,8 +57,8 @@ const PostForm = ({ refresh, loadPosts }) => {
       },
       body: JSON.stringify({
         authorID: sessionStorage.getItem("user"),
-        content: postText,
-        imageURL: imageURL,
+        content: postText.trim(), // Ensure empty spaces are ignored
+        imageURL: imageURL || null, // Don't send empty imageURL
       }),
     })
       .then((res) => res.json())
@@ -79,17 +84,18 @@ const PostForm = ({ refresh, loadPosts }) => {
           Post Something!
           <br />
           <textarea
-            rows="10"
-            cols="70"
+            rows="4"
+            cols="50"
             value={postText}
             onChange={(e) => setPostText(e.target.value)}
+            placeholder="Write your post here..."
           ></textarea>
         </label>
         <br />
         <input type="file" accept="image/*" onChange={handleImageUpload} />
-        {image && <p>Uploading: {image.name}</p>}
+        {uploading && <p style={{ color: "goldenrod", fontWeight: "bold" }}>Uploading: {image?.name}</p>}
         <br />
-        <input type="submit" value="Submit" />
+        <button type="submit" disabled={uploading}>Submit</button>
         <br />
         {postMessage && <p className="temporary-message">{postMessage}</p>}
       </form>
