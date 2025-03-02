@@ -13,7 +13,6 @@ const Post = ({ post, type, loadPosts }) => {
   const [postComments, setPostComments] = useState([]);
   const [message, setMessage] = useState("");
 
- 
   const tagPost = (tag, postID) => {
     const userID = parseInt(sessionStorage.getItem("user"));
     const userReaction = post.reactions.find(reaction => reaction.reactorID === userID);
@@ -63,81 +62,16 @@ const Post = ({ post, type, loadPosts }) => {
   };
 
   const getUsername = (author) => author?.attributes?.username || "";
+
   const formatDate = (dateString) => {
     const options = { year: 'numeric', month: 'long', day: 'numeric' };
     return new Date(dateString).toLocaleDateString(undefined, options);
+  };  // <-- Fixed missing closing brace
 
-  // load the comments of the specific post clicked on
-  // loadComments will run when showModal get turned to true when the user clicks on the comment icon
   useEffect(() => {
     loadComments();
   }, [showModal]);
 
-  // Function to handle the display of comments and related functionality
-  const commentDisplay = () => {
-    return (
-      <div className="comment-block" >
-        {/* Tag button */}
-        <div className="tag-block" >
-          <button
-            value="tag post"
-            onClick={(e) => setShowTags((prev) => !prev)}
-          >
-            tag post
-          </button>
-        </div>
-        <div name="tagDiv" className={showHideTags()}>
-          <img
-            src={likeIcon}
-            className="comment-icon"
-            onClick={(e) => tagPost("like", post.id)}
-            alt="Like Post"
-          />
-        </div>
-        {/* Display the number of reactions for a given post */}
-        <p>({post.reactions.length})</p>
-         {/* Comment indicator and icon */}
-        <div className="comment-indicator" >
-          <div className="comment-indicator-text">{comments} Comments</div>
-          <img
-            src={commentIcon}
-            className="comment-icon"
-            onClick={(e) => {
-              // Toggle the showModal state to show/hide comments
-              setShowModal((prev) => !prev);
-            }}
-            alt="View Comments"
-          />
-        </div>
-        {/* Display the comments and CommentForm component */}
-        <div className={showHideComments()}>
-          <CommentForm
-            parent={post.id}
-            loadPosts={loadPosts}
-            loadComments={loadComments}
-          />
-
-          {/* Display existing comments using the same Post component recursively */}
-          <div className="commentsNew" style={{backgroundColor: '#a6a6a6'}}>
-            <div>
-              {/* Check if there are comments before mapping through them */}
-              {postComments.length > 0 &&
-                postComments.map((comment) => (
-                  <Comment
-                    key={comment.id}
-                    post={comment} // pass in the comment as the post to recursively get all the comments (comments of a comment)
-                    type="commentlist" // Indicate that this is a comment of a post
-                    loadPosts={loadComments} // Function to reload comments for this post
-                  />
-                ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  };
-
-  // Function to display the delete icon if the user is the author of post
   const showDelete = () => {
     if (post.authorID === parseInt(sessionStorage.getItem("user"))) {
       return (
@@ -214,11 +148,13 @@ const Post = ({ post, type, loadPosts }) => {
             ))}
           </div>
         )}
-
-    <div key={post.id} className={[type, "postbody"].join(" ")}>
-      <div className="deletePost">
-        {getUsername(post.author) }({post.created}){showDelete()}
-      </div>
+      </div> {/* <-- Fixed missing closing div */}
+      
+      <div key={post.id} className={[type, "postbody"].join(" ")}>
+        <div className="deletePost">
+          {getUsername(post.author)} ({post.created}) {showDelete()}
+        </div>
+      </div>  {/* <-- Fixed missing closing div */}
     </>
   );
 };
