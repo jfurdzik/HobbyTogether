@@ -9,7 +9,7 @@ import Modal from "./Component/Modal";
 import PromiseComponent from "./Component/PromiseComponent";
 import LoginForm from "./Component/LoginForm";
 import RegisterForm from "./Component/RegisterForm";
-import ResetPassword from "./Component/ResetPassword";
+import { PasswordReset } from "./Component/PasswordReset";
 import Messaging from "./Component/Messaging";
 import { io } from "socket.io-client";
 import AboutMe from "./Component/AboutMe";
@@ -110,11 +110,15 @@ function App() {
                 element={<RegisterForm setLoggedIn={setLoggedIn} />}
               />
 
+
               <Route
                 path="/login"
                 element={<LoginForm setLoggedIn={setLoggedIn} />}
               />
-              <Route path="/reset-password" element={<ResetPassword />} />
+           
+
+              <Route path="/reset_password" element={<PasswordReset />} /> 
+
               <Route path="/friends" element={<Friends />} />
               <Route path="/groups" element={<Groups />} />
               <Route path="/promise" element={<PromiseComponent />} />

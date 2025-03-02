@@ -76,7 +76,7 @@ const LoginForm = ({ setLoggedIn }) => {
       </div>
       <div>
         <p>
-          Reset your password <Link to="/reset-password">here</Link>
+          Reset your password <Link to="/reset_password">here</Link>
         </p>
       </div>
     </>
