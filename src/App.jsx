@@ -8,9 +8,9 @@ import { Community } from "./Component/Community";
 import { TopicPage } from "./Component/TopicPage";
 import Modal from "./Component/Modal";
 import PromiseComponent from "./Component/PromiseComponent";
-//import LoginForm from "./Component/LoginForm";
+import LoginForm from "./Component/LoginForm";
 import RegisterForm from "./Component/RegisterForm";
-import ResetPassword from "./Component/ResetPassword";
+import { PasswordReset } from "./Component/PasswordReset";
 import Messaging from "./Component/Messaging";
 import { io } from "socket.io-client";
 import AboutMe from "./Component/AboutMe";
@@ -20,6 +20,7 @@ import { ProfilePageJen } from "./pages/profiles/Jen/index";
 import { ProfilePageJohn } from "./pages/profiles/John/index";
 import { ProfilePageMirna } from "./pages/profiles/Mirna/index";
 import {ProfileTeams} from "./Component/Team"
+import DeleteConfirmationPg from "./Component/DeleteConfirmationPg";
 
 
 // App.jsx is the starting point for the application.  This is the component called by index, which will be rendered when
@@ -109,7 +110,16 @@ function App() {
                 path="/register"
                 element={<RegisterForm setLoggedIn={setLoggedIn} />}
               />
-              <Route path="/reset-password" element={<ResetPassword />} />
+
+
+              <Route
+                path="/login"
+                element={<LoginForm setLoggedIn={setLoggedIn} />}
+              />
+           
+
+              <Route path="/reset_password" element={<PasswordReset />} /> 
+
               <Route path="/friends" element={<Friends />} />
               <Route path="/community" element={<Community />} />
               <Route path="/topic/:topicName" element={<TopicPage />} />
@@ -127,6 +137,7 @@ function App() {
               <Route path="/john_nguyen" element={<ProfilePageJohn />} />
               <Route path="/mirna_ahmed" element={<ProfilePageMirna />} />
               <Route path="/team" element={<ProfileTeams />} />
+              <Route path="/delete_confirmation" element={<DeleteConfirmationPg />} />
             </Routes>
           </div>
         </header>

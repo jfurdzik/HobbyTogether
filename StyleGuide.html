@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link href='https://fonts.googleapis.com/css?family=Fira Code' rel='stylesheet'>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title style="font-family: 'Fira Code', sans-serif">Style Guide</title>
+    <style>
+        body {
+            background: linear-gradient(to right, #b3b3b3 0.1%, #ffffff 99.9%);
+            font-family: 'Fira Code', sans-serif;
+            margin: 40px;
+            line-height: 1.6;
+        }
+        h1, h2, h3 {
+            color: #333;
+            font-family: "Fira Code", sans-serif;
+        }
+        .colors div {
+            width: 100px;
+            height: 100px;
+            display: inline-block;
+            margin-right: 10px;
+            text-align: center;
+            line-height: 100px;
+            color: white;
+            font-weight: bold;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .badButton {
+            font-family: "Fira Code", serif;
+            font-optical-sizing: auto;
+            font-style: normal;
+            font-size: large;
+            color: white;
+            background-color: #b11010;
+            border-radius: 100px;
+            padding-left: 1vw;
+            padding-right: 1vw;
+            cursor: pointer;
+            box-shadow: 2px 2px 2px #3e3e3e;
+        }
+        .badButton:hover{
+            box-shadow: 2.5px 2.5px 2.5px #3e3e3e;
+            background-color: #980a0a;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            font-family: "Fira Code", serif;
+            font-optical-sizing: auto;
+            font-style: normal;
+            font-size: large;
+            color: white;
+            background-color: #4A4E69;
+            border-radius: 100px;
+            padding-left: 1vw;
+            padding-right: 1vw;
+            cursor: pointer;
+            box-shadow: 2px 2px 2px dimgray;
+        }
+        .btn-primary:hover{
+            box-shadow: 2.5px 2.5px 2.5px #3e3e3e;
+            background-color: #393d50;
+            cursor: pointer;
+        }
+
+        .goodButton {
+            font-family: "Fira Code", serif;
+            font-optical-sizing: auto;
+            font-style: normal;
+            font-size: large;
+            color: white;
+            background-color: #10b125;
+            border-radius: 100px;
+            padding-left: 1vw;
+            padding-right: 1vw;
+            cursor: pointer;
+            box-shadow: 2px 2px 2px #3e3e3e;
+        }
+        .goodButton:hover{
+            box-shadow: 2.5px 2.5px 2.5px #3e3e3e;
+            background-color: #248509;
+            cursor: pointer;
+        }
+
+        .inactiveButton {
+            font-family: "Fira Code", serif;
+            font-optical-sizing: auto;
+            font-style: normal;
+            font-size: large;
+            color: #c1c1c1;
+            background-color: #a6a6a6;
+            border-radius: 100px;
+            padding-left: 1vw;
+            padding-right: 1vw;
+            cursor: pointer;
+            box-shadow: 2px 2px 2px #3e3e3e;
+        }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-weight: bold; }
+        input, textarea {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .textField {
+        font-family: "Fira Code", serif;
+        font-optical-sizing: auto;
+        font-style: normal;
+        font-size: large;
+        color: #202020;
+        background-color: #9d9dae;
+        border-radius: 10px;
+            width: 10vw;
+            border-color: dimgray;
+            box-shadow: 1px 1px 1px #4a4a4a;
+    }
+
+    </style>
+</head>
+<body>
+    <h1>Style Guide</h1>
+
+    <h2>Background</h2>
+    <pre>
+    <code>
+    body {
+        background: linear-gradient(to right, #989898 0.1%, #ffffff 99.9%);
+        font-family: 'Fira Code', sans-serif;
+        margin: 40px;
+        line-height: 1.6;
+    }
+    </code>
+    </pre>
+
+    <h2>Colors</h2>
+    <div class="colors">
+        <div style="background-color: white;border: 2px solid black; font-family: 'Fira Code', sans-serif; color: black">Accent</div>
+        <div style="background-color: #4A4E69;border-color: black; border: 2px solid black; font-family: 'Fira Code', sans-serif;">Pop Up</div>
+        <div style="background-color: #28a745;border-color: black; border: 2px solid black;">Success</div>
+        <div style="background-color: #dc3545;border-color: black; border: 2px solid black;">Error</div>
+    </div>
+
+    <pre>
+    <code>
+    .AccentColor {
+        background-color: #4A4E69;
+    }
+
+    .PopUpColor {
+        background-color: #dcdada;
+    }
+
+    .SuccessColor {
+        background-color: #28a745
+    }
+    .ErrorColor {
+        background-color: #dc3545;
+    }
+    </code>
+    </pre>
+
+    <h2>Typography</h2>
+    <h1>Heading 1</h1>
+    <h2>Heading 2</h2>
+    <h3>Heading 3</h3>
+    <p>This is a paragraph of text.</p>
+
+    <pre>
+    <code>
+
+    .firaCodeFont {
+        font-family: "Fira Code", serif;
+        font-optical-sizing: auto;
+        font-style: normal;
+        font-size: {Depends on Visual Interpretation}
+    }
+    </code>
+    </pre>
+
+    <h2>Buttons</h2>
+    <button class="btn btn-primary">Primary Button</button>
+    <pre>
+    <code>
+        .btn-primary {
+            font-family: "Fira Code", serif;
+            font-optical-sizing: auto;
+            font-style: normal;
+            font-size: large;
+            color: white;
+            background-color: #4A4E69;
+            border-radius: 100px;
+            padding-left: 1vw;
+            padding-right: 1vw;
+            cursor: pointer;
+            box-shadow: 2px 2px 2px dimgray;
+        }
+        .btn-primary:hover{
+            background-color: #393d50;
+            box-shadow: 2.5px 2.5px 2.5px #3e3e3e;
+            cursor: pointer;
+        }
+
+    </code>
+    </pre>
+    <button class="btn goodButton">Good Button</button>
+    <pre>
+    <code>
+        .goodButton {
+            font-family: "Fira Code", serif;
+            font-optical-sizing: auto;
+            font-style: normal;
+            font-size: large;
+            color: white;
+            background-color: #10b125;
+            border-radius: 100px;
+            padding-left: 1vw;
+            padding-right: 1vw;
+            cursor: pointer;
+            box-shadow: 2px 2px 2px #3e3e3e;
+        }
+        .goodButton:hover{
+            box-shadow: 2.5px 2.5px 2.5px #3e3e3e;
+            background-color: #248509;
+            cursor: pointer;
+        }
+
+    </code>
+    </pre>
+    <button class="btn badButton">Bad Button</button>
+    <pre>
+    <code>
+        .badButton {
+            font-family: "Fira Code", serif;
+            font-optical-sizing: auto;
+            font-style: normal;
+            font-size: large;
+            color: white;
+            background-color: #b11010;
+            border-radius: 100px;
+            padding-left: 1vw;
+            padding-right: 1vw;
+            cursor: pointer;
+            box-shadow: 2px 2px 2px #3e3e3e;
+        }
+        .badButton:hover{
+            background-color: #980a0a;
+            cursor: pointer;
+            box-shadow: 2.5px 2.5px 2.5px #3e3e3e;
+        }
+    </code>
+    </pre>
+
+    <button class="btn inactiveButton">Inactive Button</button>
+    <pre>
+    <code>
+        .inactiveButton {
+            font-family: "Fira Code", serif;
+            font-optical-sizing: auto;
+            font-style: normal;
+            font-size: large;
+            color: #c1c1c1;
+            background-color: #a6a6a6;
+            border-radius: 100px;
+            padding-left: 1vw;
+            padding-right: 1vw;
+            cursor: pointer;
+            box-shadow: 2px 2px 2px #3e3e3e;
+        }
+    </code>
+    </pre>
+
+
+    <h2>Input Fields</h2>
+
+    <label>
+        <input class="textField" type="email" placeholder="Input Type">
+    </label>
+
+    <pre>
+    <code>
+    .textField {
+        font-family: "Fira Code", serif;
+        font-optical-sizing: auto;
+        font-style: normal;
+        font-size: large;
+        color: #2e2e2e;
+        background-color: #9d9dae;
+        border-radius: 10px;
+    }
+    </code>
+    </pre>
+
+    <h2>Icons</h2>
+    <h3>We can use the Material UI (mui) Icon library for consistency and ease of import!</h3>
+
+<pre>
+    <code>
+        import { --Icons you want to import-- } from '@mui/icons-material';
+
+        Example =>  import { AccessAlarm, ThreeDRotation } from '@mui/icons-material';
+    </code>
+</pre>
+
+    <h3>Here are some examples of the icons available!</h3>
+
+    <span class="material-icons">home</span>
+    <span class="material-icons">search</span>
+    <span class="material-icons">delete</span>
+    <span class="material-icons">refresh</span>
+    <span class="material-icons">download</span>
+
+</body>
+</html>

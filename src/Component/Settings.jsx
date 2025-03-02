@@ -1,9 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Profile from "./Profile"
+import DeleteButton from "./DeleteButton";
+import Modal from "./Modal";
+
 
 const Settings = () => {
   const navigate = useNavigate();
+  //DELETE BUTTON MODAL set to false initially (hide)
+  
   // variable for userToken to check authorization
   const userToken = sessionStorage.getItem("token");
 
@@ -18,11 +23,14 @@ const Settings = () => {
     }
   }, [userToken]);
 
+  
+
   return (
     <div className="settings">
       <p>Profile</p>
       <Profile userid={sessionStorage.getItem("user")} />
-    </div>
+      <DeleteButton/>
+    </div>    
   );
 };
 
