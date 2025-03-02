@@ -4,7 +4,8 @@ import Settings from "./Component/Settings";
 import HomePage from "./Component/HomePage";
 import Navbar from "./Component/Navbar";
 import Friends from "./Component/Friends";
-import Groups from "./Component/Groups";
+import { Community } from "./Component/Community";
+import { TopicPage } from "./Component/TopicPage";
 import Modal from "./Component/Modal";
 import PromiseComponent from "./Component/PromiseComponent";
 import LoginForm from "./Component/LoginForm";
@@ -120,7 +121,8 @@ function App() {
               <Route path="/reset_password" element={<PasswordReset />} /> 
 
               <Route path="/friends" element={<Friends />} />
-              <Route path="/groups" element={<Groups />} />
+              <Route path="/community" element={<Community />} />
+              <Route path="/topic/:topicName" element={<TopicPage />} />
               <Route path="/promise" element={<PromiseComponent />} />
               {/* Declaring a route with a URL parameter "roomID" so that React router dynamically 
               captures the corresponding values in the URL when there is a match. 
