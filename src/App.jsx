@@ -7,7 +7,7 @@ import Friends from "./Component/Friends";
 import Groups from "./Component/Groups";
 import Modal from "./Component/Modal";
 import PromiseComponent from "./Component/PromiseComponent";
-//import LoginForm from "./Component/LoginForm";
+import LoginForm from "./Component/LoginForm";
 import RegisterForm from "./Component/RegisterForm";
 import ResetPassword from "./Component/ResetPassword";
 import Messaging from "./Component/Messaging";
@@ -108,6 +108,11 @@ function App() {
               <Route
                 path="/register"
                 element={<RegisterForm setLoggedIn={setLoggedIn} />}
+              />
+
+              <Route
+                path="/login"
+                element={<LoginForm setLoggedIn={setLoggedIn} />}
               />
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/friends" element={<Friends />} />

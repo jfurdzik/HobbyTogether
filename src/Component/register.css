@@ -1,0 +1,113 @@
+.registerHeading {
+  font-family: "Fira Code", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+  font-size:8vmin;
+  position: fixed;
+  top: 5%;
+  left:40%;
+}
+
+
+.textField {
+  font-family: "Fira Code", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+  font-size: large;
+  color: #2e2e2e;
+  background-color: #9d9dae;
+  border-radius: 10px;
+}
+
+input::placeholder {
+   color: #2e2e2e;
+}
+
+.signUpButton {
+  font-family: "Fira Code", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+  font-size: large;
+  color: white;
+  background-color: #4A4E69;
+  border-radius: 10px;
+  padding-left: 0.5vw;
+  padding-right: 0.5vw;
+  cursor: pointer;
+}
+
+.verifyButton {
+  font-family: "Fira Code", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+  font-size: large;
+  color: white;
+  background-color: #4A4E69;
+  border-radius: 10px;
+  padding-left: 0.5vw;
+  padding-right: 0.5vw;
+  cursor: pointer;
+}
+
+.signUpButtonBad {
+  font-family: "Fira Code", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+  font-size: large;
+  color: white;
+  background-color: #aeaeae;
+  border-radius: 10px;
+  padding-left: 0.5vw;
+  padding-right: 0.5vw;
+}
+
+.badButton {
+  font-family: "Fira Code", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+  font-size: 2vmin;
+  color: black;
+  display: inline-flex;
+  background-color: #d8bcbc;
+  border-radius: 5px;
+}
+
+.goodButton {
+  font-family: "Fira Code", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+  font-size: 2vmin;
+  color: black;
+  display: inline-flex;
+  background-color: #a7d8a0;
+  border-radius: 5px;
+}
+
+.passBox {
+  display: inline-block;
+  text-align: left;
+  border: 15px #8a8a8a;
+  margin: 3vmin;
+  background-color: rgba(177, 181, 181, 0.47);
+  box-shadow: 2px 4px 4px #d1d1d1;
+  padding-bottom: 1vw;
+  padding-top: 1vw;
+  padding-left: 1vw;
+  padding-right: 1vw;
+  border-radius: 10px;
+  height: 19vh;
+}
+
+.formContainer{
+  overflow: scroll;
+  width: 50vw;
+  left: 25%;
+  top: 25%;
+  position: fixed;
+  align-items: center;
+  border-radius: 5px;
+  padding: 5vmin;
+  padding-bottom: 0px;
+  box-shadow: 2px 2px 3px lightgray;
+  background-color: #dcdada;
+}
