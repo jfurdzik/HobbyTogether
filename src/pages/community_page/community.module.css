@@ -188,3 +188,30 @@
     font-size: 14px;
     color: #49454f;
   }
+
+
+
+
+
+
+
+
+  .postList {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 0 24px;
+  }
+  
+  .postItem {
+    background-color: white;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  
+  .postContent {
+    color: #1d1b20;
+    font-size: 16px;
+    line-height: 1.5;
+  }
