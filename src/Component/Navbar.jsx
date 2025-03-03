@@ -77,15 +77,15 @@ const Navbar = ({ toggleModal, logout }) => {
           Logout
         </li>
         <li className="pm admin">
-          <Link to="/groups">
+          <Link to="/community">
             <img
                 src={groupIcon}
                 className="sidenav-icon"
-                alt="groups"
-                title="groups"
+                alt="Community"
+                title="Community"
             />
           </Link>
-          Groups
+          Community
         </li>
         <li className="pm admin">
           <Link to="/team">

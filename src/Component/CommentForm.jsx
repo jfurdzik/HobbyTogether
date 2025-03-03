@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import {margin} from "@mui/system";
 
 // CommentForm is a functional component that takes parent, loadPosts, and loadComments as props
 const CommentForm = ({
@@ -50,19 +51,22 @@ const CommentForm = ({
 
   return (
     <div>
-      <form onSubmit={submitHandler}>
-        <label>
-          Add A Comment to Post {parent}
+      <form onSubmit={submitHandler} style={{fontFamily: 'Fira Code',backgroundColor: 'lightgray', borderRadius: '10px', textAlign: "center", paddingTop: "2vmin", paddingBottom: "2vmin"}}>
+        <label style={{fontFamily: 'Fira Code'}}>
+          Comments
           <br />
           <textarea
-            rows="10"
-            cols="70"
+              style={{marginTop: '2vh', marginBottom: '2vh', fontSize: '2.5vmin', padding: '2vmin', resize: 'none'}}
+            rows="4"
+            cols="50"
+              placeholder={'Comment on Post'}
             onChange={(e) => setPostText(e.target.value)}
+
           />
         </label>
         <br />
 
-        <input type="submit" value="submit" />
+        <input type="submit" value="Comment" style={{backgroundColor: '#4A4E69', height: '5vh', width: '7vw', borderRadius: '100px', color: 'white', fontFamily: 'Fira Code', borderColor: "black", boxShadow: "2px 2px 3px #383838"}}/>
         <br />
         {postMessage}
       </form>
