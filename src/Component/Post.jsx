@@ -26,15 +26,21 @@ const [editedContent, setEditedContent] = useState(post.content);
 
 // Function to edit a post
 const editPost = () => {
-  const apiUrl = process.env.REACT_APP_API_PATH + "/posts/" + post.id;
+  const apiUrl = `${process.env.REACT_APP_API_PATH}/posts/${post.id}`;
 
   fetch(apiUrl, {
-    method: "PUT",
+    method: "PATCH",
     headers: {
       "Content-Type": "application/json",
       Authorization: "Bearer " + sessionStorage.getItem("token"),
     },
-    body: JSON.stringify({ content: editedContent }),
+    body: JSON.stringify({
+      authorID: parseInt(sessionStorage.getItem("user")), // Get current user ID
+     // Keep parentID if present
+      content: editedContent,
+     // Preserve recipient grp
+      attributes: post.attributes || {}, // Keep existing attributes
+    }),
   })
     .then((res) => {
       if (!res.ok) {
@@ -59,8 +65,8 @@ const editPost = () => {
           }, 3000);
         }
       }, 100);
-      
-      loadPosts();
+
+      loadPosts(); // Refresh posts after update
     })
     .catch((error) => {
       setUpdateMessage("Error updating post ❌");
