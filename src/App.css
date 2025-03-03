@@ -154,7 +154,6 @@
   opacity: 1;
   visibility: visible;
 }
-
 /* ✅ Success Message */
 .update-message.success {
   background-color: #28a745; /* Green */

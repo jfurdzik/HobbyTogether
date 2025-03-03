@@ -24,6 +24,7 @@ const Post = ({ post, type, loadPosts }) => {
   const [isEditing, setIsEditing] = useState(false);
 const [editedContent, setEditedContent] = useState(post.content);
 
+// Function to edit a post
 const editPost = () => {
   const apiUrl = process.env.REACT_APP_API_PATH + "/posts/" + post.id;
 
@@ -46,27 +47,38 @@ const editPost = () => {
     .then(() => {
       setIsEditing(false);
       setUpdateMessage("Post updated successfully! ✅");
-      const messageElement = document.querySelector(".update-message");
-      messageElement.classList.add("success", "show");
 
-      loadPosts();
-
+      // ✅ Ensure the element exists before accessing classList
       setTimeout(() => {
-        messageElement.classList.remove("show");
-        setUpdateMessage("");
-      }, 3000);
+        const messageElement = document.querySelector(".update-message");
+        if (messageElement) {
+          messageElement.classList.add("success", "show");
+          setTimeout(() => {
+            messageElement.classList.remove("show");
+            setUpdateMessage("");
+          }, 3000);
+        }
+      }, 100);
+      
+      loadPosts();
     })
     .catch((error) => {
       setUpdateMessage("Error updating post ❌");
-      const messageElement = document.querySelector(".update-message");
-      messageElement.classList.add("error", "show");
+      console.error("Error:", error);
 
       setTimeout(() => {
-        messageElement.classList.remove("show");
-        setUpdateMessage("");
-      }, 3000);
+        const messageElement = document.querySelector(".update-message");
+        if (messageElement) {
+          messageElement.classList.add("error", "show");
+          setTimeout(() => {
+            messageElement.classList.remove("show");
+            setUpdateMessage("");
+          }, 3000);
+        }
+      }, 100);
     });
 };
+
 
 // Function to show the edit button for the author
 const showEdit = () => {
