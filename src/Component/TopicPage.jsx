@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import IconButton from "@mui/material/IconButton";
 import styles from "../pages/community_page/community.module.css";
 import DeleteButton from "./DeleteButton";
@@ -9,6 +9,7 @@ import DeleteConfirm from "./DeleteConfirm";
 
 export const TopicPage = () => {
   const { topicName } = useParams();
+  const navigate = useNavigate();
   const [posts, setPosts] = useState([]);
   const [newPostContent, setNewPostContent] = useState("");
   const [loading, setLoading] = useState(false);
@@ -21,6 +22,11 @@ export const TopicPage = () => {
     .split('-')
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
+    
+  // Navigate to login page
+  const redirectToLogin = () => {
+    navigate("/login");
+  };
 
   // No manual token setting - we'll use the token set by LoginForm
 
@@ -144,28 +150,25 @@ export const TopicPage = () => {
       
       // Check if we have a token, as we might need this for authorization
       const token = sessionStorage.getItem("token");
-      if (!token) {
-        console.error("No authentication token found. User might need to log in.");
-        // You could redirect to login here if needed
-        // However, we'll continue the fetch to see if the API allows public access
-      }
       
-      // Try a more targeted API approach if possible
-      // If your API supports query parameters, you could use something like this:
-      // const apiUrl = `https://webdev.cse.buffalo.edu/hci/api/api/altf4/posts?attributes.topic=${encodeURIComponent(topicName)}`;
-      // But for now we'll stick with getting all posts and filtering client-side
+      // Fetch all posts and filter by topic on client side
       const apiUrl = `https://webdev.cse.buffalo.edu/hci/api/api/altf4/posts`;
-      // Changed localStorage to sessionStorage to match LoginForm
-    
       
       console.log('Fetching posts from:', apiUrl);
       
-      const response = await fetch(apiUrl, {
-        method: "GET",
-        headers: {
+      // Make the request without authentication headers if no token is available
+      const headers = token ? 
+        {
           "Content-Type": "application/json",
           "Authorization": "Bearer " + token
-        }
+        } : 
+        {
+          "Content-Type": "application/json"
+        };
+      
+      const response = await fetch(apiUrl, {
+        method: "GET",
+        headers: headers
       });
       
       if (response.ok) {
@@ -239,6 +242,15 @@ export const TopicPage = () => {
 
   const createPost = async () => {
     if (!newPostContent.trim()) return;
+
+    // Check if user is logged in
+    const token = sessionStorage.getItem("token");
+    const userID = sessionStorage.getItem("user");
+    
+    if (!token || !userID) {
+      alert("Please sign in to create a post.");
+      return;
+    }
 
     try {
       setLoading(true);
@@ -344,22 +356,25 @@ export const TopicPage = () => {
           </div>
         </section>
 
-        {/* Post creation form */}
+          {/* Post creation form */}
         <section className={styles.section}>
           <div className={styles.postForm}>
             <textarea
               className={styles.postInput}
-              placeholder={`Share something about ${formattedTopicName}...`}
+              placeholder={sessionStorage.getItem("token") ? 
+                `Share something about ${formattedTopicName}...` : 
+                `Sign in to post about ${formattedTopicName}...`}
               value={newPostContent}
               onChange={(e) => setNewPostContent(e.target.value)}
               rows={4}
+              disabled={!sessionStorage.getItem("token")}
             />
             <button 
               className={styles.postButton}
-              onClick={createPost}
-              disabled={loading || !newPostContent.trim()}
+              onClick={sessionStorage.getItem("token") ? createPost : redirectToLogin}
+              disabled={sessionStorage.getItem("token") ? (loading || !newPostContent.trim()) : false}
             >
-              {loading ? 'Posting...' : 'Post'}
+              {!sessionStorage.getItem("token") ? 'Sign in to Post' : (loading ? 'Posting...' : 'Post')}
             </button>
           </div>
         </section>
