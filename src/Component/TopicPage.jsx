@@ -1,44 +1,65 @@
 import React, { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import IconButton from "@mui/material/IconButton";
 import styles from "../pages/community_page/community.module.css";
+import DeleteButton from "./DeleteButton";
+import DeleteCancel from "./DeleteCancel";
+import DeleteConfirm from "./DeleteConfirm";
 
 
 export const TopicPage = () => {
   const { topicName } = useParams();
+  const navigate = useNavigate();
   const [posts, setPosts] = useState([]);
   const [newPostContent, setNewPostContent] = useState("");
   const [loading, setLoading] = useState(false);
+  const [users, setUsers] = useState({});  // Store user data for displaying names
+  const [postToDelete, setPostToDelete] = useState(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   // Format topic name for display
   const formattedTopicName = topicName
     .split('-')
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
+    
+  // Navigate to login page
+  const redirectToLogin = () => {
+    navigate("/login");
+  };
 
-  // Set token manually for development/testing
-  useEffect(() => {
-    localStorage.setItem("token", "altf4|Z0x_yecyNTHj0lMyd1eayheJD1iN5BMAb8fz-ZIQTdw");
-    localStorage.setItem("userID", "559");
-  }, []);
+  // No manual token setting - we'll use the token set by LoginForm
 
-  // Fetch posts for this topic
-  useEffect(() => {
-    fetchPosts();
-  }, [topicName]);
-
-  const fetchPosts = async () => {
+  // Helper function to get username from user data
+  const getUsername = (user) => {
+    if (!user) return "Unknown User";
+    
+    // First try to get username from attributes
+    if (user.attributes && user.attributes.username) {
+      return user.attributes.username;
+    }
+    
+    // Fall back to other user identifiers if username isn't available
+    return user.username || user.email || `User ${user.id}`;
+  };
+  
+  // Function to handle post deletion
+  const handleDeletePost = (postId) => {
+    setPostToDelete(postId);
+    setShowDeleteConfirm(true);
+  };
+  
+  // Function to confirm post deletion
+  const confirmDeletePost = async () => {
+    if (!postToDelete) return;
+    
     try {
       setLoading(true);
+      const token = sessionStorage.getItem("token");
       
-      // Fetch all posts and filter by topic on client side
-      const apiUrl = `https://webdev.cse.buffalo.edu/hci/api/api/altf4/posts`;
-      const token = localStorage.getItem("token");
-      
-      console.log('Fetching posts from:', apiUrl);
-      
+      const apiUrl = `https://webdev.cse.buffalo.edu/hci/api/api/altf4/posts/${postToDelete}`;
       const response = await fetch(apiUrl, {
-        method: "GET",
+        method: "DELETE",
         headers: {
           "Content-Type": "application/json",
           "Authorization": "Bearer " + token
@@ -46,8 +67,125 @@ export const TopicPage = () => {
       });
       
       if (response.ok) {
+        // Remove the deleted post from state
+        setPosts(posts.filter(post => post.id !== postToDelete));
+        console.log(`Post ${postToDelete} deleted successfully`);
+      } else {
+        console.error(`Failed to delete post ${postToDelete}:`, response.status);
+      }
+    } catch (error) {
+      console.error("Error deleting post:", error);
+    } finally {
+      setLoading(false);
+      setShowDeleteConfirm(false);
+      setPostToDelete(null);
+    }
+  };
+  
+  // Function to cancel post deletion
+  const cancelDeletePost = () => {
+    setShowDeleteConfirm(false);
+    setPostToDelete(null);
+  };
+
+  // Fetch posts for this topic
+  useEffect(() => {
+    fetchPosts();
+  }, [topicName]);
+
+  // Fetch user data for posts
+  useEffect(() => {
+    if (posts.length > 0) {
+      fetchUsers();
+    }
+  }, [posts]);
+
+  // Function to fetch user data for all post authors
+  const fetchUsers = async () => {
+    try {
+      const token = sessionStorage.getItem("token");
+      if (!token) return;
+      
+      // Get unique author IDs from posts
+      const authorIds = [...new Set(posts.map(post => post.authorID))];
+      console.log("Unique author IDs:", authorIds);
+      
+      // Fetch user data for each author
+      for (const authorId of authorIds) {
+        // Skip if we already have this user's data or if authorId is invalid
+        if (users[authorId] || !authorId) continue;
+        
+        const apiUrl = `https://webdev.cse.buffalo.edu/hci/api/api/altf4/users/${authorId}`;
+        console.log("Fetching user data from:", apiUrl);
+        
+        const response = await fetch(apiUrl, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+          }
+        });
+        
+        if (response.ok) {
+          const userData = await response.json();
+          console.log(`Raw user data for ID ${authorId}:`, userData);
+          
+          // Store the user data in our state
+          setUsers(prevUsers => ({
+            ...prevUsers,
+            [authorId]: userData
+          }));
+        } else {
+          console.error(`Failed to fetch user ${authorId}:`, response.status);
+        }
+      }
+    } catch (error) {
+      console.error("Error fetching user data:", error);
+    }
+  };
+
+  const fetchPosts = async () => {
+    try {
+      setLoading(true);
+      
+      // Check if we have a token, as we might need this for authorization
+      const token = sessionStorage.getItem("token");
+      
+      // Fetch all posts and filter by topic on client side
+      const apiUrl = `https://webdev.cse.buffalo.edu/hci/api/api/altf4/posts`;
+      
+      console.log('Fetching posts from:', apiUrl);
+      
+      // Make the request without authentication headers if no token is available
+      const headers = token ? 
+        {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token
+        } : 
+        {
+          "Content-Type": "application/json"
+        };
+      
+      const response = await fetch(apiUrl, {
+        method: "GET",
+        headers: headers
+      });
+      
+      if (response.ok) {
         const data = await response.json();
         console.log('Raw API response:', data);
+        
+        // Additional debugging to see all posts and their authors
+        console.log('All retrieved posts:', data.flat ? data.flat() : data);
+        
+        // Check if posts have authorID field
+        const samplePosts = Array.isArray(data) && data.length > 0 ? (Array.isArray(data[0]) ? data[0].slice(0, 3) : data.slice(0, 3)) : [];
+        console.log('Sample posts with author info:', samplePosts.map(post => ({
+          id: post.id,
+          authorID: post.authorID, 
+          content: post.content?.substring(0, 20) + '...',
+          attributes: post.attributes
+        })));
         
         // Detailed logging to understand the structure
         if (Array.isArray(data)) {
@@ -66,6 +204,7 @@ export const TopicPage = () => {
                 return post.attributes && 
                       post.attributes.topic && 
                       post.attributes.topic.toLowerCase() === topicName.toLowerCase();
+                // The filter logic is correct - showing all posts with matching topic attribute
               });
               
               console.log(`Found ${topicPosts.length} posts for topic "${topicName}":`, topicPosts);
@@ -104,12 +243,23 @@ export const TopicPage = () => {
   const createPost = async () => {
     if (!newPostContent.trim()) return;
 
+    // Check if user is logged in
+    const token = sessionStorage.getItem("token");
+    const userID = sessionStorage.getItem("user");
+    
+    if (!token || !userID) {
+      alert("Please sign in to create a post.");
+      return;
+    }
+
     try {
       setLoading(true);
       
       const apiUrl = "https://webdev.cse.buffalo.edu/hci/api/api/altf4/posts";
-      const token = localStorage.getItem("token");
-      const userID = parseInt(localStorage.getItem("userID") || "559");
+      // Changed localStorage to sessionStorage to match LoginForm
+      const token = sessionStorage.getItem("token");
+      // Changed userID to user to match LoginForm
+      const userID = parseInt(sessionStorage.getItem("user"));
       
       // Create post data with topic in attributes
       const postData = {
@@ -206,50 +356,70 @@ export const TopicPage = () => {
           </div>
         </section>
 
-        {/* Post creation form */}
+          {/* Post creation form */}
         <section className={styles.section}>
           <div className={styles.postForm}>
             <textarea
               className={styles.postInput}
-              placeholder={`Share something about ${formattedTopicName}...`}
+              placeholder={sessionStorage.getItem("token") ? 
+                `Share something about ${formattedTopicName}...` : 
+                `Sign in to post about ${formattedTopicName}...`}
               value={newPostContent}
               onChange={(e) => setNewPostContent(e.target.value)}
               rows={4}
+              disabled={!sessionStorage.getItem("token")}
             />
             <button 
               className={styles.postButton}
-              onClick={createPost}
-              disabled={loading || !newPostContent.trim()}
+              onClick={sessionStorage.getItem("token") ? createPost : redirectToLogin}
+              disabled={sessionStorage.getItem("token") ? (loading || !newPostContent.trim()) : false}
             >
-              {loading ? 'Posting...' : 'Post'}
+              {!sessionStorage.getItem("token") ? 'Sign in to Post' : (loading ? 'Posting...' : 'Post')}
             </button>
           </div>
         </section>
 
         {/* Posts display with extended debugging */}
         <section className={styles.section}>
-  <div className={styles["title-header"]}>
-    <h2 className={styles.title}>Posts</h2>
-  </div>
-  
-  {loading ? (
-    <p>Loading posts...</p>
-  ) : (
-    <div className={styles.postList}>
-      {posts.length === 0 ? (
-        <p>No posts yet for {formattedTopicName}. Be the first to post!</p>
-      ) : (
-        posts.map((post) => (
-          <div key={post.id} className={styles.postItem}>
-            <div className={styles.postContent}>
-              {post.content}
-            </div>
+          <div className={styles["title-header"]}>
+            <h2 className={styles.title}>Posts</h2>
           </div>
-        ))
-      )}
-    </div>
-  )}
-</section>
+          
+          {loading ? (
+            <p>Loading posts...</p>
+          ) : (
+            <div className={styles.postList}>
+              {posts.length === 0 ? (
+                <p>No posts yet for {formattedTopicName}. Be the first to post!</p>
+              ) : (
+                posts.map((post) => (
+                  <div key={post.id} className={styles.postItem}>
+                    <div className={styles.postHeader}>
+                      <span className={styles.postAuthor}>
+                        {post.author && post.author.attributes && post.author.attributes.additionalProp1 && 
+                         post.author.attributes.additionalProp1.username ? 
+                          post.author.attributes.additionalProp1.username : 
+                          (post.author && post.author.email ? post.author.email : `User ${post.authorID || "unknown"}`)}
+                      </span>
+                      {/* Add delete button if current user is the author */}
+                      {parseInt(sessionStorage.getItem("user")) === post.authorID && (
+                        <button 
+                          className={styles.deleteButton}
+                          onClick={() => handleDeletePost(post.id)}
+                        >
+                          Delete
+                        </button>
+                      )}
+                    </div>
+                    <div className={styles.postContent}>
+                      {post.content}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+        </section>
       </main>
     </div>
   );
