@@ -18,19 +18,14 @@ const Post = ({ post, type, loadPosts }) => {
   const [showModal, setShowModal] = useState(false);
   const [showTags, setShowTags] = useState(post.reactions.length > 0);
   const [comments, setComments] = useState(parseInt(post._count.children));
- 
+  const [updateMessage, setUpdateMessage] = useState(""); // ✅ Confirmation Message
   const [isLoaded, setIsLoaded] = useState(false);
   const [postComments, setPostComments] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
 const [editedContent, setEditedContent] = useState(post.content);
 
-// Function to update the post
 const editPost = () => {
   const apiUrl = process.env.REACT_APP_API_PATH + "/posts/" + post.id;
-
-  console.log("Updating post at:", apiUrl);
-  console.log("Token:", sessionStorage.getItem("token"));
-  console.log("Request Body:", JSON.stringify({ content: editedContent }));
 
   fetch(apiUrl, {
     method: "PUT",
@@ -38,9 +33,7 @@ const editPost = () => {
       "Content-Type": "application/json",
       Authorization: "Bearer " + sessionStorage.getItem("token"),
     },
-    body: JSON.stringify({
-      content: editedContent, // Ensure this is not empty
-    }),
+    body: JSON.stringify({ content: editedContent }),
   })
     .then((res) => {
       if (!res.ok) {
@@ -52,11 +45,26 @@ const editPost = () => {
     })
     .then(() => {
       setIsEditing(false);
+      setUpdateMessage("Post updated successfully! ✅");
+      const messageElement = document.querySelector(".update-message");
+      messageElement.classList.add("success", "show");
+
       loadPosts();
+
+      setTimeout(() => {
+        messageElement.classList.remove("show");
+        setUpdateMessage("");
+      }, 3000);
     })
     .catch((error) => {
-      console.error("Error updating post:", error);
-      alert("Error updating post: " + error.message);
+      setUpdateMessage("Error updating post ❌");
+      const messageElement = document.querySelector(".update-message");
+      messageElement.classList.add("error", "show");
+
+      setTimeout(() => {
+        messageElement.classList.remove("show");
+        setUpdateMessage("");
+      }, 3000);
     });
 };
 
@@ -305,6 +313,7 @@ const showEdit = () => {
     />
     <button onClick={editPost} className="save-btn">Save</button>
     <button onClick={() => setIsEditing(false)} className="cancel-btn">Cancel</button>
+    {updateMessage && <p className="update-message">{updateMessage}</p>} {/* ✅ Show Feedback */}
   </div>
 ) : (
   <p>{post.content}</p>
