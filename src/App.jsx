@@ -21,6 +21,7 @@ import { ProfilePageJohn } from "./pages/profiles/John/index";
 import { ProfilePageMirna } from "./pages/profiles/Mirna/index";
 import {ProfileTeams} from "./Component/Team"
 import DeleteConfirmationPg from "./Component/DeleteConfirmationPg";
+import {StyleGuide} from "./Component/StyleGuide";
 
 
 // App.jsx is the starting point for the application.  This is the component called by index, which will be rendered when
@@ -138,6 +139,7 @@ function App() {
               <Route path="/mirna_ahmed" element={<ProfilePageMirna />} />
               <Route path="/team" element={<ProfileTeams />} />
               <Route path="/delete_confirmation" element={<DeleteConfirmationPg />} />
+              <Route path="/styleguide" element = {<StyleGuide />}/>
             </Routes>
           </div>
         </header>
