@@ -18,6 +18,75 @@
   font-size: calc(10px + 2vmin);
   color: rgb(0, 0, 0);
 }
+.edit-btn {
+  background-color: #C350DA; /* Blue color */
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: bold;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+  margin-left: 10px;
+}
+
+.edit-btn:hover {
+  background-color: #cd5fe3; /* Darker blue */
+  transform: scale(1.05);
+}
+
+.edit-btn:active {
+  background-color: #C350DA;
+  transform: scale(0.95);
+}
+
+.save-btn {
+  background-color: #2ecc71; /* Green color */
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: bold;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+  margin-left: 10px;
+}
+
+.save-btn:hover {
+  background-color: #27ae60; /* Darker green */
+  transform: scale(1.05);
+}
+
+.save-btn:active {
+  background-color: #1e8449;
+  transform: scale(0.95);
+}
+
+.cancel-btn {
+  background-color: #e74c3c; /* Red color */
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: bold;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+  margin-left: 10px;
+}
+
+.cancel-btn:hover {
+  background-color: #c0392b; /* Darker red */
+  transform: scale(1.05);
+}
+
+.cancel-btn:active {
+  background-color: #dc3545;
+  transform: scale(0.95);
+}
+
 
 .upload-label {
   display: flex; /* Allows label to have width and height */
@@ -69,19 +138,30 @@
   top: 20px;
   left: 50%;
   transform: translateX(-50%);
-  background-color: #28a745; /* Green for success */
   color: white;
   padding: 12px 20px;
   border-radius: 8px;
   font-size: 16px;
   font-weight: bold;
   box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.2);
-  animation: fadeInOut 3s ease-in-out;
+  opacity: 0; /* Initially hidden */
+  visibility: hidden; /* Avoid taking up space */
+  transition: opacity 0.5s ease-in-out, visibility 0.5s ease-in-out;
 }
 
-/* ❌ Error message (if needed) */
+/* ✅ Show the message */
+.update-message.show {
+  opacity: 1;
+  visibility: visible;
+}
+/* ✅ Success Message */
+.update-message.success {
+  background-color: #28a745; /* Green */
+}
+
+/* ❌ Error Message */
 .update-message.error {
-  background-color: #dc3545; /* Red for errors */
+  background-color: #dc3545; /* Red */
 }
 
 /* ✅ Animation for fade in/out effect */
@@ -581,7 +661,7 @@
   left:0px;
   top:0px;
   height:100%;
-  width:100px;
+  width: 120px;
 
   /* internally to this container, we want to use flex positioning of the menu elements */
   display:flex;
@@ -599,17 +679,17 @@
   border-style: solid;
 }
 
-.sidenav ul {
-  list-style-type: none;
-  padding: 10px;
-  margin: 0;
-  margin-top: 40px;
-  font-size: 15px;
+.sidenav ul{
+   list-style-type: none;
+   padding:5px;
+   margin:0px;
+   margin-top: 40px;
 }
 
 .sidenav-icon {
   width: 40px;
   height: 40px;
+
   margin-bottom: 15px;
   cursor: pointer;
   transition: transform 0.2s ease-in-out, background-color 0.3s ease;
@@ -625,6 +705,18 @@
 .sidenav-icon:active {
   background-color: rgba(255, 255, 255, 0.4); /* Darker overlay when clicked */
   transform: scale(0.9); /* Shrinks slightly to simulate a press effect */
+  margin-bottom: 5px;
+  display: block;
+}
+.sidenav li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 18px;
+  margin-bottom: 15px;
+  width: 100%;
 }
 
 
@@ -840,4 +932,243 @@
   border-radius: 50%;
   width: 5vw;
   height: 4vh;
+}
+.postbody {
+  background-color: #2d2f4a; /* Dark background for better contrast */
+  color: #ffffff; /* White text for readability */
+  border-radius: 12px;
+  padding: 16px;
+  margin: 16px auto;
+  max-width: 600px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.post-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  color: #b0b3d6;
+}
+
+.post-author {
+  font-weight: bold;
+}
+
+.post-date {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.post-content {
+  margin-top: 8px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #e0e0e0;
+}
+
+.post-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.comment-section, .tags-container {
+  display: flex;
+  align-items: center;
+}
+
+.comment-icon, .reaction-icon, .delete-icon {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  margin-left: 8px;
+  transition: transform 0.2s ease-in-out;
+}
+
+.comment-icon:hover, .reaction-icon:hover, .delete-icon:hover {
+  transform: scale(1.1);
+}
+
+.comment-count, .reaction-count {
+  font-size: 14px;
+  font-weight: bold;
+  color: #ff4d4d; /* Highlighting comment count */
+  margin-left: 4px;
+}
+
+.tag-btn {
+  background-color: #6c63ff;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.tag-btn:hover {
+  background-color: #5548d4;
+}
+
+.comments-container {
+  background-color: #1e1f3b;
+  padding: 10px;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+.postbody {
+  background-color: #2d2f4a;
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 16px auto;
+  max-width: 600px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s ease-in-out;
+}
+
+.postbody:hover {
+  transform: scale(1.02);
+}
+.post-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  color: #b0b3d6;
+  font-weight: bold;
+}
+
+.post-author {
+  color: #ffcc00;
+}
+
+.post-date {
+  font-size: 12px;
+  opacity: 0.8;
+}
+.comment-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.comment-count {
+  font-size: 14px;
+  font-weight: bold;
+  color: #ff4d4d;
+}/* 🌟 General Page Styling */
+body {
+  font-family: "Arial", sans-serif;
+  background-color: #f4f4f4;
+  color: #333;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* 🎨 Post Styling */
+.postbody {
+  background-color: #2d2f4a;
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 16px auto;
+  max-width: 600px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s ease-in-out;
+}
+
+.postbody:hover {
+  transform: scale(1.02);
+}
+
+.post-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  color: #b0b3d6;
+  font-weight: bold;
+}
+
+.post-author {
+  color: #ffcc00;
+}
+
+.post-date {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+/* 📝 Textbox (Textarea) */
+textarea {
+  width: 80%;
+  height: 120px;
+  border-radius: 8px;
+  border: 2px solid #6c63ff;
+  padding: 12px;
+  font-size: 16px;
+  background-color: #f8f9fa;
+  color: #333;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease-in-out;
+}
+
+textarea:focus {
+  border-color: #5548d4;
+  outline: none;
+  box-shadow: 0px 0px 12px rgba(108, 99, 255, 0.7);
+  background-color: #ffffff;
+}
+
+/* 📌 Buttons */
+button {
+  background-color: #6c63ff;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.3s;
+  border: none;
+}
+
+button:hover {
+  background-color: #5548d4;
+}
+
+/* 📎 Comment Section */
+.comment-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.comment-count {
+  font-size: 14px;
+  font-weight: bold;
+  color: #ff4d4d;
+}
+
+.comments-container {
+  background-color: #1e1f3b;
+  padding: 10px;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+.post-image-container {
+  margin-top: 10px;
+  text-align: center;
+}
+
+.post-image {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
 }

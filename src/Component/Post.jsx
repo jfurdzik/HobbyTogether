@@ -4,7 +4,6 @@ import CommentForm from "./CommentForm.jsx";
 import helpIcon from "../assets/delete.png";
 import commentIcon from "../assets/comment.svg";
 import likeIcon from "../assets/thumbsup.png";
-import Comment from "../Component/Comment";
 
 /* This will render a single post, with all of the options like comments, delete, tags, etc. 
   
@@ -19,10 +18,85 @@ const Post = ({ post, type, loadPosts }) => {
   const [showModal, setShowModal] = useState(false);
   const [showTags, setShowTags] = useState(post.reactions.length > 0);
   const [comments, setComments] = useState(parseInt(post._count.children));
- 
+  const [updateMessage, setUpdateMessage] = useState(""); // ✅ Confirmation Message
   const [isLoaded, setIsLoaded] = useState(false);
   const [postComments, setPostComments] = useState([]);
+  const [isEditing, setIsEditing] = useState(false);
+const [editedContent, setEditedContent] = useState(post.content);
 
+// Function to edit a post
+const editPost = () => {
+  const apiUrl = `${process.env.REACT_APP_API_PATH}/posts/${post.id}`;
+
+  fetch(apiUrl, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + sessionStorage.getItem("token"),
+    },
+    body: JSON.stringify({
+      authorID: parseInt(sessionStorage.getItem("user")), // Get current user ID
+     // Keep parentID if present
+      content: editedContent,
+     // Preserve recipient grp
+      attributes: post.attributes || {}, // Keep existing attributes
+    }),
+  })
+    .then((res) => {
+      if (!res.ok) {
+        return res.text().then((text) => {
+          throw new Error(`HTTP error! Status: ${res.status}, Response: ${text}`);
+        });
+      }
+      return res.json();
+    })
+    .then(() => {
+      setIsEditing(false);
+      setUpdateMessage("Post updated successfully! ✅");
+
+      // ✅ Ensure the element exists before accessing classList
+      setTimeout(() => {
+        const messageElement = document.querySelector(".update-message");
+        if (messageElement) {
+          messageElement.classList.add("success", "show");
+          setTimeout(() => {
+            messageElement.classList.remove("show");
+            setUpdateMessage("");
+          }, 3000);
+        }
+      }, 100);
+
+      loadPosts(); // Refresh posts after update
+    })
+    .catch((error) => {
+      setUpdateMessage("Error updating post ❌");
+      console.error("Error:", error);
+
+      setTimeout(() => {
+        const messageElement = document.querySelector(".update-message");
+        if (messageElement) {
+          messageElement.classList.add("error", "show");
+          setTimeout(() => {
+            messageElement.classList.remove("show");
+            setUpdateMessage("");
+          }, 3000);
+        }
+      }, 100);
+    });
+};
+
+
+// Function to show the edit button for the author
+const showEdit = () => {
+  if (post.authorID === parseInt(sessionStorage.getItem("user"))) {
+    return (
+      <button className="edit-btn" onClick={() => setIsEditing(true)}>
+        Edit
+      </button>
+    );
+  }
+  return null;
+};
   const tagPost = (tag, thisPostID) => {
     //find the appropriate reaction to delete - namely, the one from the current user
     let userReaction = -1;
@@ -154,9 +228,9 @@ const Post = ({ post, type, loadPosts }) => {
   // Function to handle the display of comments and related functionality
   const commentDisplay = () => {
     return (
-      <div className="comment-block" >
+      <div className="comment-block">
         {/* Tag button */}
-        <div className="tag-block" >
+        <div className="tag-block">
           <button
             value="tag post"
             onClick={(e) => setShowTags((prev) => !prev)}
@@ -175,7 +249,7 @@ const Post = ({ post, type, loadPosts }) => {
         {/* Display the number of reactions for a given post */}
         <p>({post.reactions.length})</p>
          {/* Comment indicator and icon */}
-        <div className="comment-indicator" >
+        <div className="comment-indicator">
           <div className="comment-indicator-text">{comments} Comments</div>
           <img
             src={commentIcon}
@@ -196,12 +270,12 @@ const Post = ({ post, type, loadPosts }) => {
           />
 
           {/* Display existing comments using the same Post component recursively */}
-          <div className="commentsNew" style={{backgroundColor: '#a6a6a6'}}>
+          <div className="posts">
             <div>
               {/* Check if there are comments before mapping through them */}
               {postComments.length > 0 &&
                 postComments.map((comment) => (
-                  <Comment
+                  <Post
                     key={comment.id}
                     post={comment} // pass in the comment as the post to recursively get all the comments (comments of a comment)
                     type="commentlist" // Indicate that this is a comment of a post
@@ -243,9 +317,25 @@ const Post = ({ post, type, loadPosts }) => {
   return (
     <div key={post.id} className={[type, "postbody"].join(" ")}>
       <div className="deletePost">
-        {getUsername(post.author) }({post.created}){showDelete()}
+        {getUsername(post.author) } ({post.created}){showDelete()}
+        {/* {showDelete()} */}
+        {showEdit()}
       </div>
-      <br /> {post.content}
+      <br /> {isEditing ? (
+  <div className="edit-mode">
+    <textarea
+      value={editedContent}
+      onChange={(e) => setEditedContent(e.target.value)}
+      rows="3"
+      className="edit-textarea"
+    />
+    <button onClick={editPost} className="save-btn">Save</button>
+    <button onClick={() => setIsEditing(false)} className="cancel-btn">Cancel</button>
+    {updateMessage && <p className="update-message">{updateMessage}</p>} {/* ✅ Show Feedback */}
+  </div>
+) : (
+  <p>{post.content}</p>
+)}
       {commentDisplay()}
     </div>
   );
