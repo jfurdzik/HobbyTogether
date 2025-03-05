@@ -36,9 +36,7 @@ const editPost = () => {
     },
     body: JSON.stringify({
       authorID: parseInt(sessionStorage.getItem("user")), // Get current user ID
-     // Keep parentID if present
       content: editedContent,
-     // Preserve recipient grp
       attributes: post.attributes || {}, // Keep existing attributes
     }),
   })
@@ -321,7 +319,8 @@ const showEdit = () => {
         {/* {showDelete()} */}
         {showEdit()}
       </div>
-      <br /> {isEditing ? (
+      <br /> {updateMessage && <p className="update-message success">{updateMessage}</p>}
+{isEditing ? (
   <div className="edit-mode">
     <textarea
       value={editedContent}
@@ -331,7 +330,6 @@ const showEdit = () => {
     />
     <button onClick={editPost} className="save-btn">Save</button>
     <button onClick={() => setIsEditing(false)} className="cancel-btn">Cancel</button>
-    {updateMessage && <p className="update-message">{updateMessage}</p>} {/* ✅ Show Feedback */}
   </div>
 ) : (
   <p>{post.content}</p>
