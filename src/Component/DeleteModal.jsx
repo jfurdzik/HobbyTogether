@@ -22,7 +22,7 @@ const Modal = ({ onClose, show, children, modalsOpened, onOpenNestedModal, submi
     window.location.reload();
   };
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     console.log("Username entered:", formData.username);
     if (modalsOpened===1) {
       setIsVisible(false); //set it here so when it renders it hides
@@ -35,7 +35,7 @@ const Modal = ({ onClose, show, children, modalsOpened, onOpenNestedModal, submi
       }
       
       try {
-        const response = fetch(process.env.REACT_APP_API_PATH + "/users/" + userID, {
+        const response = await fetch(process.env.REACT_APP_API_PATH + "/users/" + userID, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -50,7 +50,7 @@ const Modal = ({ onClose, show, children, modalsOpened, onOpenNestedModal, submi
       .then(text => {
         return text ? JSON.parse(text) : {}; // Parse JSON only if text exists
       })
-      .then(data => {
+      .then(async data => {
         console.log("User Data:", data);
         if (data.attributes?.username) {
           //get the username from the fetched data
@@ -64,14 +64,14 @@ const Modal = ({ onClose, show, children, modalsOpened, onOpenNestedModal, submi
             console.log("Extracted token: ", token);
 
             //fetch a DELETE request to delete their profile
-            fetch(process.env.REACT_APP_API_PATH + "/users/" + userID + "?relatedObjectsAction=delete", {
+            await fetch(process.env.REACT_APP_API_PATH + "/users/" + userID + "?relatedObjectsAction=delete", {
               method: "DELETE",
               headers: {
                 "Content-Type": "application/json",
                 "Authorization": `Bearer ${token}`, // Add Authorization header with token
               },
             })
-
+            console.log("called delete");
             logout(); //log them out after deletion
             
             onClose(); //close modal once deletion successful
