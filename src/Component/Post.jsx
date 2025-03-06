@@ -85,80 +85,6 @@ const editPost = () => {
 };
 
 
-// Function to show the edit button for the author
-const showEdit = () => {
-  if (post.authorID === parseInt(sessionStorage.getItem("user"))) {
-    return (
-      <button className="edit-btn" onClick={() => setIsEditing(true)}>
-        Edit
-      </button>
-    );
-  }
-  return null;
-};
-  const [isEditing, setIsEditing] = useState(false);
-const [editedContent, setEditedContent] = useState(post.content);
-
-// Function to edit a post
-const editPost = () => {
-  const apiUrl = `${process.env.REACT_APP_API_PATH}/posts/${post.id}`;
-
-  fetch(apiUrl, {
-    method: "PATCH",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: "Bearer " + sessionStorage.getItem("token"),
-    },
-    body: JSON.stringify({
-      authorID: parseInt(sessionStorage.getItem("user")), // Get current user ID
-      content: editedContent,
-      attributes: post.attributes || {}, // Keep existing attributes
-    }),
-  })
-    .then((res) => {
-      if (!res.ok) {
-        return res.text().then((text) => {
-          throw new Error(`HTTP error! Status: ${res.status}, Response: ${text}`);
-        });
-      }
-      return res.json();
-    })
-    .then(() => {
-      setIsEditing(false);
-      setUpdateMessage("Post updated successfully! ✅");
-
-      // ✅ Ensure the element exists before accessing classList
-      setTimeout(() => {
-        const messageElement = document.querySelector(".update-message");
-        if (messageElement) {
-          messageElement.classList.add("success", "show");
-          setTimeout(() => {
-            messageElement.classList.remove("show");
-            setUpdateMessage("");
-          }, 3000);
-        }
-      }, 100);
-
-      loadPosts(); // Refresh posts after update
-    })
-    .catch((error) => {
-      setUpdateMessage("Error updating post ❌");
-      console.error("Error:", error);
-
-      setTimeout(() => {
-        const messageElement = document.querySelector(".update-message");
-        if (messageElement) {
-          messageElement.classList.add("error", "show");
-          setTimeout(() => {
-            messageElement.classList.remove("show");
-            setUpdateMessage("");
-          }, 3000);
-        }
-      }, 100);
-    });
-};
-
-
 const getUserInfo = (author) => {
   if (author.attributes) {
     return {
@@ -395,9 +321,6 @@ const showEdit = () => {
   return (
     <div key={post.id} className={[type, "postbody"].join(" ")}>
       <div className="deletePost">
-        {getUsername(post.author) } ({post.created}){showDelete()}
-        {/* {showDelete()} */}
-        {showEdit()}
         <img 
           src={profilePic} 
           alt="Profile" 
@@ -405,21 +328,6 @@ const showEdit = () => {
         />
         {username} ({post.created}) {showDelete()} {showEdit()}
       </div>
-      <br /> {updateMessage && <p className="update-message success">{updateMessage}</p>}
-{isEditing ? (
-  <div className="edit-mode">
-    <textarea
-      value={editedContent}
-      onChange={(e) => setEditedContent(e.target.value)}
-      rows="3"
-      className="edit-textarea"
-    />
-    <button onClick={editPost} className="save-btn">Save</button>
-    <button onClick={() => setIsEditing(false)} className="cancel-btn">Cancel</button>
-  </div>
-) : (
-  <p>{post.content}</p>
-)}
       <br />
       {updateMessage && <p className="update-message success">{updateMessage}</p>}
       {isEditing ? (
