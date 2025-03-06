@@ -651,7 +651,7 @@
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  color:black;
+  /* color:black; */
 }
 
 .comment-block{
@@ -1096,6 +1096,22 @@ body {
   transform: scale(1.02);
 }
 
+.profile-pic {
+  height: 80px;
+  width: 80px;
+}
+
+.postbody p {
+  color: white !important;
+}
+
+.post-created {
+  font-size: 12px;
+  opacity: 0.8;
+  margin-left: 8px;
+  font-style: italic;
+}
+
 .post-header {
   display: flex;
   justify-content: space-between;
@@ -1106,7 +1122,7 @@ body {
 }
 
 .post-author {
-  color: #ffcc00;
+  color: white;
 }
 
 .post-date {

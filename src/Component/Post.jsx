@@ -314,6 +314,14 @@ const showEdit = () => {
     return null;
   };
 
+  const formattedDate = new Date(post.created).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
 
   const { username, profilePic } = getUserInfo(post.author);
   // Render the main post body with author information, delete icon (if applicable),
@@ -326,7 +334,7 @@ const showEdit = () => {
           alt="Profile" 
           className="profile-pic" 
         />
-        {username} ({post.created}) {showDelete()} {showEdit()}
+        <span className="post-author">{username}</span> <span className="post-date">({formattedDate})</span> {showDelete()} {showEdit()}
       </div>
       <br />
       {updateMessage && <p className="update-message success">{updateMessage}</p>}

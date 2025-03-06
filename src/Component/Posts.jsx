@@ -52,11 +52,11 @@ const Posts = ({ doRefreshPosts, appRefresh }) => {
   return (
     <div>
 
-      {showPopup && (
+      {/* {showPopup && (
         <div className={'popup'}>
           Welcome to Alt-F4!
         </div>
-      )}
+      )} */}
 
       <p>CSE 370 Social Media Test Harness</p>
       <PostForm refresh={appRefresh} loadPosts={loadPosts} />
