@@ -4,6 +4,7 @@ import CommentForm from "./CommentForm.jsx";
 import helpIcon from "../assets/delete.png";
 import commentIcon from "../assets/comment.svg";
 import likeIcon from "../assets/thumbsup.png";
+import defaultProfilePic from "../assets/default-picture.png";
 
 /* This will render a single post, with all of the options like comments, delete, tags, etc. 
   
@@ -83,6 +84,16 @@ const editPost = () => {
     });
 };
 
+
+const getUserInfo = (author) => {
+  if (author.attributes) {
+    return {
+      username: author.attributes.username || "Unknown User",
+      profilePic: author.attributes.picture || defaultProfilePic, // Provide a default image
+    };
+  }
+  return { username: "Unknown User", profilePic: "default-profile.png" };
+};
 
 // Function to show the edit button for the author
 const showEdit = () => {
@@ -303,40 +314,46 @@ const showEdit = () => {
     return null;
   };
 
-  const getUsername = (author) => {
-    if (author.attributes){
-      return author.attributes.username;
-    }
-    return "";
-  }
+  const formattedDate = new Date(post.created).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
 
+  const { username, profilePic } = getUserInfo(post.author);
   // Render the main post body with author information, delete icon (if applicable),
   // post content, and the comment display section including tags, reactions, and comments.
   return (
     <div key={post.id} className={[type, "postbody"].join(" ")}>
       <div className="deletePost">
-        {getUsername(post.author) } ({post.created}){showDelete()}
-        {/* {showDelete()} */}
-        {showEdit()}
+        <img 
+          src={profilePic} 
+          alt="Profile" 
+          className="profile-pic" 
+        />
+        <span className="post-author">{username}</span> <span className="post-date">({formattedDate})</span> {showDelete()} {showEdit()}
       </div>
-      <br /> {updateMessage && <p className="update-message success">{updateMessage}</p>}
-{isEditing ? (
-  <div className="edit-mode">
-    <textarea
-      value={editedContent}
-      onChange={(e) => setEditedContent(e.target.value)}
-      rows="3"
-      className="edit-textarea"
-    />
-    <button onClick={editPost} className="save-btn">Save</button>
-    <button onClick={() => setIsEditing(false)} className="cancel-btn">Cancel</button>
-  </div>
-) : (
-  <p>{post.content}</p>
-)}
+      <br />
+      {updateMessage && <p className="update-message success">{updateMessage}</p>}
+      {isEditing ? (
+        <div className="edit-mode">
+          <textarea
+            value={editedContent}
+            onChange={(e) => setEditedContent(e.target.value)}
+            rows="3"
+            className="edit-textarea"
+          />
+          <button onClick={editPost} className="save-btn">Save</button>
+          <button onClick={() => setIsEditing(false)} className="cancel-btn">Cancel</button>
+        </div>
+      ) : (
+        <p>{post.content}</p>
+      )}
       {commentDisplay()}
     </div>
   );
-};
-
+}
 export default Post;
