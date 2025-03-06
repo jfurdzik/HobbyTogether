@@ -1,39 +1,100 @@
-:root {
-  --m-3white: rgba(255, 255, 255, 1);
-  --m3-body-large-font-family: "Roboto", Helvetica;
-  --m3-body-large-font-size: 16px;
-  --m3-body-large-font-style: normal;
-  --m3-body-large-font-weight: 400;
-  --m3-body-large-letter-spacing: 0.5px;
-  --m3-body-large-line-height: 24px;
-  --m3-body-medium-font-family: "Roboto", Helvetica;
-  --m3-body-medium-font-size: 14px;
-  --m3-body-medium-font-style: normal;
-  --m3-body-medium-font-weight: 400;
-  --m3-body-medium-letter-spacing: 0.25px;
-  --m3-body-medium-line-height: 20px;
-  --m3-body-small-font-family: "Roboto", Helvetica;
-  --m3-body-small-font-size: 12px;
-  --m3-body-small-font-style: normal;
-  --m3-body-small-font-weight: 400;
-  --m3-body-small-letter-spacing: 0.4000000059604645px;
-  --m3-body-small-line-height: 16px;
-  --m3-headline-small-font-family: "Roboto", Helvetica;
-  --m3-headline-small-font-size: 24px;
-  --m3-headline-small-font-style: normal;
-  --m3-headline-small-font-weight: 400;
-  --m3-headline-small-letter-spacing: 0px;
-  --m3-headline-small-line-height: 32px;
-  --m3-label-medium-font-family: "Roboto", Helvetica;
-  --m3-label-medium-font-size: 12px;
-  --m3-label-medium-font-style: normal;
-  --m3-label-medium-font-weight: 500;
-  --m3-label-medium-letter-spacing: 0.5px;
-  --m3-label-medium-line-height: 16px;
-  --m3-title-large-font-family: "Roboto", Helvetica;
-  --m3-title-large-font-size: 22px;
-  --m3-title-large-font-style: normal;
-  --m3-title-large-font-weight: 400;
-  --m3-title-large-letter-spacing: 0px;
-  --m3-title-large-line-height: 28px;
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&display=swap');
+
+.fira {
+  font-family: 'Fira Code', serif;
 }
+
+.signUpButton {
+  font-family: "Fira Code", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+  font-size: 3.5vmin;
+  color: white;
+  background-color: #4A4E69;
+  border-radius: 100px;
+  padding-left: 0.5vw;
+  padding-right: 0.5vw;
+  cursor: pointer;
+  height: 7vh;
+  width: 15vw;
+  margin-right: 2vw;
+  box-shadow: 2px 2px 2px dimgray;
+}
+
+.signUpButton:hover {
+  background-color: #393c51;
+  box-shadow: 2px 2px 5px dimgray;
+}
+
+.goodButton {
+  font-family: "Fira Code", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+  font-size: 3.5vmin;
+  color: white;
+  background-color: #28A745;
+  border-radius: 100px;
+  padding-left: 0.5vw;
+  padding-right: 0.5vw;
+  cursor: pointer;
+  height: 7vh;
+  width: 15vw;
+  margin-right: 2vw;
+  box-shadow: 2px 2px 2px dimgray;
+}
+
+.goodButton:hover {
+  background-color: #218738;
+  box-shadow: 2px 2px 5px dimgray;
+}
+
+.badButton {
+  font-family: "Fira Code", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+  font-size: 3.5vmin;
+  color: white;
+  background-color: #DC3545;
+  border-radius: 100px;
+  padding-left: 0.5vw;
+  padding-right: 0.5vw;
+  cursor: pointer;
+  height: 7vh;
+  width: 15vw;
+  margin-right: 2vw;
+  box-shadow: 2px 2px 2px dimgray;
+}
+
+.badButton:hover {
+  background-color: #c32e3c;
+  box-shadow: 2px 2px 5px dimgray;
+}
+
+.inactiveButton {
+  font-family: "Fira Code", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+  font-size: 3.5vmin;
+  color: #787878;
+  background-color: #aaaaaa;
+  border-radius: 100px;
+  padding-left: 0.5vw;
+  padding-right: 0.5vw;
+  height: 7vh;
+  width: 15vw;
+  margin-right: 2vw;
+  box-shadow: 2px 2px 2px dimgray;
+}
+
+.textField {
+  font-family: "Fira Code", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+  font-size: large;
+  color: #151515;
+  background-color: #9d9dae;
+  border-radius: 10px;
+  padding: 5px 10px;
+}
+
+
