@@ -6,6 +6,7 @@ import DeleteCancel from './DeleteCancel';
 import IncorrectUsernameFeedback from './IncorrectUsernameFeedback';
 import { useNavigate } from 'react-router-dom';
 
+
 // This component is an example of a modal dialog.  The content can be swapped out for different uses, and
 // should be passed in from the parent class.
 const Modal = ({ onClose, show, children, modalsOpened, onOpenNestedModal, submitForm, formData, handleChange}) => {

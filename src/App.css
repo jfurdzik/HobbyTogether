@@ -314,20 +314,24 @@
 .profile-form input[type="text"],
 .profile-form input[type="file"],
 .profile-form textarea {
-  padding: 10px;
   font-size: 14px;
-  background-color: #9b9dac;
-  color: white;
   border: 1px solid #ccc;
-  border-radius: 5px;
   margin-top: 5px;
   transition: border-color 0.3s; /* Added transition for hover effect */
+  font-family: "Fira Code", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+  color: #151515;
+  background-color: #9d9dae;
+  border-radius: 10px;
+  padding: 5px 10px;
 }
 
 .profile-form input[type="text"]:focus,
 .profile-form input[type="file"]:focus,
 .profile-form textarea:focus {
   border-color: #007bff; /* Highlight border on focus */
+  background-color: #9d9dae;
   outline: none; /* Remove default outline */
   box-shadow: 0 0 5px rgba(0, 123, 255, 0.2); /* Add a subtle shadow on focus */
 }
@@ -343,23 +347,35 @@
 }
 
 .profile-form input[type="submit"] {
-  padding: 12px;
-  font-size: 16px;
-  background-color: #4A4E69; /* Changed to a more standard blue */
+  font-family: "Fira Code", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+  font-size: 3vmin;
   color: white;
-  border: none;
-  border-radius: 5px;
+  background-color: #4A4E69;
+  border-radius: 100px;
   cursor: pointer;
+  box-shadow: 2px 2px 2px dimgray;
+  border: none;
   transition: background-color 0.3s;
 }
 
 .profile-form input[type="submit"]:disabled {
-  background-color: #ccc;
+  font-family: "Fira Code", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+  font-size: 3.5vmin;
+  color: #787878;
+  background-color: #aaaaaa;
+  border-radius: 100px;
+  margin-right: 2vw;
+  box-shadow: 2px 2px 2px dimgray;
   cursor: not-allowed;
 }
 
 .profile-form input[type="submit"]:hover {
-  background-color: #0056b3; /* Darker blue on hover */
+  background-color: #393c51;
+  box-shadow: 2px 2px 5px dimgray;
 }
 
 /* Responsive adjustments (Example) */
@@ -380,40 +396,50 @@
 }
 
 .btn-active {
-  background-color: #007bff;
-  color: white;
   border: none;
-  cursor: pointer;
-  padding: 10px;
   width: 150px;
   text-align: center;
   text-decoration: none;
   display: inline-block;
-  font-size: 16px;
   margin: 4px 2px;
   transition-duration: 0.4s;
   cursor: pointer;
-  border-radius: 5px; /* Rounded corners */
+  font-family: "Fira Code", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+  font-size: 3vmin;
+  color: white;
+  background-color: #4A4E69;
+  border-radius: 100px;
+  cursor: pointer;
+  margin-right: 2vw;
+  box-shadow: 2px 2px 2px dimgray;
+  padding: 1vh 4vw;
 }
 
 .btn-active:hover {
-  background-color: #0056b3;
+  background-color: #393c51;
+  box-shadow: 2px 2px 5px dimgray;
 }
 
 .btn-disabled {
-  background-color: #ccc;
-  color: white;
   border: none;
-  padding: 10px;
   cursor: not-allowed;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Added a subtle shadow */
   width: 150px;
   text-align: center;
   text-decoration: none;
   display: inline-block;
-  font-size: 16px;
   margin: 4px 2px;
-  border-radius: 5px; /* Rounded corners */ 
+  font-family: "Fira Code", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+  font-size: 3.5vmin;
+  color: #787878;
+  background-color: #aaaaaa;
+  border-radius: 100px;
+  margin-right: 2vw;
+  box-shadow: 2px 2px 2px dimgray;
+  padding: 1vh 3vw;
 }
 
 .profile-info {
@@ -662,6 +688,12 @@
   justify-content: center;
 }
 
+.tag-active{
+  border:red;
+  border-width:thick;
+  border-style: solid;
+}
+
 .sidenav{
   /* need to specify some position other than static, so height can apply.
      Fixed works since it will stay fixed to the side - 0 from both left and top. */
@@ -681,11 +713,6 @@
   transition: width 0.3s ease-in-out;
 }
 
-.tag-active{
-  border:red;
-  border-width:thick;
-  border-style: solid;
-}
 
 .sidenav ul{
    list-style-type: none;
@@ -910,18 +937,20 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: rgba(0,0,0,0.5)
+  background-color: rgba(0,0,0,0.5);
 }
 
 .delete-modal-content { /*the modal actual content*/
   background-color: white;
   color: red;
   border: 1px solid black;
-  width: 35vw;
+  width: 50vw;
   height: 20vw;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 10px;
+  border-radius: 10px;
 }
 
 .delete-confirm {

@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import Profile from "./Profile"
 import DeleteButton from "./DeleteButton";
 import Modal from "./Modal";
+import guidestyles from "./styleguide.module.css";
+
 
 
 const Settings = () => {

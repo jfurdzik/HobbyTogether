@@ -4,6 +4,7 @@ import unblockIcon from "../assets/thumbsup.png";
 import messageIcon from "../assets/comment.svg";
 import { useNavigate } from "react-router-dom";
 import { socket } from "../App";
+import guidestyles from "./styleguide.module.css";
 
 const FriendList = (props) => {
   const navigate = useNavigate();

@@ -5,6 +5,8 @@ import lock from "../pages/password_reset/assets/lock.svg";
 import mailIcon from "../pages/password_reset/assets/mail-1.png";
 import more from "../pages/password_reset/assets/more.svg";
 import star from "../pages/password_reset/assets/star.svg";
+import guidestyles from "./styleguide.module.css";
+
 
 export const PasswordReset = () => {
   const [email, setEmail] = useState('');

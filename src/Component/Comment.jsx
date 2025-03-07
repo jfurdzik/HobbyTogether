@@ -3,6 +3,7 @@ import styles from "./comment.css";
 import helpIcon from "../assets/delete.png";
 import likeIcon from "../assets/thumbsup.png";
 import DeleteIcon from '../assets/garbage.svg';
+import guidestyles from "./styleguide.module.css"
 
 /* This will render a single post, with all of the options like comments, delete, tags, etc. 
   

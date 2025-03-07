@@ -5,6 +5,7 @@ import helpIcon from "../assets/delete.png";
 import commentIcon from "../assets/comment.svg";
 import likeIcon from "../assets/thumbsup.png";
 import defaultProfilePic from "../assets/default-picture.png";
+import guidestyles from "./styleguide.module.css";
 
 /* This will render a single post, with all of the options like comments, delete, tags, etc. 
   
