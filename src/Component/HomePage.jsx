@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import LoginForm from "./LoginForm";
 import Posts from "./Posts";
+import guidestyles from "./styleguide.module.css"
+
 
 const HomePage = ({ isLoggedIn, setLoggedIn, doRefreshPosts, appRefresh }) => {
   // state variable for userToken, intiially set to an empty string

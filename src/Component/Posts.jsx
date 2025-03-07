@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import PostForm from "./PostForm";
 import PostingList from "./PostingList";
 import "./posts.css"
+import guidestyles from "./styleguide.module.css";
+
 
 const Posts = ({ doRefreshPosts, appRefresh }) => {
   const [posts, setPosts] = useState([]);
@@ -16,7 +18,7 @@ const Posts = ({ doRefreshPosts, appRefresh }) => {
 
         setTimeout(() => {
         setShowPopup(false); // Hide after 3 seconds
-       }, 100000);
+       }, 1000);
 
       let url = process.env.REACT_APP_API_PATH + "/posts?parentID=";
 

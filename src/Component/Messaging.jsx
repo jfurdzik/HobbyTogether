@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { socket } from "../App";
+import guidestyles from "./styleguide.module.css";
+
 
 // This Messaging component shows a way in which you can set up messaging between
 // two users with the use of websockets.
