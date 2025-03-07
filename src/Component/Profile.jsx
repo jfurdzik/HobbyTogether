@@ -116,23 +116,23 @@ const Profile = () => {
 </label>
         <label>
           Username &nbsp; &nbsp; &nbsp;
-          <input className={styles.textField} type="text" onChange={(e) => setUsername(e.target.value)} value={username} placeholder="homiesimps" style={{width:"150px"}}/>
+          <input className={styles.textField} type="text" onChange={(e) => setUsername(e.target.value)} value={username} placeholder="Username" style={{width:"150px"}}/>
         </label>
         <label>
           First Name &nbsp; &nbsp; &nbsp;
-          <input className={styles.textField} type="text" onChange={(e) => setFirstName(e.target.value)} value={firstName} placeholder="Homie" style={{width:"150px"}}/>
+          <input className={styles.textField} type="text" onChange={(e) => setFirstName(e.target.value)} value={firstName} placeholder="First Name" style={{width:"150px"}}/>
         </label>
         <label>
           Last Name &nbsp; &nbsp; &nbsp;
-          <input className={styles.textField} type="text" onChange={(e) => setLastName(e.target.value)} value={lastName} placeholder="Simps"style={{width:"150px"}}/>
+          <input className={styles.textField} type="text" onChange={(e) => setLastName(e.target.value)} value={lastName} placeholder="Last Name"style={{width:"150px"}}/>
         </label>
         <label>
           Favorite Color &nbsp; &nbsp; 
-          <input className={styles.textField} type="text" onChange={(e) => setFavoriteColor(e.target.value)} value={favoriteColor} placeholder="Blue" style={{placeholder: "white", width: "150px"}}/>
+          <input className={styles.textField} type="text" onChange={(e) => setFavoriteColor(e.target.value)} value={favoriteColor} placeholder="Color" style={{placeholder: "white", width: "150px"}}/>
         </label>
         <label>Bio &nbsp;
           <br/>
-        <textarea value={bio} onChange={(e) => setBio(e.target.value)} style={{width: "250px"}} placeholder="Type your bio"/>
+        <textarea value={bio} onChange={(e) => setBio(e.target.value)} style={{width: "250px"}} placeholder="Enter a Bio!"/>
         </label>
         {/* ✅ Submit Button */}
         
