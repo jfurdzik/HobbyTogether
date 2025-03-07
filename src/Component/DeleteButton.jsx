@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import DeleteModal from "./DeleteModal";
+import styles from "./styleguide.module.css";
 
 function DeleteButton() {
     //modal code - cp from app.jsx and modal.jsx
@@ -37,10 +38,8 @@ function DeleteButton() {
 
   return (
     <>
-        <button id="delete-button" onMouseEnter={() => setIsHovering(true)}
-        onMouseLeave={() => setIsHovering(false)} style={{ backgroundColor: isHovering ? "brown" : "crimson" }} onClick={handleClickDelete}>
-        DELETE PROFILE
-        </button>
+        <button className={"badButton"} style={{fontSize:"2vmin", whiteSpace: "nowrap"}} id="delete-button" onMouseEnter={() => setIsHovering(true)}
+        onMouseLeave={() => setIsHovering(false)} onClick={handleClickDelete}>DELETE PROFILE</button>
         <DeleteModal 
         show={openModal} 
         onClose={() => setOpenModal(false)} 

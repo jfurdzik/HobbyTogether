@@ -654,6 +654,12 @@
   justify-content: center;
 }
 
+.tag-active{
+  border:red;
+  border-width:thick;
+  border-style: solid;
+}
+
 .sidenav{
   /* need to specify some position other than static, so height can apply.
      Fixed works since it will stay fixed to the side - 0 from both left and top. */
@@ -673,11 +679,6 @@
   transition: width 0.3s ease-in-out;
 }
 
-.tag-active{
-  border:red;
-  border-width:thick;
-  border-style: solid;
-}
 
 .sidenav ul{
    list-style-type: none;
@@ -902,18 +903,20 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: rgba(0,0,0,0.5)
+  background-color: rgba(0,0,0,0.5);
 }
 
 .delete-modal-content { /*the modal actual content*/
   background-color: white;
   color: red;
   border: 1px solid black;
-  width: 35vw;
+  width: 50vw;
   height: 20vw;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 10px;
+  border-radius: 10px;
 }
 
 .delete-confirm {
