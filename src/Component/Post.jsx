@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import "../App.css";
 import CommentForm from "./CommentForm.jsx";
 import helpIcon from "../assets/delete.png";
@@ -12,6 +12,7 @@ const Post = ({ post, type, loadPosts }) => {
   const [comments, setComments] = useState(parseInt(post._count.children));
   const [postComments, setPostComments] = useState([]);
   const [message, setMessage] = useState("");
+  const loadingCommentsRef = useRef(false);
 
   const tagPost = (tag, postID) => {
     const userID = parseInt(sessionStorage.getItem("user"));
@@ -29,7 +30,12 @@ const Post = ({ post, type, loadPosts }) => {
     };
 
     fetch(`${process.env.REACT_APP_API_PATH}/post-reactions/${userReaction ? userReaction.id : ""}`, requestOptions)
-      .then(loadPosts)
+      .then(() => {
+        console.log("Reaction updated successfully");
+        if (typeof loadPosts === 'function') {
+          loadPosts();
+        }
+      })
       .catch(error => alert("Error! " + error));
   };
 
@@ -41,13 +47,26 @@ const Post = ({ post, type, loadPosts }) => {
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     })
-      .then(loadPosts)
+      .then(() => {
+        console.log("Post deleted successfully");
+        if (typeof loadPosts === 'function') {
+          loadPosts();
+        }
+      })
       .catch(error => alert("Error! " + error));
   };
 
   const loadComments = () => {
+    if (loadingCommentsRef.current) {
+      console.log("Already loading comments, skipping duplicate request");
+      return;
+    }
+
     const token = sessionStorage.getItem("token");
     if (!token) return;
+
+    loadingCommentsRef.current = true;
+    console.log(`Loading comments for post ${post.id}`);
 
     fetch(`${process.env.REACT_APP_API_PATH}/posts?parentID=${post.id}`, {
       method: "GET",
@@ -57,8 +76,14 @@ const Post = ({ post, type, loadPosts }) => {
       .then(result => {
         setPostComments(result[0] || []);
         setComments((result[0] || []).length);
+        console.log(`Loaded ${(result[0] || []).length} comments for post ${post.id}`);
       })
-      .catch(() => console.error("Error loading posts"));
+      .catch((error) => {
+        console.error("Error loading comments:", error);
+      })
+      .finally(() => {
+        loadingCommentsRef.current = false;
+      });
   };
 
   const getUsername = (author) => author?.attributes?.username || "";
@@ -66,10 +91,11 @@ const Post = ({ post, type, loadPosts }) => {
   const formatDate = (dateString) => {
     const options = { year: 'numeric', month: 'long', day: 'numeric' };
     return new Date(dateString).toLocaleDateString(undefined, options);
-  };  // <-- Fixed missing closing brace
-
+  };
   useEffect(() => {
-    loadComments();
+    if (showModal) {
+      loadComments();
+    }
   }, [showModal]);
 
   const showDelete = () => {
@@ -148,13 +174,7 @@ const Post = ({ post, type, loadPosts }) => {
             ))}
           </div>
         )}
-      </div> {/* <-- Fixed missing closing div */}
-      
-      <div key={post.id} className={[type, "postbody"].join(" ")}>
-        <div className="deletePost">
-          {getUsername(post.author)} ({post.created}) {showDelete()}
-        </div>
-      </div>  {/* <-- Fixed missing closing div */}
+      </div>
     </>
   );
 };

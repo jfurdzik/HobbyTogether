@@ -107,40 +107,36 @@ export const Community = () => {
           </div>
 
           <div className={styles["carousel-2"]}>
-  {/* Create two placeholder items */}
-  <div 
-    className={styles["item-2"]} 
-    style={{
-      backgroundColor: `hsl(210, 70%, 60%)`,
-      backgroundImage: `url("/api/placeholder/${400}/${221}")`,
-      backgroundPosition: 'center',
-      backgroundRepeat: 'no-repeat',
-      backgroundSize: 'cover'
-    }}
-  />
-  <div 
-    className={styles["item-3"]} 
-    style={{
-      backgroundColor: `hsl(140, 70%, 60%)`,
-      backgroundImage: `url("/api/placeholder/${400}/${221}")`,
-      backgroundPosition: 'center',
-      backgroundRepeat: 'no-repeat',
-      backgroundSize: 'cover'
-    }}
-  />
-</div>
+              {["Pilates", "Knitting"].map((name, index) => (
+                <div
+                  key={index}
+                  className={styles["item-2"]}
+                  onClick={() => handleTopicClick(name)}
+                  style={{
+                    cursor: "pointer",
+                    backgroundColor: `hsl(${index * 50 + 140}, 70%, 60%)`,
+                    backgroundImage: `url("/api/placeholder/${400}/${221}")`,
+                    backgroundPosition: "center",
+                    backgroundRepeat: "no-repeat",
+                    backgroundSize: "cover",
+                  }}
+                >
+                  <span className={styles.label}>{name}</span>
+                </div>
+              ))}
+            </div>
 
           <div className={styles.frame}>
             <div className={styles.details}>
               <div className={styles["text-content"]}>
-                <p>Pilates</p>
+     
                
               </div>
             </div>
             <div className={styles["details-2"]} />
             <div className={styles["text-content-wrapper"]}>
               <div className={styles["text-content"]}>
-                <p>Knitting</p>
+                
                 
               </div>
             </div>
