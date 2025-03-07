@@ -38,7 +38,7 @@ function DeleteButton() {
 
   return (
     <>
-        <button className={"badButton"} style={{fontSize:"2vmin", whiteSpace: "nowrap"}} id="delete-button" onMouseEnter={() => setIsHovering(true)}
+        <button className={styles.badButton} style={{fontSize:"2vmin", whiteSpace: "nowrap", textAlign: "center"}} id="delete-button" onMouseEnter={() => setIsHovering(true)}
         onMouseLeave={() => setIsHovering(false)} onClick={handleClickDelete}>DELETE PROFILE</button>
         <DeleteModal 
         show={openModal} 

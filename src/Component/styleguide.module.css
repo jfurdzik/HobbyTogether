@@ -133,4 +133,36 @@
   opacity: 90%;
 }
 
+/* ✅ Success & Error Message Styling */
+.update-message {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.2);
+  opacity: 0; /* Initially hidden */
+  visibility: hidden; /* Avoid taking up space */
+  transition: opacity 0.5s ease-in-out, visibility 0.5s ease-in-out;
+}
+
+/* ✅ Show the message */
+.update-message.show {
+  opacity: 1;
+  visibility: visible;
+}
+/* ✅ Success Message */
+.update-message.success {
+  background-color: #28a745; /* Green */
+}
+
+/* ❌ Error Message */
+.update-message.error {
+  background-color: #dc3545; /* Red */
+}
+
 

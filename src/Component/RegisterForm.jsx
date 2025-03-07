@@ -180,7 +180,7 @@ const RegisterForm = ({ setLoggedIn }) => {
           <div className={styles.formContainer}>
               <form onSubmit={submitHandler}>
 
-                  <label>
+                  {/*<label>
                       <input className={styles.textField}
                              type="username"
                           // event.target refers to the DOM that is triggered from an event, such as onChange, onClick, etc.
@@ -191,7 +191,7 @@ const RegisterForm = ({ setLoggedIn }) => {
                       />
                   </label>
                   <label id='validateEmail' className={styles.verifyButton}>{validUsername}</label>
-                  <br/>
+                  <br/>*/}
                   <label>
                       <input className={styles.textField}
                              type="email"

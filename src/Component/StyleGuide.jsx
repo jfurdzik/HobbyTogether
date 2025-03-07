@@ -1,14 +1,13 @@
 import React, {useState} from "react";
 import "@mui/material/styles";
 import { Button, TextField } from "@mui/material";
-import { Home, Search, Delete, Refresh, Download } from "@mui/icons-material";
 import NavBar from "./Navbar";
 import {flexbox, fontFamily, positions} from "@mui/system";
 import styles from "./styleguide.module.css";
 import DeleteConfirm from "./DeleteConfirm";
 import DeleteCancel from "./DeleteCancel";
 import IncorrectUsernameFeedback from "./IncorrectUsernameFeedback";
-import Box from '@mui/material/Box';
+import {Box, Fade} from '@mui/material';
 import {Link} from "react-router-dom";
 import styleIcon from "../assets/style.svg";
 import infoIcon from "../assets/info.png";
@@ -53,6 +52,18 @@ export const StyleGuide = () => {
     const [inlineJSX, setInlineJSX] = useState(false);
     const [inlineCSS, setInlineCSS] = useState(false);
 
+    const [feedbackJSX, setFeedbackJSX] = useState(false);
+    const [feedbackCSS, setFeedbackCSS] = useState(false);
+
+    const [layoutJSX, setLayoutJSX] = useState(false);
+    const [layoutCSS, setLayoutCSS] = useState(false);
+
+    const [showUpdateMessage, setShowUpdateMessage] = useState(false);
+
+    const showPopup = () => {
+    setShowUpdateMessage(true);
+    setTimeout(() => setShowUpdateMessage(false), 3000); // Hide after 3 seconds
+  };
 
   return (
       <div>
@@ -81,71 +92,92 @@ export const StyleGuide = () => {
                       <h2 style={{position: "relative", left: "6%", fontSize: "2.5vw"}}>Colors</h2>
                   </div>
 
+                  <p style={{position: "relative", left: "10%", fontSize: "3vmin", width: "80vw"}}> These are the standard colors for some elements of the website. However, other colors can be used for other functions, such as icons and page-specific buttons!</p>
 
-                  <div style={{display: "flex", gap: "10px", position: "relative", left: "10%"}}>
-                      <Box sx={{textAlign: "center"}}>
-                          <div style={{
-                              backgroundColor: "#FFFFFF",
-                              border: "2px solid black",
-                              color: "black",
-                              padding: "20px",
-                              textAlign: "center",
-                              width: "8vw",
-                              fontSize: "3vmin"
-                          }}>Primary
-                          </div>
-                          <text
-                              style={{position: "relative", left: "11.5%", fontSize: "2vw", marginRight: "5vw"}}>#FFFFFF
-                          </text>
-                      </Box>
+                      <div style={{display: "flex", gap: "10px", position: "relative", left: "10%"}}>
+                          <Box sx={{textAlign: "center"}}>
+                              <div style={{
+                                  backgroundColor: "#FFFFFF",
+                                  border: "2px solid black",
+                                  color: "black",
+                                  padding: "20px",
+                                  textAlign: "center",
+                                  width: "8vw",
+                                  fontSize: "3vmin"
+                              }}>Primary
+                              </div>
+                              <text
+                                  style={{
+                                      position: "relative",
+                                      left: "11.5%",
+                                      fontSize: "2vw",
+                                      marginRight: "5vw"
+                                  }}>#FFFFFF
+                              </text>
+                          </Box>
 
-                      <Box sx={{textAlign: "center"}}>
-                          <div style={{
-                              backgroundColor: "#4A4E69",
-                              border: "2px solid black",
-                              color: "white",
-                              padding: "20px",
-                              textAlign: "center",
-                              width: "8vw",
-                              fontSize: "3vmin"
-                          }}>Accent
-                          </div>
-                          <text
-                              style={{position: "relative", left: "10.5%", fontSize: "2vw", marginRight: "5vw"}}>#4A4E69
-                          </text>
-                      </Box>
+                          <Box sx={{textAlign: "center"}}>
+                              <div style={{
+                                  backgroundColor: "#4A4E69",
+                                  border: "2px solid black",
+                                  color: "white",
+                                  padding: "20px",
+                                  textAlign: "center",
+                                  width: "8vw",
+                                  fontSize: "3vmin"
+                              }}>Accent
+                              </div>
+                              <text
+                                  style={{
+                                      position: "relative",
+                                      left: "10.5%",
+                                      fontSize: "2vw",
+                                      marginRight: "5vw"
+                                  }}>#4A4E69
+                              </text>
+                          </Box>
 
-                      <Box sx={{textAlign: "center"}}>
-                          <div style={{
-                              backgroundColor: "#28a745",
-                              border: "2px solid black",
-                              color: "white",
-                              padding: "20px",
-                              textAlign: "center",
-                              width: "8vw",
-                              fontSize: "3vmin"
-                          }}>Success
-                          </div>
-                          <text
-                              style={{position: "relative", left: "9.5%", fontSize: "2vw", marginRight: "5vw"}}>#28A745
-                          </text>
-                      </Box>
+                          <Box sx={{textAlign: "center"}}>
+                              <div style={{
+                                  backgroundColor: "#28a745",
+                                  border: "2px solid black",
+                                  color: "white",
+                                  padding: "20px",
+                                  textAlign: "center",
+                                  width: "8vw",
+                                  fontSize: "3vmin"
+                              }}>Success
+                              </div>
+                              <text
+                                  style={{
+                                      position: "relative",
+                                      left: "9.5%",
+                                      fontSize: "2vw",
+                                      marginRight: "5vw"
+                                  }}>#28A745
+                              </text>
+                          </Box>
 
-                      <Box sx={{textAlign: "center"}}>
-                          <div style={{
-                              backgroundColor: "#dc3545",
-                              border: "2px solid black",
-                              color: "white",
-                              padding: "20px",
-                              textAlign: "center",
-                              width: "8vw",
-                              fontSize: "3vmin"
-                          }}>Error
-                          </div>
-                          <text style={{position: "relative", left: "8%", fontSize: "2vw", marginRight: "5vw"}}>#DC3545
-                          </text>
-                      </Box>
-                  </div>
+                          <Box sx={{textAlign: "center"}}>
+                              <div style={{
+                                  backgroundColor: "#dc3545",
+                                  border: "2px solid black",
+                                  color: "white",
+                                  padding: "20px",
+                                  textAlign: "center",
+                                  width: "8vw",
+                                  fontSize: "3vmin"
+                              }}>Error
+                              </div>
+                              <text style={{
+                                  position: "relative",
+                                  left: "8%",
+                                  fontSize: "2vw",
+                                  marginRight: "5vw"
+                              }}>#DC3545
+                              </text>
+                          </Box>
+                      </div>
 
               </Box>
 
@@ -165,70 +197,71 @@ export const StyleGuide = () => {
                       <h2 style={{position: "relative", left: "6%", fontSize: "2.5vw"}}>Typography</h2>
                   </div>
 
-                  <h1 style={{position: "relative", left: "10%", fontSize: "7vmin"}}>Heading 1: Fira Code Serif
-                      7vmin</h1>
+                  <p style={{position: "relative", left: "10%", fontSize: "3vmin", width: "80vw"}}> There is no defined usage for text size/weight/placement for elements on a page. Page titles/headings are placed based on the Figma Prototype and the specific layout of the page. The only defined aspect of text is the font, which is Fira Code Serif!</p>
+
+                      <h1 style={{position: "relative", left: "10%", fontSize: "7vmin"}}>Heading 1: Fira Code Serif
+                          7vmin</h1>
 
 
-                  <div style={{
-                      backgroundColor: "#989898",
-                      width: "5vw",
-                      position: "relative",
-                      left: "9%",
-                      borderRadius: "20px",
-                      marginBottom: "1vh",
-                      marginTop: "1vh",
-                      cursor: "pointer",
-                  }} onClick={() => setTypoH1JSX(!typoH1JSX)}>
-                      <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>JSX</h3>
-                  </div>
+                      <div style={{
+                          backgroundColor: "#989898",
+                          width: "5vw",
+                          position: "relative",
+                          left: "9%",
+                          borderRadius: "20px",
+                          marginBottom: "1vh",
+                          marginTop: "1vh",
+                          cursor: "pointer",
+                      }} onClick={() => setTypoH1JSX(!typoH1JSX)}>
+                          <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>JSX</h3>
+                      </div>
 
-            {typoH1JSX && ( <div>
-                  <Box sx={{
-                      position: 'relative',
-                      backgroundColor: "#202020",
-                      width: "80%",
-                      padding: "2vmin",
-                      borderRadius: "10px",
-                      marginTop: "1vh",
-                      marginBottom: "5vh",
-                      color: "white",
-                      left: '10%'
-                  }}>
+                      {typoH1JSX && (<div>
+                              <Box sx={{
+                                  position: 'relative',
+                                  backgroundColor: "#202020",
+                                  width: "80%",
+                                  padding: "2vmin",
+                                  borderRadius: "10px",
+                                  marginTop: "1vh",
+                                  marginBottom: "5vh",
+                                  color: "white",
+                                  left: '10%'
+                              }}>
 
                   <pre style={{lineHeight: "1"}}>
                 <code style={{position: "relative", left: "10%", fontSize: "2vmin"}}>
-                    {`<h1 style={{position: "relative", left: "10%", fontSize: "7vmin"}}>Heading 1: Fira Code Serif
-                      7vmin</h1>`}
+                    {`<h1 style={{position: "relative", left: "10%", fontSize: "7vmin"}}>Heading 1: Fira Code Serif 7vmin</h1>`}
                 </code>
             </pre>
-                  </Box> </div>
-              )}
+                              </Box></div>
+                      )}
 
-                  <div style={{
-                      backgroundColor: "#989898",
-                      width: "5vw",
-                      position: "relative",
-                      left: "9%",
-                      borderRadius: "20px",
-                      marginBottom: "1vh",
-                      marginTop: "10vh",
-                      cursor: "pointer"
-                  }} onClick={() => setTypoH1CSS(!typoH1CSS)}>
-                      <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>CSS</h3>
-                  </div>
+                      <div style={{
+                          backgroundColor: "#989898",
+                          width: "5vw",
+                          position: "relative",
+                          left: "9%",
+                          borderRadius: "20px",
+                          marginBottom: "1vh",
+                          marginTop: "10vh",
+                          cursor: "pointer"
+                      }} onClick={() => setTypoH1CSS(!typoH1CSS)}>
+                          <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>CSS</h3>
+                      </div>
 
-                  {typoH1CSS && ( <div>
-                  <Box sx={{
-                      position: 'relative',
-                      backgroundColor: "#202020",
-                      width: "80%",
-                      padding: "2vmin",
-                      borderRadius: "10px",
-                      marginTop: "5vh",
-                      marginBottom: "20vh",
-                      color: "white",
-                      left: '10%'
-                  }}>
+                      {typoH1CSS && (<div>
+                          <Box sx={{
+                              position: 'relative',
+                              backgroundColor: "#202020",
+                              width: "80%",
+                              padding: "2vmin",
+                              borderRadius: "10px",
+                              marginTop: "5vh",
+                              marginBottom: "20vh",
+                              color: "white",
+                              left: '10%'
+                          }}>
 
                   <pre style={{lineHeight: "1"}}>
                 <code style={{position: "relative", left: "10%", fontSize: "2vmin"}}>
@@ -239,71 +272,70 @@ export const StyleGuide = () => {
   }`}
                 </code>
             </pre>
-                  </Box> </div>)}
+                          </Box></div>)}
 
-                  <h2 style={{position: "relative", left: "10%", fontSize: "6vmin"}}>Heading 2: Fira Code Serif
-                      6vmin</h2>
+                      <h2 style={{position: "relative", left: "10%", fontSize: "6vmin"}}>Heading 2: Fira Code Serif
+                          6vmin</h2>
 
-                  <div style={{
-                      backgroundColor: "#989898",
-                      width: "5vw",
-                      position: "relative",
-                      left: "9%",
-                      borderRadius: "20px",
-                      marginBottom: "1vh",
-                      marginTop: "1vh",
-                      cursor: "pointer"
-                  }} onClick={() => setTypoH2JSX(!typoH2JSX)}>
-                      <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>JSX</h3>
-                  </div>
+                      <div style={{
+                          backgroundColor: "#989898",
+                          width: "5vw",
+                          position: "relative",
+                          left: "9%",
+                          borderRadius: "20px",
+                          marginBottom: "1vh",
+                          marginTop: "1vh",
+                          cursor: "pointer"
+                      }} onClick={() => setTypoH2JSX(!typoH2JSX)}>
+                          <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>JSX</h3>
+                      </div>
 
-                  {typoH2JSX && ( <div>
-                  <Box sx={{
-                      position: 'relative',
-                      backgroundColor: "#202020",
-                      width: "80%",
-                      padding: "2vmin",
-                      borderRadius: "10px",
-                      marginTop: "1vh",
-                      marginBottom: "5vh",
-                      color: "white",
-                      left: '10%'
-                  }}>
+                      {typoH2JSX && (<div>
+                          <Box sx={{
+                              position: 'relative',
+                              backgroundColor: "#202020",
+                              width: "80%",
+                              padding: "2vmin",
+                              borderRadius: "10px",
+                              marginTop: "1vh",
+                              marginBottom: "5vh",
+                              color: "white",
+                              left: '10%'
+                          }}>
 
                   <pre style={{lineHeight: "1"}}>
                 <code style={{position: "relative", left: "10%", fontSize: "2vmin"}}>
-                    {`<h2 style={{position: "relative", left: "10%", fontSize: "6vmin"}}>Heading 2: Fira Code Serif
-                      6vmin</h2>`}
+                    {`<h2 style={{position: "relative", left: "10%", fontSize: "6vmin"}}>Heading 2: Fira Code Serif 6vmin</h2>`}
                 </code>
             </pre>
-                  </Box></div>)}
+                          </Box></div>)}
 
 
-                  <div style={{
-                      backgroundColor: "#989898",
-                      width: "5vw",
-                      position: "relative",
-                      left: "9%",
-                      borderRadius: "20px",
-                      marginBottom: "1vh",
-                      marginTop: "10vh",
-                      cursor: "pointer"
-                  }} onClick={()=> setTypoH2CSS(!typoH2CSS)}>
-                      <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>CSS</h3>
-                  </div>
+                      <div style={{
+                          backgroundColor: "#989898",
+                          width: "5vw",
+                          position: "relative",
+                          left: "9%",
+                          borderRadius: "20px",
+                          marginBottom: "1vh",
+                          marginTop: "10vh",
+                          cursor: "pointer"
+                      }} onClick={() => setTypoH2CSS(!typoH2CSS)}>
+                          <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>CSS</h3>
+                      </div>
 
-                  {typoH2CSS && ( <div>
-                  <Box sx={{
-                      position: 'relative',
-                      backgroundColor: "#202020",
-                      width: "80%",
-                      padding: "2vmin",
-                      borderRadius: "10px",
-                      marginTop: "5vh",
-                      marginBottom: "20vh",
-                      color: "white",
-                      left: '10%'
-                  }}>
+                      {typoH2CSS && (<div>
+                          <Box sx={{
+                              position: 'relative',
+                              backgroundColor: "#202020",
+                              width: "80%",
+                              padding: "2vmin",
+                              borderRadius: "10px",
+                              marginTop: "5vh",
+                              marginBottom: "20vh",
+                              color: "white",
+                              left: '10%'
+                          }}>
                       <pre style={{lineHeight: "1"}}>
                 <code style={{position: "relative", left: "10%", fontSize: "2vmin"}}>
                     {`.h2{
@@ -313,70 +345,69 @@ export const StyleGuide = () => {
   }`}
                 </code>
             </pre>
-                  </Box></div>)}
+                          </Box></div>)}
 
-                  <h3 style={{position: "relative", left: "10%", fontSize: "5vmin"}}>Heading 3: Fira Code Serif
-                      5vmin</h3>
+                      <h3 style={{position: "relative", left: "10%", fontSize: "5vmin"}}>Heading 3: Fira Code Serif
+                          5vmin</h3>
 
-                  <div style={{
-                      backgroundColor: "#989898",
-                      width: "5vw",
-                      position: "relative",
-                      left: "9%",
-                      borderRadius: "20px",
-                      marginBottom: "1vh",
-                      marginTop: "1vh",
-                      cursor: "pointer"
-                  }} onClick={()=>setTypoH3JSX(!typoH3JSX)}>
-                      <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>JSX</h3>
-                  </div>
+                      <div style={{
+                          backgroundColor: "#989898",
+                          width: "5vw",
+                          position: "relative",
+                          left: "9%",
+                          borderRadius: "20px",
+                          marginBottom: "1vh",
+                          marginTop: "1vh",
+                          cursor: "pointer"
+                      }} onClick={() => setTypoH3JSX(!typoH3JSX)}>
+                          <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>JSX</h3>
+                      </div>
 
-                  {typoH3JSX && ( <div>
-                  <Box sx={{
-                      position: 'relative',
-                      backgroundColor: "#202020",
-                      width: "80%",
-                      padding: "2vmin",
-                      borderRadius: "10px",
-                      marginTop: "1vh",
-                      marginBottom: "5vh",
-                      color: "white",
-                      left: '10%'
-                  }}>
+                      {typoH3JSX && (<div>
+                          <Box sx={{
+                              position: 'relative',
+                              backgroundColor: "#202020",
+                              width: "80%",
+                              padding: "2vmin",
+                              borderRadius: "10px",
+                              marginTop: "1vh",
+                              marginBottom: "5vh",
+                              color: "white",
+                              left: '10%'
+                          }}>
 
                   <pre style={{lineHeight: "1"}}>
                 <code style={{position: "relative", left: "10%", fontSize: "2vmin"}}>
-                    {`<h3 style={{position: "relative", left: "10%", fontSize: "5vmin"}}>Heading 3: Fira Code Serif
-                      5vmin</h3>`}
+                    {`<h3 style={{position: "relative", left: "10%", fontSize: "5vmin"}}>Heading 3: Fira Code Serif 5vmin</h3>`}
                 </code>
             </pre>
-                  </Box></div>)}
+                          </Box></div>)}
 
-                  <div style={{
-                      backgroundColor: "#989898",
-                      width: "5vw",
-                      position: "relative",
-                      left: "9%",
-                      borderRadius: "20px",
-                      marginBottom: "1vh",
-                      marginTop: "10vh",
-                      cursor: "pointer"
-                  }} onClick={()=> setTypoH3CSS(!typoH3CSS)}>
-                      <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>CSS</h3>
-                  </div>
+                      <div style={{
+                          backgroundColor: "#989898",
+                          width: "5vw",
+                          position: "relative",
+                          left: "9%",
+                          borderRadius: "20px",
+                          marginBottom: "1vh",
+                          marginTop: "10vh",
+                          cursor: "pointer"
+                      }} onClick={() => setTypoH3CSS(!typoH3CSS)}>
+                          <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>CSS</h3>
+                      </div>
 
-                      {typoH3CSS && ( <div>
-                  <Box sx={{
-                      position: 'relative',
-                      backgroundColor: "#202020",
-                      width: "80%",
-                      padding: "2vmin",
-                      borderRadius: "10px",
-                      marginTop: "5vh",
-                      marginBottom: "20vh",
-                      color: "white",
-                      left: '10%'
-                  }}>
+                      {typoH3CSS && (<div>
+                          <Box sx={{
+                              position: 'relative',
+                              backgroundColor: "#202020",
+                              width: "80%",
+                              padding: "2vmin",
+                              borderRadius: "10px",
+                              marginTop: "5vh",
+                              marginBottom: "20vh",
+                              color: "white",
+                              left: '10%'
+                          }}>
                       <pre style={{lineHeight: "1"}}>
                 <code style={{position: "relative", left: "10%", fontSize: "2vmin"}}>
                     {`.h3{
@@ -386,70 +417,69 @@ export const StyleGuide = () => {
   }`}
                 </code>
             </pre>
-                  </Box></div>)}
+                          </Box></div>)}
 
-                  <p style={{position: "relative", left: "10%", fontSize: "3vmin"}}>Normal Text: : Fira Code Serif
-                      3vmin</p>
+                      <p style={{position: "relative", left: "10%", fontSize: "3vmin"}}>Normal Text: : Fira Code Serif
+                          3vmin</p>
 
-                  <div style={{
-                      backgroundColor: "#989898",
-                      width: "5vw",
-                      position: "relative",
-                      left: "9%",
-                      borderRadius: "20px",
-                      marginBottom: "1vh",
-                      marginTop: "1vh",
-                      cursor: "pointer"
-                  }} onClick={()=> setTypoNJSX(!typoNJSX)}>
-                      <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>JSX</h3>
-                  </div>
+                      <div style={{
+                          backgroundColor: "#989898",
+                          width: "5vw",
+                          position: "relative",
+                          left: "9%",
+                          borderRadius: "20px",
+                          marginBottom: "1vh",
+                          marginTop: "1vh",
+                          cursor: "pointer"
+                      }} onClick={() => setTypoNJSX(!typoNJSX)}>
+                          <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>JSX</h3>
+                      </div>
 
-                      {typoNJSX && ( <div>
-                  <Box sx={{
-                      position: 'relative',
-                      backgroundColor: "#202020",
-                      width: "80%",
-                      padding: "2vmin",
-                      borderRadius: "10px",
-                      marginTop: "1vh",
-                      marginBottom: "5vh",
-                      color: "white",
-                      left: '10%'
-                  }}>
+                      {typoNJSX && (<div>
+                          <Box sx={{
+                              position: 'relative',
+                              backgroundColor: "#202020",
+                              width: "80%",
+                              padding: "2vmin",
+                              borderRadius: "10px",
+                              marginTop: "1vh",
+                              marginBottom: "5vh",
+                              color: "white",
+                              left: '10%'
+                          }}>
 
                   <pre style={{lineHeight: "1"}}>
                 <code style={{position: "relative", left: "10%", fontSize: "2vmin"}}>
-                    {`<p style={{position: "relative", left: "10%", fontSize: "3vmin"}}>Normal Text: : Fira Code Serif
-                      3vmin</p>`}
+                    {`<p style={{position: "relative", left: "10%", fontSize: "3vmin"}}>Normal Text: : Fira Code Serif 3vmin</p>`}
                 </code>
             </pre>
-                  </Box> </div>)}
+                          </Box></div>)}
 
-                  <div style={{
-                      backgroundColor: "#989898",
-                      width: "5vw",
-                      position: "relative",
-                      left: "9%",
-                      borderRadius: "20px",
-                      marginBottom: "1vh",
-                      marginTop: "10vh",
-                      cursor: "pointer"
-                  }} onClick={()=> setTypoNCSS(!typoNCSS)}>
-                      <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>CSS</h3>
-                  </div>
+                      <div style={{
+                          backgroundColor: "#989898",
+                          width: "5vw",
+                          position: "relative",
+                          left: "9%",
+                          borderRadius: "20px",
+                          marginBottom: "1vh",
+                          marginTop: "10vh",
+                          cursor: "pointer"
+                      }} onClick={() => setTypoNCSS(!typoNCSS)}>
+                          <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>CSS</h3>
+                      </div>
 
-                  {typoNCSS && ( <div>
-                  <Box sx={{
-                      position: 'relative',
-                      backgroundColor: "#202020",
-                      width: "80%",
-                      padding: "2vmin",
-                      borderRadius: "10px",
-                      marginTop: "5vh",
-                      marginBottom: "5vh",
-                      color: "white",
-                      left: '10%'
-                  }}>
+                      {typoNCSS && (<div>
+                          <Box sx={{
+                              position: 'relative',
+                              backgroundColor: "#202020",
+                              width: "80%",
+                              padding: "2vmin",
+                              borderRadius: "10px",
+                              marginTop: "5vh",
+                              marginBottom: "5vh",
+                              color: "white",
+                              left: '10%'
+                          }}>
 
                       <pre style={{lineHeight: "1"}}>
                 <code style={{position: "relative", left: "10%", fontSize: "2vmin"}}>
@@ -459,7 +489,7 @@ export const StyleGuide = () => {
   }`}
                 </code>
             </pre>
-                  </Box></div>)}
+                          </Box></div>)}
 
               </Box>
 
@@ -482,36 +512,38 @@ export const StyleGuide = () => {
                       <h2 style={{position: "relative", left: "7%", fontSize: "2.5vw"}}>Buttons</h2>
                   </div>
 
+                  <p style={{position: "relative", left: "10%", fontSize: "3vmin", width: "80vw"}}> This is the general format for buttons. Colors and text within the button can change based on the needs of the webpage!</p>
 
-                  <input id="accentButton" type="submit" style={{position: "relative", left: "10%"}}
-                         className={styles.accentButton}
-                  />
 
-                  <div style={{
-                      backgroundColor: "#989898",
-                      width: "5vw",
-                      position: "relative",
-                      left: "9%",
-                      borderRadius: "20px",
-                      marginBottom: "1vh",
-                      marginTop: "3vh",
-                      cursor: "pointer"
-                  }} onClick={()=>setbutAccentJSX(!butAccentJSX)}>
+                      <input id="accentButton" type="submit" style={{position: "relative", left: "10%"}}
+                             className={styles.accentButton}
+                      />
+
+                      <div style={{
+                          backgroundColor: "#989898",
+                          width: "5vw",
+                          position: "relative",
+                          left: "9%",
+                          borderRadius: "20px",
+                          marginBottom: "1vh",
+                          marginTop: "3vh",
+                          cursor: "pointer"
+                      }} onClick={() => setbutAccentJSX(!butAccentJSX)}>
                           <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>JSX</h3>
                       </div>
 
-                  {butAccentJSX && ( <div>
-                      <Box sx={{
-                          position: 'relative',
-                          backgroundColor: "#202020",
-                          width: "80%",
-                          padding: "2vmin",
-                          borderRadius: "10px",
-                          marginTop: "1vh",
-                          marginBottom: "5vh",
-                          color: "white",
-                          left: '10%'
-                      }}>
+                      {butAccentJSX && (<div>
+                          <Box sx={{
+                              position: 'relative',
+                              backgroundColor: "#202020",
+                              width: "80%",
+                              padding: "2vmin",
+                              borderRadius: "10px",
+                              marginTop: "1vh",
+                              marginBottom: "5vh",
+                              color: "white",
+                              left: '10%'
+                          }}>
 
                   <pre style={{lineHeight: "1"}}>
                 <code style={{position: "relative", left: "10%", fontSize: "2vmin"}}>
@@ -519,7 +551,7 @@ export const StyleGuide = () => {
                    className={styles.accentButton}/>`}
                 </code>
             </pre>
-                      </Box></div>)}
+                          </Box></div>)}
 
                       <div style={{
                           backgroundColor: "#989898",
@@ -534,18 +566,18 @@ export const StyleGuide = () => {
                           <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>CSS</h3>
                       </div>
 
-                  {butAccentCSS && ( <div>
-                      <Box sx={{
-                          position: 'relative',
-                          backgroundColor: "#202020",
-                          width: "80%",
-                          padding: "2vmin",
-                          borderRadius: "10px",
-                          marginTop: "5vh",
-                          marginBottom: "20vh",
-                          color: "white",
-                          left: '10%'
-                      }}>
+                      {butAccentCSS && (<div>
+                          <Box sx={{
+                              position: 'relative',
+                              backgroundColor: "#202020",
+                              width: "80%",
+                              padding: "2vmin",
+                              borderRadius: "10px",
+                              marginTop: "5vh",
+                              marginBottom: "20vh",
+                              color: "white",
+                              left: '10%'
+                          }}>
 
                   <pre style={{lineHeight: "1"}}>
                 <code style={{position: "relative", left: "10%", fontSize: "2vmin"}}>
@@ -572,7 +604,7 @@ export const StyleGuide = () => {
 `}
                 </code>
             </pre>
-                      </Box> </div>)}
+                          </Box></div>)}
 
                       <input id="goodButton" type="submit" value="Good" style={{position: "relative", left: "10%"}}
                              className={styles.goodButton}
@@ -591,18 +623,18 @@ export const StyleGuide = () => {
                           <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>JSX</h3>
                       </div>
 
-                  {butGoodJSX && ( <div>
-                      <Box sx={{
-                          position: 'relative',
-                          backgroundColor: "#202020",
-                          width: "80%",
-                          padding: "2vmin",
-                          borderRadius: "10px",
-                          marginTop: "5vh",
-                          marginBottom: "5vh",
-                          color: "white",
-                          left: '10%'
-                      }}>
+                      {butGoodJSX && (<div>
+                          <Box sx={{
+                              position: 'relative',
+                              backgroundColor: "#202020",
+                              width: "80%",
+                              padding: "2vmin",
+                              borderRadius: "10px",
+                              marginTop: "5vh",
+                              marginBottom: "5vh",
+                              color: "white",
+                              left: '10%'
+                          }}>
 
                       <pre style={{lineHeight: "1"}}>
                 <code style={{position: "relative", left: "10%", fontSize: "2vmin"}}>
@@ -610,7 +642,7 @@ export const StyleGuide = () => {
                    className={styles.goodButton}/>`}
                 </code>
             </pre>
-                      </Box></div>)}
+                          </Box></div>)}
 
                       <div style={{
                           backgroundColor: "#989898",
@@ -625,18 +657,18 @@ export const StyleGuide = () => {
                           <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>CSS</h3>
                       </div>
 
-                  {butGoodCSS && ( <div>
-                      <Box sx={{
-                          position: 'relative',
-                          backgroundColor: "#202020",
-                          width: "80%",
-                          padding: "2vmin",
-                          borderRadius: "10px",
-                          marginTop: "5vh",
-                          marginBottom: "20vh",
-                          color: "white",
-                          left: '10%'
-                      }}>
+                      {butGoodCSS && (<div>
+                          <Box sx={{
+                              position: 'relative',
+                              backgroundColor: "#202020",
+                              width: "80%",
+                              padding: "2vmin",
+                              borderRadius: "10px",
+                              marginTop: "5vh",
+                              marginBottom: "20vh",
+                              color: "white",
+                              left: '10%'
+                          }}>
 
                       <pre style={{lineHeight: "1"}}>
                 <code style={{position: "relative", left: "10%", fontSize: "2vmin"}}>
@@ -663,7 +695,7 @@ export const StyleGuide = () => {
                 </code>
             </pre>
 
-                      </Box></div>)}
+                          </Box></div>)}
 
                       <input id="badButton" type="submit" value="Bad" style={{position: "relative", left: "10%"}}
                              className={styles.badButton}
@@ -682,18 +714,18 @@ export const StyleGuide = () => {
                           <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>JSX</h3>
                       </div>
 
-                  {butBadJSX && ( <div>
-                      <Box sx={{
-                          position: 'relative',
-                          backgroundColor: "#202020",
-                          width: "80%",
-                          padding: "2vmin",
-                          borderRadius: "10px",
-                          marginTop: "5vh",
-                          marginBottom: "5vh",
-                          color: "white",
-                          left: '10%'
-                      }}>
+                      {butBadJSX && (<div>
+                          <Box sx={{
+                              position: 'relative',
+                              backgroundColor: "#202020",
+                              width: "80%",
+                              padding: "2vmin",
+                              borderRadius: "10px",
+                              marginTop: "5vh",
+                              marginBottom: "5vh",
+                              color: "white",
+                              left: '10%'
+                          }}>
 
                   <pre style={{lineHeight: "1"}}>
                 <code style={{position: "relative", left: "10%", fontSize: "2vmin"}}>
@@ -701,7 +733,7 @@ export const StyleGuide = () => {
                    className={styles.badButton}/>`}
                 </code>
             </pre>
-                      </Box></div>)}
+                          </Box></div>)}
 
                       <div style={{
                           backgroundColor: "#989898",
@@ -716,18 +748,18 @@ export const StyleGuide = () => {
                           <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>CSS</h3>
                       </div>
 
-                  {butBadCSS && ( <div>
-                      <Box sx={{
-                          position: 'relative',
-                          backgroundColor: "#202020",
-                          width: "80%",
-                          padding: "2vmin",
-                          borderRadius: "10px",
-                          marginTop: "5vh",
-                          marginBottom: "20vh",
-                          color: "white",
-                          left: '10%'
-                      }}>
+                      {butBadCSS && (<div>
+                          <Box sx={{
+                              position: 'relative',
+                              backgroundColor: "#202020",
+                              width: "80%",
+                              padding: "2vmin",
+                              borderRadius: "10px",
+                              marginTop: "5vh",
+                              marginBottom: "20vh",
+                              color: "white",
+                              left: '10%'
+                          }}>
                       <pre style={{lineHeight: "1"}}>
                 <code style={{position: "relative", left: "10%", fontSize: "2vmin"}}>
                             {`
@@ -752,7 +784,7 @@ export const StyleGuide = () => {
 `}
                 </code>
             </pre>
-                      </Box> </div>)}
+                          </Box></div>)}
 
                       <input id="inactiveButton" type="submit" value="Inactive"
                              style={{position: "relative", left: "10%"}}
@@ -772,25 +804,25 @@ export const StyleGuide = () => {
                           <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>JSX</h3>
                       </div>
 
-                  {butInactiveJSX && ( <div>
-                      <Box sx={{
-                          position: 'relative',
-                          backgroundColor: "#202020",
-                          width: "80%",
-                          padding: "2vmin",
-                          borderRadius: "10px",
-                          marginTop: "5vh",
-                          marginBottom: "5vh",
-                          color: "white",
-                          left: '10%'
-                      }}>
+                      {butInactiveJSX && (<div>
+                          <Box sx={{
+                              position: 'relative',
+                              backgroundColor: "#202020",
+                              width: "80%",
+                              padding: "2vmin",
+                              borderRadius: "10px",
+                              marginTop: "5vh",
+                              marginBottom: "5vh",
+                              color: "white",
+                              left: '10%'
+                          }}>
                   <pre style={{lineHeight: "1"}}>
                 <code style={{position: "relative", left: "10%", fontSize: "2vmin"}}>
                             {`<input id="inactiveButton" type="submit" value="Inactive" style={{position: "relative", left: "10%"}}
                    className={styles.inactiveButton}/>`}
                 </code>
             </pre>
-                      </Box></div>)}
+                          </Box></div>)}
 
                       <div style={{
                           backgroundColor: "#989898",
@@ -805,18 +837,18 @@ export const StyleGuide = () => {
                           <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>CSS</h3>
                       </div>
 
-                      {butInactiveCSS && ( <div>
-                      <Box sx={{
-                          position: 'relative',
-                          backgroundColor: "#202020",
-                          width: "80%",
-                          padding: "2vmin",
-                          borderRadius: "10px",
-                          marginTop: "5vh",
-                          marginBottom: "5vh",
-                          color: "white",
-                          left: '10%'
-                      }}>
+                      {butInactiveCSS && (<div>
+                          <Box sx={{
+                              position: 'relative',
+                              backgroundColor: "#202020",
+                              width: "80%",
+                              padding: "2vmin",
+                              borderRadius: "10px",
+                              marginTop: "5vh",
+                              marginBottom: "5vh",
+                              color: "white",
+                              left: '10%'
+                          }}>
 
                   <pre style={{lineHeight: "1"}}>
                 <code style={{position: "relative", left: "10%", fontSize: "2vmin"}}>
@@ -836,28 +868,30 @@ export const StyleGuide = () => {
 `}
                 </code>
             </pre>
-                      </Box> </div>)}
-                  </Box>
+                          </Box></div>)}
+              </Box>
 
 
-                  <Box sx={{
-                      backgroundColor: "#e0e0e0",
-                      width: "100%",
-                      padding: "2vmin",
-                      borderRadius: "10px",
-                      marginTop: "10vh"
+              <Box sx={{
+                  backgroundColor: "#e0e0e0",
+                  width: "100%",
+                  padding: "2vmin",
+                  borderRadius: "10px",
+                  marginTop: "10vh"
+              }}>
+                  <div style={{
+                      backgroundColor: "#989898",
+                      width: "21vw",
+                      position: "relative",
+                      left: "9%",
+                      borderRadius: "20px",
+                      marginBottom: "5vh",
+                      marginTop: "5vh"
                   }}>
-                      <div style={{
-                          backgroundColor: "#989898",
-                          width: "21vw",
-                          position: "relative",
-                          left: "9%",
-                          borderRadius: "20px",
-                          marginBottom: "5vh",
-                          marginTop: "5vh"
-                      }}>
-                          <h2 style={{position: "relative", left: "6%", fontSize: "2.5vw"}}>Input Fields</h2>
-                      </div>
+                      <h2 style={{position: "relative", left: "6%", fontSize: "2.5vw"}}>Input Fields</h2>
+                  </div>
+
+                  <p style={{position: "relative", left: "10%", fontSize: "3vmin", width: "80vw"}}>Any user defined inputs, such as email, username, etc. should have a style box shown below. The placeholder text can change based on the input type.</p>
 
                       <input className={styles.textField}
                              style={{position: "relative", left: "10%"}}
@@ -877,18 +911,18 @@ export const StyleGuide = () => {
                           <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>JSX</h3>
                       </div>
 
-                      {textFieldVisJSX && ( <div>
-                      <Box sx={{
-                          position: 'relative',
-                          backgroundColor: "#202020",
-                          width: "80%",
-                          padding: "2vmin",
-                          borderRadius: "10px",
-                          marginTop: "5vh",
-                          marginBottom: "5vh",
-                          color: "white",
-                          left: '10%'
-                      }}>
+                      {textFieldVisJSX && (<div>
+                          <Box sx={{
+                              position: 'relative',
+                              backgroundColor: "#202020",
+                              width: "80%",
+                              padding: "2vmin",
+                              borderRadius: "10px",
+                              marginTop: "5vh",
+                              marginBottom: "5vh",
+                              color: "white",
+                              left: '10%'
+                          }}>
 
                       <pre style={{lineHeight: "1"}}>
                 <code style={{position: "relative", left: "10%", fontSize: "2vmin"}}>
@@ -898,7 +932,7 @@ export const StyleGuide = () => {
                          placeholder={"Enter Text"}/>`}
                 </code>
             </pre>
-                      </Box> </div>)}
+                          </Box></div>)}
 
                       <div style={{
                           backgroundColor: "#989898",
@@ -913,18 +947,18 @@ export const StyleGuide = () => {
                           <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>CSS</h3>
                       </div>
 
-                      {textFieldVisCSS && ( <div>
-                      <Box sx={{
-                          position: 'relative',
-                          backgroundColor: "#202020",
-                          width: "80%",
-                          padding: "2vmin",
-                          borderRadius: "10px",
-                          marginTop: "5vh",
-                          marginBottom: "5vh",
-                          color: "white",
-                          left: '10%'
-                      }}>
+                      {textFieldVisCSS && (<div>
+                          <Box sx={{
+                              position: 'relative',
+                              backgroundColor: "#202020",
+                              width: "80%",
+                              padding: "2vmin",
+                              borderRadius: "10px",
+                              marginTop: "5vh",
+                              marginBottom: "5vh",
+                              color: "white",
+                              left: '10%'
+                          }}>
 
                       <pre style={{lineHeight: "1"}}>
                 <code style={{position: "relative", left: "10%", fontSize: "2vmin"}}>
@@ -941,29 +975,31 @@ export const StyleGuide = () => {
 }`}
                 </code>
             </pre>
-                      </Box></div>)}
+                          </Box></div>)}
 
-                  </Box>
+              </Box>
 
 
-                  <Box sx={{
-                      backgroundColor: "#e0e0e0",
-                      width: "100%",
-                      padding: "2vmin",
-                      borderRadius: "10px",
-                      marginTop: "10vh"
+              <Box sx={{
+                  backgroundColor: "#e0e0e0",
+                  width: "100%",
+                  padding: "2vmin",
+                  borderRadius: "10px",
+                  marginTop: "10vh"
+              }}>
+                  <div style={{
+                      backgroundColor: "#989898",
+                      width: "12vw",
+                      position: "relative",
+                      left: "9%",
+                      borderRadius: "20px",
+                      marginBottom: "5vh",
+                      marginTop: "5vh"
                   }}>
-                      <div style={{
-                          backgroundColor: "#989898",
-                          width: "12vw",
-                          position: "relative",
-                          left: "9%",
-                          borderRadius: "20px",
-                          marginBottom: "5vh",
-                          marginTop: "5vh"
-                      }}>
-                          <h2 style={{position: "relative", left: "11%", fontSize: "2.5vw"}}>Modals</h2>
-                      </div>
+                      <h2 style={{position: "relative", left: "11%", fontSize: "2.5vw"}}>Modals</h2>
+                  </div>
+
+                  <p style={{position: "relative", left: "10%", fontSize: "3vmin", width: "80vw"}}>The content, specific buttons, and size of the modal can change based upon what the modal is used for!</p>
 
                       <input type="submit" value="Modal Button"
                              style={{position: "relative", left: "10%", padding: "1vh 2vw"}}
@@ -984,18 +1020,18 @@ export const StyleGuide = () => {
                           <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>JSX</h3>
                       </div>
 
-                      {modalVisJSX && ( <div>
-                      <Box sx={{
-                          position: 'relative',
-                          backgroundColor: "#202020",
-                          width: "80%",
-                          padding: "2vmin",
-                          borderRadius: "10px",
-                          marginTop: "5vh",
-                          marginBottom: "5vh",
-                          color: "white",
-                          left: '10%'
-                      }}>
+                      {modalVisJSX && (<div>
+                          <Box sx={{
+                              position: 'relative',
+                              backgroundColor: "#202020",
+                              width: "80%",
+                              padding: "2vmin",
+                              borderRadius: "10px",
+                              marginTop: "5vh",
+                              marginBottom: "5vh",
+                              color: "white",
+                              left: '10%'
+                          }}>
 
                   <pre style={{lineHeight: "1"}}>
                   <code style={{position: "relative", left: "10%", fontSize: "2vmin"}}>
@@ -1026,7 +1062,7 @@ export const StyleGuide = () => {
                   </code>
               </pre>
 
-                      </Box> </div>)}
+                          </Box></div>)}
 
                       <div style={{
                           backgroundColor: "#989898",
@@ -1041,18 +1077,18 @@ export const StyleGuide = () => {
                           <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>CSS</h3>
                       </div>
 
-                      {modalVisCSS && ( <div>
-                      <Box sx={{
-                          position: 'relative',
-                          backgroundColor: "#202020",
-                          width: "80%",
-                          padding: "2vmin",
-                          borderRadius: "10px",
-                          marginTop: "5vh",
-                          marginBottom: "5vh",
-                          color: "white",
-                          left: '10%'
-                      }}>
+                      {modalVisCSS && (<div>
+                          <Box sx={{
+                              position: 'relative',
+                              backgroundColor: "#202020",
+                              width: "80%",
+                              padding: "2vmin",
+                              borderRadius: "10px",
+                              marginTop: "5vh",
+                              marginBottom: "5vh",
+                              color: "white",
+                              left: '10%'
+                          }}>
 
                   <pre style={{lineHeight: "1"}}>
                   <code style={{position: "relative", left: "10%", fontSize: "2vmin"}}>
@@ -1085,7 +1121,7 @@ export const StyleGuide = () => {
                   </code>
               </pre>
 
-                      </Box></div>)}
+                          </Box></div>)}
 
 
                       {isVisible && (<div id="myModal" className="delete-modal">
@@ -1104,11 +1140,11 @@ export const StyleGuide = () => {
                               </div>
                           </div>
                       </div>)}
-                  </Box>
+              </Box>
 
-                  <Box sx={{
-                      backgroundColor: "#e0e0e0",
-                      width: "100%",
+              <Box sx={{
+                  backgroundColor: "#e0e0e0",
+                  width: "100%",
                       padding: "2vmin",
                       borderRadius: "10px",
                       marginTop: "10vh"
@@ -1395,7 +1431,7 @@ export const StyleGuide = () => {
                           borderRadius: "20px",
                           marginBottom: "1vh",
                           marginTop: "10vh",
-                          cursor: "pointer"
+                          cursor: "pointer",
                       }} onClick={() => setInlineCSS(!inlineCSS)}>
                           <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>CSS</h3>
                       </div>
@@ -1449,11 +1485,247 @@ export const StyleGuide = () => {
                       </Box> </div>)}
                   </Box>
 
+              <Box sx={{
+                  backgroundColor: "#e0e0e0",
+                  width: "100%",
+                  padding: "2vmin",
+                  borderRadius: "10px",
+                  marginTop: "10vh",
+                  paddingBottom: "10vh"
+              }}>
+                  <div style={{
+                      backgroundColor: "#989898",
+                      width: "31vw",
+                      position: "relative",
+                      left: "9%",
+                      borderRadius: "20px",
+                      marginTop: "5vh",
+                  }}>
+                      <h2 style={{position: "relative", left: "6%", fontSize: "2.5vw"}}>Feedback</h2>
+                  </div>
+
+                  <p style={{position: "relative", left: "10%", fontSize: "3vmin", width: "80vw"}}>The placement and content of the feedback popup can change based upon what the feedback is used to indicate. Examples of such could be error-indicating feedbacks, as well as if the inclusion of icons is needed!</p>
+
+                      <input type="submit" value="Feedback Button"
+                             style={{position: "relative", left: "10%", padding: "1vh 2vw"}}
+                             className={styles.neutralButton}
+                             onClick={() => showPopup()}/>
+                      />
+
+                      <Fade in={showUpdateMessage} timeout={500}>
+                          <Box sx={{
+                              backgroundColor: "#28A745",
+                              display: "inline-block",
+                              padding: "1vmin",
+                              paddingTop: "0.5vmin",
+                              paddingBottom: "0.5vmin",
+                              borderRadius: "10px",
+                              marginTop: "10vh",
+                              position: "relative",
+                              left: "10%",
+                              fontFamily: "Fira Code, serif",
+                              transition: "ease-in-out",
+                              boxShadow: "2px 2px 2px dimgrey"
+                          }}>
+                              <p style={{color: "white"}}>This is a success feedback popup.</p>
+                          </Box>
+                      </Fade>
+
+
+                      <div style={{
+                          backgroundColor: "#989898",
+                          width: "5vw",
+                          position: "relative",
+                          left: "9%",
+                          borderRadius: "20px",
+                          marginBottom: "1vh",
+                          marginTop: "5vh",
+                          cursor: "pointer"
+                      }} onClick={() => setFeedbackJSX(!feedbackJSX)}>
+                          <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>JSX</h3>
+                      </div>
+
+                      {feedbackJSX && (<div>
+                          <Box sx={{
+                              position: 'relative',
+                              backgroundColor: "#202020",
+                              width: "80%",
+                              padding: "2vmin",
+                              borderRadius: "10px",
+                              marginTop: "1vh",
+                              paddingBottom: "5vh",
+                              color: "white",
+                              left: '10%'
+                          }}>
+
+                  <pre style={{lineHeight: "1"}}>
+                      <code style={{position: "relative", left: "10%", fontSize: "2vmin"}}>
+                          {`const [showUpdateMessage, setShowUpdateMessage] = useState(false);
+
+    const showPopup = () => {
+    setShowUpdateMessage(true);
+    setTimeout(() => setShowUpdateMessage(false), 3000); // Hide after 3 seconds
+  };
+    
+<input type="submit" value="Feedback Button"
+                         style={{position: "relative", left: "10%", padding: "1vh 2vw"}}
+                         className={styles.neutralButton}
+                         onClick={() => showPopup()}/>
+                  />
+
+                  <Fade in={showUpdateMessage} timeout={500}>
+                      <Box sx={{
+                          backgroundColor: "#28A745",
+                          display: "inline-block",
+                          padding: "1vmin",
+                          paddingTop: "0.5vmin",
+                          paddingBottom: "0.5vmin",
+                          borderRadius: "10px",
+                          marginTop: "10vh",
+                          position: "relative",
+                          left: "10%",
+                          fontFamily: "Fira Code, serif",
+                          transition: "ease-in-out",
+                          boxShadow: "2px 2px 2px dimgrey"
+                      }}>
+                          <p style={{color: "white"}}>This is a success feedback popup.</p>
+                      </Box>
+                      </Fade>`}
+                      </code>
+                  </pre>
+
+                          </Box></div>)}
+
+                      <div style={{
+                          backgroundColor: "#989898",
+                          width: "5vw",
+                          position: "relative",
+                          left: "9%",
+                          borderRadius: "20px",
+                          marginBottom: "1vh",
+                          marginTop: "10vh",
+                          cursor: "pointer"
+                      }} onClick={() => setFeedbackCSS(!feedbackCSS)}>
+                          <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>CSS</h3>
+                      </div>
+
+                      {feedbackCSS && (<div>
+                          <Box sx={{
+                              position: 'relative',
+                              backgroundColor: "#202020",
+                              width: "80%",
+                              padding: "2vmin",
+                              borderRadius: "10px",
+                              marginTop: "1vh",
+                              paddingBottom: "5vh",
+                              color: "white",
+                              left: '10%'
+                          }}>
+
+                  <pre style={{lineHeight: "1"}}>
+                      <code style={{position: "relative", left: "10%", fontSize: "2vmin"}}>
+                          {`No CSS used! All styling is done through MUI!`}
+                      </code>
+                  </pre>
+
+                          </Box></div>)}
+              </Box>
+
+              <Box sx={{
+                  backgroundColor: "#e0e0e0",
+                  width: "100%",
+                  padding: "2vmin",
+                  borderRadius: "10px",
+                  marginTop: "10vh",
+                  paddingBottom: "10vh"
+              }}>
+                  <div style={{
+                      backgroundColor: "#989898",
+                      width: "31vw",
+                      position: "relative",
+                      left: "9%",
+                      borderRadius: "20px",
+                      marginTop: "5vh",
+                  }}>
+                      <h2 style={{position: "relative", left: "6%", fontSize: "2.5vw"}}>Layout</h2>
+                  </div>
+
+                  <p style={{position: "relative", left: "10%", fontSize: "3vmin", width: "80vw"}}> There is no defined layout for all the pages. The basic layout for all pages is a column style, scrollable webpage. However, every page is rendered with the navigation bar, which is imported in the App.jsx file. The navigation bar allows the user to click to different pages.</p>
+
+                  <div style={{
+                      backgroundColor: "#989898",
+                      width: "5vw",
+                      position: "relative",
+                      left: "9%",
+                      borderRadius: "20px",
+                      marginBottom: "1vh",
+                      marginTop: "5vh",
+                      cursor: "pointer"
+                  }} onClick={() => setLayoutJSX(!layoutJSX)}>
+                      <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>JSX</h3>
+                  </div>
+
+                  {layoutJSX && (<div>
+                      <Box sx={{
+                          position: 'relative',
+                          backgroundColor: "#202020",
+                          width: "80%",
+                          padding: "2vmin",
+                          borderRadius: "10px",
+                          marginTop: "1vh",
+                          paddingBottom: "5vh",
+                          color: "white",
+                          left: '10%'
+                      }}>
+
+                  <pre style={{lineHeight: "1"}}>
+                      <code style={{position: "relative", left: "10%", fontSize: "2vmin"}}>
+                          {`import Navbar from "./Component/Navbar";`}
+                      </code>
+                  </pre>
+
+                      </Box></div>)}
+
+                  <div style={{
+                      backgroundColor: "#989898",
+                      width: "5vw",
+                      position: "relative",
+                      left: "9%",
+                      borderRadius: "20px",
+                      marginBottom: "1vh",
+                      marginTop: "10vh",
+                      cursor: "pointer"
+                  }} onClick={() => setLayoutCSS(!layoutCSS)}>
+                      <h3 style={{position: "relative", left: "10%", fontSize: "2vw"}}>CSS</h3>
+                  </div>
+
+                  {layoutCSS && (<div>
+                      <Box sx={{
+                          position: 'relative',
+                          backgroundColor: "#202020",
+                          width: "80%",
+                          padding: "2vmin",
+                          borderRadius: "10px",
+                          marginTop: "1vh",
+                          paddingBottom: "5vh",
+                          color: "white",
+                          left: '10%'
+                      }}>
+
+                  <pre style={{lineHeight: "1"}}>
+                      <code style={{position: "relative", left: "10%", fontSize: "2vmin"}}>
+                          {`No defined CSS for the column style! `}
+                      </code>
+                  </pre>
+
+                      </Box></div>)}
+              </Box>
+
 
           </div>
       </div>
-)
-;
+  )
+      ;
 };
 
 export default StyleGuide;
