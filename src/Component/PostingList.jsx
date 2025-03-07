@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Post from "./Post.jsx";
+import guidestyles from "./styleguide.module.css";
+
 
 /*
   The PostingList is going to load all the posts in the system. This model won't work well if you have a lot of 

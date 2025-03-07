@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import guidestyles from "./styleguide.module.css";
+
 
 const PostForm = ({ loadPosts }) => {
   const [postText, setPostText] = useState("");

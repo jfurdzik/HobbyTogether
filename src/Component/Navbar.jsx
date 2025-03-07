@@ -1,5 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import guidestyles from "./styleguide.module.css";
+
 
 // pull in the images for the menu items
 import postIcon from "../assets/post.svg";

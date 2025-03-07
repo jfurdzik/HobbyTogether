@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import DeleteModal from "./DeleteModal";
 import styles from "./styleguide.module.css";
+import guidestyles from "./styleguide.module.css";
 
 function DeleteButton() {
     //modal code - cp from app.jsx and modal.jsx

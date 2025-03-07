@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import PostForm from "./PostForm";
 import PostingList from "./PostingList";
 import "./posts.css"
+import guidestyles from "./styleguide.module.css";
+
 
 const Posts = ({ doRefreshPosts, appRefresh }) => {
   const [posts, setPosts] = useState([]);

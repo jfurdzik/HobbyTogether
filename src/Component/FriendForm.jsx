@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Autocomplete from "./Autocomplete.jsx";
+import guidestyles from "./styleguide.module.css";
 
 const FriendForm = ({ userid, loadFriends }) => {
   const [friendname, setFriendname] = useState("");

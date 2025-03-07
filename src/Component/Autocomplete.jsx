@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import PropTypes from "prop-types";
+import guidestyles from "./styleguide.module.css";
 
 const Autocomplete = ({ suggestions, selectAutocomplete }) => {
   // the active selection's index

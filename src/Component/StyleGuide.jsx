@@ -11,6 +11,8 @@ import {Box, Fade} from '@mui/material';
 import {Link} from "react-router-dom";
 import styleIcon from "../assets/style.svg";
 import infoIcon from "../assets/info.png";
+import guidestyles from "./styleguide.module.css"
+
 
 export const StyleGuide = () => {
     const [isVisible, setIsVisible] = useState(false); //state for the feedback component, initially false (hidden)

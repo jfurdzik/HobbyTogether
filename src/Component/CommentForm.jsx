@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import {margin} from "@mui/system";
+import guidestyles from "./styleguide.module.css";
 
 // CommentForm is a functional component that takes parent, loadPosts, and loadComments as props
 const CommentForm = ({

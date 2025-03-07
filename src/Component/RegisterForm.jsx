@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import styles from "./register.module.css"
 import {height} from "@mui/system";
+import guidestyles from "./styleguide.module.css";
+
 
 function countMatchingElements(stringList, targetString) {
   let count = 0;

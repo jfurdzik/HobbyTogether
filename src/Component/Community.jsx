@@ -5,6 +5,7 @@ import accountCircle from "../pages/community_page/assets/account-circle.svg";
 import icon from "../pages/community_page/assets/icon.svg";
 import notifications from "../pages/community_page/assets/notifications.svg"
 import styles from "../pages/community_page/community.module.css";
+import guidestyles from "./styleguide.module.css";
 
 export const Community = () => {
   const navigate = useNavigate();

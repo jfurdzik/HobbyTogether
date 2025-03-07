@@ -19,6 +19,8 @@ import star from "../pages/profiles/Mirna/assets/star.svg";
 import {Link} from "react-router-dom";
 import teamIcon from "../assets/team.svg";
 import "../Component/styleTeam.css";
+import guidestyles from "./styleguide.module.css";
+
 
 export const ProfileTeams = () => {
   return (

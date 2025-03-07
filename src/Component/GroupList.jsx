@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import blockIcon from "../assets/block_white_216x216.png";
 import unblockIcon from "../assets/thumbsup.png";
 import deleteIcon from "../assets/delete.png";
+import guidestyles from "./styleguide.module.css";
 
 const GroupList = () => {
   const userid = sessionStorage.getItem("token");

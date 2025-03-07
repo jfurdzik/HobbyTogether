@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "../App.css";
 import styles from "./styleguide.module.css";
+import guidestyles from "./styleguide.module.css";
 
 const Profile = () => {
   const [username, setUsername] = useState("");
