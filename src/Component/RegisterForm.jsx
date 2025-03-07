@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import "./register.css"
+import styles from "./register.module.css"
 import {height} from "@mui/system";
 
 function countMatchingElements(stringList, targetString) {
@@ -175,13 +175,13 @@ const RegisterForm = ({ setLoggedIn }) => {
 
   return (
       <>
-          <h1 className={'registerHeading'}>Register</h1>
+          <h1 className={styles.registerHeading}>Register</h1>
 
-          <div className={'formContainer'}>
+          <div className={styles.formContainer}>
               <form onSubmit={submitHandler}>
 
                   <label>
-                      <input className={"textField"}
+                      <input className={styles.textField}
                              type="username"
                           // event.target refers to the DOM that is triggered from an event, such as onChange, onClick, etc.
                           // event.target.value holds the value that is passed in to the input field from the onChange
@@ -190,10 +190,10 @@ const RegisterForm = ({ setLoggedIn }) => {
                           //Need to change, how should we implement username? Profile Edit after register or right on form?
                       />
                   </label>
-                  <label id='validateEmail' className={'verifyButton'}>{validUsername}</label>
+                  <label id='validateEmail' className={styles.verifyButton}>{validUsername}</label>
                   <br/>
                   <label>
-                      <input className={"textField"}
+                      <input className={styles.textField}
                              type="email"
                           // event.target refers to the DOM that is triggered from an event, such as onChange, onClick, etc.
                           // event.target.value holds the value that is passed in to the input field from the onChange
@@ -201,44 +201,44 @@ const RegisterForm = ({ setLoggedIn }) => {
                              onChange={(event) => handleChangeEmail(event)}
                       />
                   </label>
-                  <label id='validateEmail' className={'verifyButton'}>{validEmail}</label>
+                  <label id='validateEmail' className={styles.verifyButton}>{validEmail}</label>
                   <br/>
                   <label>
-                      <input className={"textField"}
+                      <input className={styles.textField}
                              type="password"
                              placeholder={"Password"}
                              onChange={(event) => handleChangePass(event)}
                       />
                   </label>
 
-                  <label id='validatePassword' className={'verifyButton'}>{validPass}</label>
+                  <label id='validatePassword' className={styles.verifyButton}>{validPass}</label>
                   <br/>
                   {isTyping &&
-                      <div className={"passBox"}>
-                          <label id='validSize' className={sizeInd ? "goodButton" : "badButton"}>{validSize}</label>
+                      <div className={styles.passBox}>
+                          <label id='validSize' className={sizeInd ? styles.goodButton : styles.badButton}>{validSize}</label>
                           <br/>
                           <label id='validSpecial'
-                                 className={specInd ? "goodButton" : "badButton"}>{validSpecial}</label>
+                                 className={specInd ? styles.goodButton : styles.badButton}>{validSpecial}</label>
                           <br/>
-                          <label id='validNum' className={numInd ? "goodButton" : "badButton"}>{validNum}</label>
+                          <label id='validNum' className={numInd ? styles.goodButton : styles.badButton}>{validNum}</label>
                           <br/>
-                          <label id='validCaps' className={capInd ? "goodButton" : "badButton"}>{validCaps}</label>
+                          <label id='validCaps' className={capInd ? styles.goodButton : styles.badButton}>{validCaps}</label>
                       </div>}
                   <br/>
 
                   <input id="signUpButton" type="submit" style={{height: '7vh', width: '15vw', fontSize: '3.5vmin'}}
-                         className={validReg ? "signUpButton" : "signUpButtonBad"}
+                         className={validReg ? styles.signUpButton : styles.signUpButtonBad}
                          value="Sign Up" disabled={true}/>
               </form>
               <br/>
               <div>
                   <p>
                       <Link to="/login">
-                          <button className={'signUpButton'}>Already have an account?</button>
+                          <button className={styles.signUpButton} >Already have an account?</button>
                       </Link>
                       <br/>
                       <Link to="/reset-password">
-                          <button className={'signUpButton'}>Forgot Password?</button>
+                          <button className={styles.signUpButton} style={{marginTop:"2vh"}}>Forgot Password?</button>
                       </Link>
                   </p>
               </div>
