@@ -1,86 +1,96 @@
-import React, { useEffect, useState } from "react";
-import "../App.css";
+import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import "../App.css";
 import guidestyles from "./styleguide.module.css";
+
 
 const LoginForm = ({ setLoggedIn }) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [sessionToken, setSessionToken] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const submitHandler = (event) => {
-    // event.preventDefault() prevents the browser from performing its default action
-    // In this instance, it will prevent the page from reloading
-    // keeps the form from actually submitting as well
+  const submitHandler = async (event) => {
     event.preventDefault();
-
-    fetch(process.env.REACT_APP_API_PATH + "/auth/login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        email,
-        password,
-      }),
-    })
-      .then((res) => res.json())
-      .then((result) => {
-        if (result.userID) {
-          // Successfully logged in
-          console.log(result);
-          // set the auth token and user ID in the session state
-          sessionStorage.setItem("token", result.token);
-          sessionStorage.setItem("user", result.userID);
-          // call setLoggedIn hook from App.jsx to save the login state throughout the app
-          setLoggedIn(true);
-          setSessionToken(result.token);
-          console.log(sessionToken, " SESSION TOKEN");
-          // go to the homepage
-          navigate("/");
-          window.location.reload();
-        }
-      })
-      .catch((err) => {
-        console.log(err);
+    setError("");
+    if (!email || !password) {
+      setError("Email and password are required.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const response = await fetch(`${process.env.REACT_APP_API_PATH}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
       });
+      if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error("Incorrect email or password.");
+        } else {
+          throw new Error("Incorrect email or password.");
+        }
+      }
+      
+      const text = await response.text();
+      const result = text ? JSON.parse(text) : {}; 
+
+      if (!result.token || !result.userID) {
+        throw new Error("Invalid server response.");
+      }
+
+      sessionStorage.setItem("token", result.token);
+      sessionStorage.setItem("user", result.userID);
+      setLoggedIn(true);
+      navigate("/");
+      window.location.reload();
+    } catch (err) {
+      setError(err.message || "Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <>
-      <h1>Login</h1>
-      <form onSubmit={submitHandler}>
-        <label>
-          Email
-          <input
-            type="email"
-            // event.target refers to the DOM that is triggered from an event, such as onChange, onClick, etc.
-            // event.target.value holds the value that is passed in to the input field from the onChange
-            onChange={(event) => setEmail(event.target.value)}
-          />
-        </label>
-        <br />
-        <label>
-          Password
-          <input
-            type="password"
-            onChange={(event) => setPassword(event.target.value)}
-          />
-        </label>
-        <input type="submit" className="submitbutton" value="submit" />
-      </form>
-      <div>
-        <p>
-          Register <Link to="/register">here</Link>
-        </p>
+    <div className="login-container">
+      <div className="login-wrapper">
+        <div className="login-section">
+          <h1 className="login-title">Sign In</h1>
+          {error && <p className="error-message">{error}</p>}
+          <form className="login-form" onSubmit={submitHandler}>
+            <div className="input-container">
+              <label className="input-label">Email or Username</label>
+              <input
+                className="login-input"
+                type="text"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@example.com"
+                required
+              />
+            </div>
+            <div className="input-container">
+              <label className="input-label">Password</label>
+              <input
+                className="login-input"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password"
+                required
+              />
+            </div>
+            <p className="forgot-password">Forgot password?</p>
+            <button className="login-button" type="submit" disabled={loading}>{loading ? "Logging in..." : "Submit"}</button>
+          </form>
+        </div>
+        <div className="signup-section">
+          <h1 className="new-user-title">New to ALT-F4?</h1>
+          <Link to="/register" className="signup-button">Create account</Link>
+        </div>
       </div>
-      <div>
-        <p>
-          Reset your password <Link to="/reset_password">here</Link>
-        </p>
-      </div>
-    </>
+    </div>
   );
 };
 

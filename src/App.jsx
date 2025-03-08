@@ -75,11 +75,17 @@ function App() {
     console.log(openModal);
   };
 
+
   useEffect(() => {
+    const token = sessionStorage.getItem("token");
+    if (token) {
+      setLoggedIn(true);
+    }
+  
     socket.on("connect", () => {
-      console.log("Connected to HCI socket server")
-    })
-  }, [])
+      console.log("Connected to HCI socket server");
+    });
+  }, []);
 
   return (
     // the app is wrapped in a router component, that will render the
