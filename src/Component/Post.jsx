@@ -185,22 +185,27 @@ const showEdit = () => {
   // Function used to delete a post given a postID in the parameter
   // if the post successfully is deleted, call lostPosts to reload the posts
   // to show all the posts without the deleted post
+
   const deletePost = (postID) => {
-    fetch(process.env.REACT_APP_API_PATH + "/posts/" + postID, {
+    fetch(`${process.env.REACT_APP_API_PATH}/posts/${postID}`, {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json",
-        Authorization: "Bearer " + sessionStorage.getItem("token"),
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     })
-      .then((result) => {
-        loadPosts();
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Failed to delete post");
+        }
+        alert("Post deleted successfully!");
+        loadPosts(); // Refresh the post list
       })
       .catch((error) => {
-        alert("error!" + error);
+        alert("Error deleting post: " + error.message);
       });
   };
-
+  
   // function used to load the comments of a post given the post id from the props
   const loadComments = () => {
     if (sessionStorage.getItem("token")) {
@@ -347,7 +352,14 @@ const showEdit = () => {
             rows="3"
             className="edit-textarea"
           />
-          <button onClick={editPost} className="save-btn">Save</button>
+          <button 
+            onClick={editPost} 
+            className="save-btn" 
+            disabled={editedContent === post.content} // Disable if no changes
+          >
+            Save
+          </button>
+
           <button onClick={() => setIsEditing(false)} className="cancel-btn">Cancel</button>
         </div>
       ) : (
