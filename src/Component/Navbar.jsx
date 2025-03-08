@@ -1,5 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import guidestyles from "./styleguide.module.css";
+
 
 // pull in the images for the menu items
 import postIcon from "../assets/post.svg";
@@ -9,6 +11,7 @@ import helpIcon from "../assets/help.svg";
 import teamIcon from "../assets/team.svg";
 import exitIcon from "../assets/exit.png";
 import groupIcon from "../assets/group.png";
+import styleIcon from "../assets/style.svg";
 
 
 /* The Navbar class provides navigation through react router links.  Note the callback
@@ -77,15 +80,15 @@ const Navbar = ({ toggleModal, logout }) => {
           Logout
         </li>
         <li className="pm admin">
-          <Link to="/groups">
+          <Link to="/community">
             <img
                 src={groupIcon}
                 className="sidenav-icon"
-                alt="groups"
-                title="groups"
+                alt="Community"
+                title="Community"
             />
           </Link>
-          Groups
+          Community
         </li>
         <li className="pm admin">
           <Link to="/team">
@@ -97,6 +100,17 @@ const Navbar = ({ toggleModal, logout }) => {
             />
           </Link>
           Team
+        </li>
+        <li className="pm admin">
+          <Link to="/styleguide">
+            <img
+                src={styleIcon}
+                className="sidenav-icon"
+                alt="Style"
+                title="Style"
+            />
+          </Link>
+          Style
         </li>
       </ul>
     </div>

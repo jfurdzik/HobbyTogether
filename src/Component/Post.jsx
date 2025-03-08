@@ -4,6 +4,8 @@ import CommentForm from "./CommentForm.jsx";
 import helpIcon from "../assets/delete.png";
 import commentIcon from "../assets/comment.svg";
 import likeIcon from "../assets/thumbsup.png";
+import defaultProfilePic from "../assets/default-picture.png";
+import guidestyles from "./styleguide.module.css";
 
 /* This will render a single post, with all of the options like comments, delete, tags, etc. 
   
@@ -18,10 +20,93 @@ const Post = ({ post, type, loadPosts }) => {
   const [showModal, setShowModal] = useState(false);
   const [showTags, setShowTags] = useState(post.reactions.length > 0);
   const [comments, setComments] = useState(parseInt(post._count.children));
- 
+  const [updateMessage, setUpdateMessage] = useState(""); // ✅ Confirmation Message
   const [isLoaded, setIsLoaded] = useState(false);
   const [postComments, setPostComments] = useState([]);
+  const [isEditing, setIsEditing] = useState(false);
+const [editedContent, setEditedContent] = useState(post.content);
 
+// Function to edit a post
+const editPost = () => {
+  const apiUrl = `${process.env.REACT_APP_API_PATH}/posts/${post.id}`;
+
+  fetch(apiUrl, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + sessionStorage.getItem("token"),
+    },
+    body: JSON.stringify({
+      authorID: parseInt(sessionStorage.getItem("user")), // Get current user ID
+      content: editedContent,
+      attributes: post.attributes || {}, // Keep existing attributes
+    }),
+  })
+    .then((res) => {
+      if (!res.ok) {
+        return res.text().then((text) => {
+          throw new Error(`HTTP error! Status: ${res.status}, Response: ${text}`);
+        });
+      }
+      return res.json();
+    })
+    .then(() => {
+      setIsEditing(false);
+      setUpdateMessage("Post updated successfully! ✅");
+
+      // ✅ Ensure the element exists before accessing classList
+      setTimeout(() => {
+        const messageElement = document.querySelector(".update-message");
+        if (messageElement) {
+          messageElement.classList.add("success", "show");
+          setTimeout(() => {
+            messageElement.classList.remove("show");
+            setUpdateMessage("");
+          }, 3000);
+        }
+      }, 100);
+
+      loadPosts(); // Refresh posts after update
+    })
+    .catch((error) => {
+      setUpdateMessage("Error updating post ❌");
+      console.error("Error:", error);
+
+      setTimeout(() => {
+        const messageElement = document.querySelector(".update-message");
+        if (messageElement) {
+          messageElement.classList.add("error", "show");
+          setTimeout(() => {
+            messageElement.classList.remove("show");
+            setUpdateMessage("");
+          }, 3000);
+        }
+      }, 100);
+    });
+};
+
+
+const getUserInfo = (author) => {
+  if (author.attributes) {
+    return {
+      username: author.attributes.username || "Unknown User",
+      profilePic: author.attributes.picture || defaultProfilePic, // Provide a default image
+    };
+  }
+  return { username: "Unknown User", profilePic: "default-profile.png" };
+};
+
+// Function to show the edit button for the author
+const showEdit = () => {
+  if (post.authorID === parseInt(sessionStorage.getItem("user"))) {
+    return (
+      <button className="edit-btn" onClick={() => setIsEditing(true)}>
+        Edit
+      </button>
+    );
+  }
+  return null;
+};
   const tagPost = (tag, thisPostID) => {
     //find the appropriate reaction to delete - namely, the one from the current user
     let userReaction = -1;
@@ -100,22 +185,27 @@ const Post = ({ post, type, loadPosts }) => {
   // Function used to delete a post given a postID in the parameter
   // if the post successfully is deleted, call lostPosts to reload the posts
   // to show all the posts without the deleted post
+
   const deletePost = (postID) => {
-    fetch(process.env.REACT_APP_API_PATH + "/posts/" + postID, {
+    fetch(`${process.env.REACT_APP_API_PATH}/posts/${postID}`, {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json",
-        Authorization: "Bearer " + sessionStorage.getItem("token"),
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     })
-      .then((result) => {
-        loadPosts();
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Failed to delete post");
+        }
+        alert("Post deleted successfully!");
+        loadPosts(); // Refresh the post list
       })
       .catch((error) => {
-        alert("error!" + error);
+        alert("Error deleting post: " + error.message);
       });
   };
-
+  
   // function used to load the comments of a post given the post id from the props
   const loadComments = () => {
     if (sessionStorage.getItem("token")) {
@@ -230,24 +320,53 @@ const Post = ({ post, type, loadPosts }) => {
     return null;
   };
 
-  const getUsername = (author) => {
-    if (author.attributes){
-      return author.attributes.username;
-    }
-    return "";
-  }
+  const formattedDate = new Date(post.created).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
 
+  const { username, profilePic } = getUserInfo(post.author);
   // Render the main post body with author information, delete icon (if applicable),
   // post content, and the comment display section including tags, reactions, and comments.
   return (
     <div key={post.id} className={[type, "postbody"].join(" ")}>
       <div className="deletePost">
-        {getUsername(post.author) } ({post.created}){showDelete()}
+        <img 
+          src={profilePic} 
+          alt="Profile" 
+          className="profile-pic" 
+        />
+        <span className="post-author">{username}</span> <span className="post-date">({formattedDate})</span> {showDelete()} {showEdit()}
       </div>
-      <br /> {post.content}
+      <br />
+      {updateMessage && <p className="update-message success">{updateMessage}</p>}
+      {isEditing ? (
+        <div className="edit-mode">
+          <textarea
+            value={editedContent}
+            onChange={(e) => setEditedContent(e.target.value)}
+            rows="3"
+            className="edit-textarea"
+          />
+          <button 
+            onClick={editPost} 
+            className="save-btn" 
+            disabled={editedContent === post.content} // Disable if no changes
+          >
+            Save
+          </button>
+
+          <button onClick={() => setIsEditing(false)} className="cancel-btn">Cancel</button>
+        </div>
+      ) : (
+        <p>{post.content}</p>
+      )}
       {commentDisplay()}
     </div>
   );
-};
-
+}
 export default Post;

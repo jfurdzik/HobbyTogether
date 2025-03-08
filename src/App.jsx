@@ -4,12 +4,13 @@ import Settings from "./Component/Settings";
 import HomePage from "./Component/HomePage";
 import Navbar from "./Component/Navbar";
 import Friends from "./Component/Friends";
-import Groups from "./Component/Groups";
+import { Community } from "./Component/Community";
+import { TopicPage } from "./Component/TopicPage";
 import Modal from "./Component/Modal";
 import PromiseComponent from "./Component/PromiseComponent";
 import LoginForm from "./Component/LoginForm";
 import RegisterForm from "./Component/RegisterForm";
-import ResetPassword from "./Component/ResetPassword";
+import { PasswordReset } from "./Component/PasswordReset";
 import Messaging from "./Component/Messaging";
 import { io } from "socket.io-client";
 import AboutMe from "./Component/AboutMe";
@@ -19,6 +20,9 @@ import { ProfilePageJen } from "./pages/profiles/Jen/index";
 import { ProfilePageJohn } from "./pages/profiles/John/index";
 import { ProfilePageMirna } from "./pages/profiles/Mirna/index";
 import {ProfileTeams} from "./Component/Team"
+import DeleteConfirmationPg from "./Component/DeleteConfirmationPg";
+import {StyleGuide} from "./Component/StyleGuide";
+
 
 
 // App.jsx is the starting point for the application.  This is the component called by index, which will be rendered when
@@ -114,9 +118,19 @@ function App() {
                 path="/register"
                 element={<RegisterForm setLoggedIn={setLoggedIn} />}
               />
-              <Route path="/reset-password" element={<ResetPassword />} />
+
+
+              <Route
+                path="/login"
+                element={<LoginForm setLoggedIn={setLoggedIn} />}
+              />
+           
+
+              <Route path="/reset_password" element={<PasswordReset />} /> 
+
               <Route path="/friends" element={<Friends />} />
-              <Route path="/groups" element={<Groups />} />
+              <Route path="/community" element={<Community />} />
+              <Route path="/topic/:topicName" element={<TopicPage />} />
               <Route path="/promise" element={<PromiseComponent />} />
               {/* Declaring a route with a URL parameter "roomID" so that React router dynamically 
               captures the corresponding values in the URL when there is a match. 
@@ -131,6 +145,8 @@ function App() {
               <Route path="/john_nguyen" element={<ProfilePageJohn />} />
               <Route path="/mirna_ahmed" element={<ProfilePageMirna />} />
               <Route path="/team" element={<ProfileTeams />} />
+              <Route path="/delete_confirmation" element={<DeleteConfirmationPg />} />
+              <Route path="/styleguide" element = {<StyleGuide />}/>
             </Routes>
           </div>
         </header>

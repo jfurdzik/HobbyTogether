@@ -1,16 +1,25 @@
 import React, { useEffect, useState } from "react";
 import PostForm from "./PostForm";
 import PostingList from "./PostingList";
+import "./posts.css"
+import guidestyles from "./styleguide.module.css";
+
 
 const Posts = ({ doRefreshPosts, appRefresh }) => {
   const [posts, setPosts] = useState([]);
   const [error, setError] = useState(null);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [showPopup, setShowPopup] = useState(true);
 
   // load all the posts in the database to display on the screen in the home page
   const loadPosts = () => {
     // if the user is not logged in, we don't want to try loading posts, because it will just error out.
     if (sessionStorage.getItem("token")) {
+
+        setTimeout(() => {
+        setShowPopup(false); // Hide after 3 seconds
+       }, 1000);
+
       let url = process.env.REACT_APP_API_PATH + "/posts?parentID=";
 
       // make an api request to fetch all the posts which are original posts (not comments/don't have a parentId)
@@ -44,6 +53,13 @@ const Posts = ({ doRefreshPosts, appRefresh }) => {
 
   return (
     <div>
+
+      {/* {showPopup && (
+        <div className={'popup'}>
+          Welcome to Alt-F4!
+        </div>
+      )} */}
+
       <p>CSE 370 Social Media Test Harness</p>
       <PostForm refresh={appRefresh} loadPosts={loadPosts} />
       <PostingList

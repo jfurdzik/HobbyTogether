@@ -1,21 +1,21 @@
 import React, { useState, useEffect } from "react";
 import "../App.css";
+import styles from "./styleguide.module.css";
+import guidestyles from "./styleguide.module.css";
 
-// The Profile component shows data from the user table.  This is set up fairly generically to allow for you to customize
-// user data by adding it to the attributes for each user, which is just a set of name value pairs that you can add things to
-// in order to support your group specific functionality.  In this example, we store basic profile information for the user
-const Profile = (props) => {
-  // states which contain basic user information/attributes
-  // Initially set them all as empty strings to post them to the backend
+const Profile = () => {
   const [username, setUsername] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [favoriteColor, setFavoriteColor] = useState("");
-  const [responseMessage, setResponseMessage] = useState("");
   const [picture, setPicture] = useState("");
+  const [updateMessage, setUpdateMessage] = useState(""); // ✅ Confirmation Message
   const [bio, setBio] = useState("");
+  const [isSubmitted, setIsSubmitted] = useState(false);
 
-  // Replace componentDidMount for fetching data
+  // Track the initial state for comparison
+  const [initialData, setInitialData] = useState({});
+
   useEffect(() => {
     fetch(
       `${process.env.REACT_APP_API_PATH}/users/${sessionStorage.getItem(
@@ -32,29 +32,32 @@ const Profile = (props) => {
       .then((res) => res.json())
       .then((result) => {
         if (result && result.attributes) {
-          // if the attributes already exists and they are stored, set the states to those attributes
-          // so that nothing gets overwritten
-          setUsername(result.attributes.username || "");
-          setFirstName(result.attributes.firstName || "");
-          setLastName(result.attributes.lastName || "");
-          setFavoriteColor(result.attributes.favoritecolor || "");
-          setPicture(result.attributes.picture || "");
-          setBio(result.attributes.bio || "");
+          const userData = {
+            username: result.attributes.username || "",
+            firstName: result.attributes.firstName || "",
+            lastName: result.attributes.lastName || "",
+            favoriteColor: result.attributes.favoritecolor || "",
+            picture: result.attributes.picture || "",
+            bio: result.attributes.bio || "",
+          };
+
+          setUsername(userData.username);
+          setFirstName(userData.firstName);
+          setLastName(userData.lastName);
+          setFavoriteColor(userData.favoriteColor);
+          setPicture(userData.picture);
+          setBio(userData.bio);
+          setInitialData(userData); // Save initial state
         }
       })
-      .catch((error) => {
-        alert("error!");
+      .catch(() => {
+        alert("Error fetching profile data!");
       });
   }, []);
 
-  // This is the function that will get called the first time that the component gets rendered.  This is where we load the current
-  // values from the database via the API, and put them in the state so that they can be rendered to the screen.
   const submitHandler = (event) => {
-    //keep the form from actually submitting, since we are handling the action ourselves via
-    //the fetch calls to the API
     event.preventDefault();
 
-    //make the api call to the user controller, and update the user fields (username, firstname, lastname)
     fetch(
       `${process.env.REACT_APP_API_PATH}/users/${sessionStorage.getItem(
         "user"
@@ -66,117 +69,90 @@ const Profile = (props) => {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
         body: JSON.stringify({
-          attributes: {
-            username: username,
-            firstName: firstName,
-            lastName: lastName,
-            favoritecolor: favoriteColor,
-            picture: picture,
-            bio: bio,
-          },
+          attributes: { username, firstName, lastName, favoriteColor, picture, bio },
         }),
       }
     )
       .then((res) => res.json())
       .then((result) => {
-        setResponseMessage(result.Status);
+        setIsSubmitted(true);
+        setUpdateMessage("Profile updated successfully! ✅"); // ✅ Show success message
+      setTimeout(() => {
+        setIsSubmitted(false);
+        setUpdateMessage(""); // Hide message after 3 seconds
+      }, 3000);
+        setInitialData({ username, firstName, lastName, favoriteColor, picture, bio }); // Update initial state after successful submission
       })
-      .catch((error) => {
-        alert("error!");
+      .catch(() => {
+        setUpdateMessage("Error updating profile ❌"); // ❌ Show error message
       });
   };
 
-  const uploadPicture = (event) => {
-    event.preventDefault();
+  // Check if any changes are made
+  const isFormChanged =
+    username !== initialData.username ||
+    firstName !== initialData.firstName ||
+    lastName !== initialData.lastName ||
+    favoriteColor !== initialData.favoriteColor ||
+    picture !== initialData.picture ||
+    bio !== initialData.bio;
 
-    // event.target.files[0] holds the file object that the user is uploading
-    const file = event.target.files[0];
-
-    // FormData objects are used to capture HTML form and submit it using fetch or another network method.
-    // provides a way to construct a set of key/value pairs representing form fields and their values
-    // we can use this formData to send the attributes for the file-uploads endpoint
-    const formData = new FormData();
-
-    formData.append("uploaderID", sessionStorage.getItem("user")); // the id of the user who is uploading the file
-    formData.append("attributes", JSON.stringify({})); // attributes holds an empty object, can put whatever you want here
-    formData.append("file", file); // the file itself
-
-    // make api call to file-uploads endpoint to post the profile picture
-    fetch(process.env.REACT_APP_API_PATH + "/file-uploads", {
-      method: "POST",
-      headers: {
-        Authorization: "Bearer " + sessionStorage.getItem("token"),
-      },
-      body: formData, // send the formdata to the backend
-    })
-      .then((res) => res.json())
-      .then((result) => {
-        // pictureURL holds the url of where the picture is stored to show on the page
-        let pictureURL = "https://webdev.cse.buffalo.edu" + result.path;
-        setPicture(pictureURL);
-      });
-  };
-
-  // This is the function that draws the component to the screen.  It will get called every time the
-  // state changes, automatically.  This is why you see the username and firstname change on the screen
-  // as you type them.
   return (
-    <>
-    <div>
-      <img src={picture} alt="picture" style={{width: "500px", height: "500px"}}/>
+    <div className="profile-container">
+       {/* ✅ Success/Error Message */}
+       {updateMessage && <div className="update-message">{updateMessage}</div>}
+
+      <div className="profile-picture">
+        <img src={picture} alt="profile"/>
       </div>
-      <form onSubmit={submitHandler} className="profileform">
+
+      <form onSubmit={submitHandler} className="profile-form">
+      <label for="profile-picture-upload" class="upload-label" >
+  <div class="upload-icon">
+    <img src="https://img.icons8.com/ios/50/000000/upload.png" alt="upload" />
+  </div>
+  <span class="upload-text">Upload Profile Picture From Desktop</span>
+  <input type="file" id="profile-picture-upload" accept="image/*" onChange={(e) => setPicture(URL.createObjectURL(e.target.files[0]))} class="hidden-input" />
+</label>
         <label>
-          Username
-          <input
-            type="text"
-            onChange={(e) => setUsername(e.target.value)}
-            value={username}
-          />
+          Username &nbsp; &nbsp; &nbsp;
+          <input className={styles.textField} type="text" onChange={(e) => setUsername(e.target.value)} value={username} placeholder="Username" style={{width:"150px"}}/>
         </label>
         <label>
-          First Name
-          <input
-            type="text"
-            onChange={(e) => setFirstName(e.target.value)}
-            value={firstName}
-          />
+          First Name &nbsp; &nbsp; &nbsp;
+          <input className={styles.textField} type="text" onChange={(e) => setFirstName(e.target.value)} value={firstName} placeholder="First Name" style={{width:"150px"}}/>
         </label>
         <label>
-          Last Name
-          <input
-            type="text"
-            onChange={(e) => setLastName(e.target.value)}
-            value={lastName}
-          />
+          Last Name &nbsp; &nbsp; &nbsp;
+          <input className={styles.textField} type="text" onChange={(e) => setLastName(e.target.value)} value={lastName} placeholder="Last Name"style={{width:"150px"}}/>
         </label>
         <label>
-          Favorite Color
-          <input
-            type="text"
-            onChange={(e) => setFavoriteColor(e.target.value)}
-            value={favoriteColor}
-          />
+          Favorite Color &nbsp; &nbsp; 
+          <input className={styles.textField} type="text" onChange={(e) => setFavoriteColor(e.target.value)} value={favoriteColor} placeholder="Color" style={{placeholder: "white", width: "150px"}}/>
         </label>
-        <label>
-          Bio
-          <input
-            type="text"
-            onChange={(e) => setBio(e.target.value)}
-            value={bio}
-          />
-          </label>
-          <label>
-          Picture
-          <input type="file" accept="image/*" onChange={uploadPicture} />
+        <label>Bio &nbsp;
+          <br/>
+        <textarea value={bio} onChange={(e) => setBio(e.target.value)} style={{width: "250px"}} placeholder="Enter a Bio!"/>
         </label>
-        <input type="submit" value="submit" />
-        <p>Username is : {username}</p>
-        <p>Firstname is : {firstName}</p>
-        <p>Bio: {bio}</p>
-        {responseMessage}
+        {/* ✅ Submit Button */}
+        
+        <div className="submit-container">
+  <input
+    type="submit" 
+    value="Submit"
+    disabled={!isFormChanged} 
+    className={isFormChanged ? "btn-active" : "btn-disabled"}
+    style= {{ textAlign: "center" }}
+  />
+</div>
       </form>
-    </>
+
+      {/* <div className="profile-info">
+        <p style={{width: "400px", textAlign:"start"}}><strong>Username:</strong> {username}</p>
+        <p style={{width: "400px", textAlign:"start"}}><strong>First Name:</strong> {firstName}</p>
+        <p style={{width: "400px", textAlign:"start"}}><strong>Bio:</strong> <br/> {bio}</p>
+      </div> */}
+    </div>
   );
 };
 
