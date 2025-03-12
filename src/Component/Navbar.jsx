@@ -7,7 +7,7 @@ import guidestyles from "./styleguide.module.css";
 import postIcon from "../assets/post.svg";
 import friendIcon from "../assets/friends.svg";
 import settingsIcon from "../assets/settings.png";
-import helpIcon from "../assets/help.svg";
+import helpIcon from "../assets/help.png";
 import teamIcon from "../assets/team.svg";
 import exitIcon from "../assets/exit.png";
 import groupIcon from "../assets/group.png";

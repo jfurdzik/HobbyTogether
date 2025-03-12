@@ -3,17 +3,26 @@
   font-family: "Fira Code", serif;
   font-optical-sizing: auto;
   font-style: normal;
-  font-size: 8vmin;
+  font-size: 6vmin; /* Scales dynamically with viewport size */
   position: fixed;
   top: 5%;
-  left: 40%;
-  transform: translateX(-50%); /* Center horizontally */
+  left: 50%; /* Centered horizontally */
+  transform: translateX(-50%);
+  white-space: nowrap; /* Prevents text from wrapping */
 }
 
+/* Adjust font size and positioning for smaller screens */
 @media (max-width: 768px) {
   .registerHeading {
-    font-size: 10vmin; /* Increase font size for smaller screens */
-    top: 10%;
+    font-size: 7vmin; /* Slightly larger for better readability */
+  }
+}
+
+/* Further adjust for very small screens */
+@media (max-width: 480px) {
+  .registerHeading {
+    font-size: 8vmin; /* Increase size for better visibility */
+    top: 3%; /* Adjust positioning */
   }
 }
 
@@ -26,15 +35,38 @@
   color: #2e2e2e;
   background-color: #9d9dae;
   border-radius: 10px;
-  width: 100%; /* Ensure input fields are full width */
-  padding: 10px;
+  width: 100%; /* Full width by default */
+  max-width: 400px; /* Prevents it from getting too wide on larger screens */
+  padding: 12px 15px; /* Provides better spacing inside */
+  border: none;
+  outline: none; /* Removes default focus border */
+  display: block;
+  margin: 10px auto; /* Centers the input field */
 }
+
+/* Adjust font size and padding for tablets */
+@media (max-width: 768px) {
+  .textField {
+    font-size: 12px;
+    padding: 10px 12px;
+    max-width: 70%; /* Allows some margin around the input */
+  }
+}
+
+/* Further adjust for mobile screens */
+@media (max-width: 480px) {
+  .textField {
+    font-size: 10px;
+    padding: 8px 10px;
+    max-width: 500%; /* Uses full width */
+  }
+}
+
 
 input::placeholder {
   color: #2e2e2e;
 }
 
-/* Submit Button */
 .signUpButton, .verifyButton {
   font-family: "Fira Code", serif;
   font-optical-sizing: auto;
@@ -43,16 +75,28 @@ input::placeholder {
   color: white;
   background-color: #4A4E69;
   border-radius: 10px;
-  padding-left: 0.5vw;
-  padding-right: 0.5vw;
+  padding: 10px 2vw; /* Scales padding with viewport width */
   cursor: pointer;
   width: 100%; /* Full width on small screens */
+  max-width: 300px; /* Prevents buttons from becoming too wide on large screens */
+  text-align: center;
+  display: block;
+  margin: 10px auto; /* Centers the button */
 }
 
+/* Adjust font size and padding for smaller screens */
 @media (max-width: 768px) {
   .signUpButton, .verifyButton {
-    font-size: 14px; /* Smaller font size for mobile */
-    padding: 12px;
+    font-size: 12px;
+    padding: 8px 3vw;
+  }
+}
+
+/* Further adjust for very small screens */
+@media (max-width: 480px) {
+  .signUpButton, .verifyButton {
+    font-size: 10px;
+    padding: 6px 4vw;
   }
 }
 
@@ -65,9 +109,27 @@ input::placeholder {
   color: white;
   background-color: #aeaeae;
   border-radius: 10px;
-  padding-left: 0.5vw;
-  padding-right: 0.5vw;
-  width: 100%;
+  padding: 12px 2vw; /* Adjust padding for better responsiveness */
+  width: 100%; /* Full width by default */
+  max-width: 300px; /* Prevents excessive stretching on large screens */
+  text-align: center;
+  display: block;
+  margin: 10px auto; /* Centers the button */
+}
+
+/* Adjustments for smaller screens */
+@media (max-width: 768px) {
+  .signUpButtonBad {
+    font-size: 12px;
+    padding: 10px 3vw;
+  }
+}
+
+@media (max-width: 480px) {
+  .signUpButtonBad {
+    font-size: 10px;
+    padding: 8px 4vw;
+  }
 }
 
 /* Good/Bad Button (small) */
@@ -78,9 +140,31 @@ input::placeholder {
   font-size: 2vmin;
   color: black;
   display: inline-flex;
+  justify-content: center;
+  align-items: center;
   background-color: #d8bcbc;
   border-radius: 5px;
-  padding: 5px 10px;
+  padding: 8px 12px; /* Slightly more padding for better touch support */
+  white-space: nowrap; /* Prevents text wrapping */
+  min-width: 80px; /* Ensures buttons remain tappable */
+  text-align: center;
+}
+
+/* Adjustments for tablets */
+@media (max-width: 768px) {
+  .badButton, .goodButton {
+    font-size: 2.5vmin;
+    padding: 6px 10px;
+  }
+}
+
+/* Adjustments for mobile screens */
+@media (max-width: 480px) {
+  .badButton, .goodButton {
+    font-size: 3vmin;
+    padding: 5px 8px;
+    min-width: 70px; /* Ensures buttons don’t shrink too much */
+  }
 }
 
 .goodButton {

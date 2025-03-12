@@ -237,6 +237,60 @@
   border-radius: 10px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
+
+@media (max-width: 468px) {
+  .profile-container {
+    flex-direction: column;
+    align-items: center;
+    padding: 8px;
+    gap: 8px;
+    width: 100%;
+    border-radius: 0; /* Removes rounded corners to fit smaller screens */
+    box-shadow: none; /* Removes shadow for a cleaner mobile look */
+  }
+
+  .profile-picture img {
+    width: 150px; /* Smaller profile picture */
+    height: 150px;
+    border-width: 2px; /* Thinner border */
+  }
+
+  .profile-info {
+    display: none; /* Hide text profile info for more space */
+  }
+
+  .profile-bio {
+    font-size: 14px; /* Reduce font size */
+    text-align: center;
+  }
+
+  .profile-form {
+    width: 95%; /* Ensures form doesn't touch edges */
+    padding: 15px;
+    box-shadow: none; /* Remove shadow for better mobile experience */
+  }
+
+  .profile-form input[type="text"],
+  .profile-form input[type="file"],
+  .profile-form textarea {
+    font-size: 12px; /* Smaller text for mobile */
+    padding: 8px; /* Adjust padding */
+  }
+
+  .profile-form textarea {
+    height: 100px; /* Reduce height */
+  }
+
+  .submit-container {
+    text-align: center; /* Center align the submit button */
+  }
+
+  .submit-container input[type="submit"] {
+    font-size: 12px; /* Smaller font */
+    padding: 8px 12px; /* Adjust padding */
+    border-radius: 10px; /* Less rounded */
+  }
+}
 /* Common button styles */
 /* Small Submit Button */
 .submit-container input[type="submit"] {
@@ -869,12 +923,12 @@
 @media (max-width: 480px) {
   /* For mobile screens, further reduce width */
   .sidenav {
-    width: 60px; /* Further narrow the sidebar */
+    width: 40px; /* Further narrow the sidebar */
   }
 
   .sidenav-icon {
-    width: 30px; /* Even smaller icons for mobile screens */
-    height: 30px;
+    width: 15px; /* Even smaller icons for mobile screens */
+    height: 15px;
   }
 
   .sidenav li {
