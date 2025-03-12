@@ -444,3 +444,32 @@
   color: #000;
   text-align: right;
 }
+
+.comment-button {
+  background-color: #4A4E69;
+  height: 5vh;
+  width: 15vw; /* Make the width more flexible */
+  max-width: 200px; /* Limit the width on large screens */
+  min-width: 120px; /* Set a minimum width */
+  border-radius: 100px;
+  color: white;
+  font-family: 'Fira Code', sans-serif;
+  border: 1px solid black;
+  box-shadow: 2px 2px 3px #383838;
+  transition: width 0.3s ease, height 0.3s ease; /* Smooth resizing */
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .comment-button {
+    width: 40vw; /* Adjust width for smaller screens */
+    height: 7vh; /* Increase height slightly on smaller screens */
+  }
+}
+
+@media (max-width: 480px) {
+  .comment-button {
+    width: 60vw; /* Further increase width on very small screens */
+    height: 8vh; /* Increase height more on very small screens */
+  }
+}
