@@ -22,6 +22,7 @@ import { ProfilePageMirna } from "./pages/profiles/Mirna/index";
 import {ProfileTeams} from "./Component/Team"
 import DeleteConfirmationPg from "./Component/DeleteConfirmationPg";
 import {StyleGuide} from "./Component/StyleGuide";
+import {Explore} from "./Component/Explore";
 
 
 
@@ -147,6 +148,7 @@ function App() {
               <Route path="/team" element={<ProfileTeams />} />
               <Route path="/delete_confirmation" element={<DeleteConfirmationPg />} />
               <Route path="/styleguide" element = {<StyleGuide />}/>
+              <Route path="/explore" element = {<Explore />}/>
             </Routes>
           </div>
         </header>
