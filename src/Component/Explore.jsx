@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, {useEffect, useState} from "react";
 import {useNavigate} from "react-router-dom";
 import { Box, Grid, Button, Typography, Fade } from "@mui/material";
 import CheckIcon from "@mui/icons-material/Check";
@@ -12,6 +12,7 @@ import videoGameIcon from "./images/videoGame.png";
 import iceSkateIcon from "./images/iceSkate.png";
 import knitIcon from "./images/knit.png";
 import pilatesIcon from "./images/pilates.png";
+
 
 
 export const Explore = () => {
@@ -43,7 +44,10 @@ export const Explore = () => {
 
     const handleNextClick = () => {
     // Navigate to the community page.
-        if(clickedButtons.includes(true)){
+        if (!loggedIn){
+            navigate("/");
+        }
+        else if(clickedButtons.includes(true)){
             navigate("/community");
         }
         else{
@@ -56,10 +60,21 @@ export const Explore = () => {
 
     const [showUpdateMessage, setShowUpdateMessage] = useState(false);
 
-    const showPopup = () => {
-    setShowUpdateMessage(true);
-    setTimeout(() => setShowUpdateMessage(false), 3000); // Hide after 3 seconds
-  };
+
+    // Check if user is logged in
+    const token = sessionStorage.getItem("token");
+    const userID = sessionStorage.getItem("user");
+    const [loggedIn, setLoggedIn] = useState(false);
+
+    useEffect(() => {
+        if (!token || !userID) {
+      setLoggedIn(() => false);
+    }
+    else{
+        setLoggedIn(() => true);
+    }
+    }, []);
+
 
   return (
     <Box
@@ -89,7 +104,7 @@ export const Explore = () => {
           top: "20px",
         }}
       >
-        <h1 style={{ position: "relative", fontSize: "7vmin" }}>Explore</h1>
+        <h1 style={{ position: "relative", fontSize: "7vmin" }}>Explore Hobbies</h1>
 
         <Box
           sx={{
@@ -179,7 +194,7 @@ export const Explore = () => {
         <input
           id="goodButton"
           type="submit"
-          value="Next"
+          value={loggedIn ? "Next" : "Log In to Explore!"}
           style={{ position: "absolute", bottom: "60px" }}
           className={styles.goodButton}
           onClick={handleNextClick}
