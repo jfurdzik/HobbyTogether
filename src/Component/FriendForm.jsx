@@ -9,8 +9,7 @@ const FriendForm = ({ userid, loadFriends }) => {
   const [users, setUsers] = useState([]);
 
   useEffect(() => {
-    // Fetch data and update users state
-    // make the api call to the user API to get the user with all of their attached preferences
+    // Fetch all users for the autocomplete suggestions
     fetch(process.env.REACT_APP_API_PATH + "/users/", {
       method: "GET",
       headers: {
@@ -29,16 +28,15 @@ const FriendForm = ({ userid, loadFriends }) => {
               }
             });
             setUsers(names);
-            setResponseMessage(result.Status);
           }
         },
-        (error) => {
-          alert("error!");
+        () => {
+          alert("Error fetching users!");
         }
       );
-  }, []); // Empty dependency array ensures this effect runs once after the initial render
+  }, []);
 
-  // Set the friendid state to the user id that is selected from the autocomplete for the connection
+  // Set the friendid state when a user is selected from autocomplete
   const selectAutocomplete = (friendID) => {
     setFriendid(friendID);
     console.log("Set Friend ID to " + friendID);
@@ -46,10 +44,14 @@ const FriendForm = ({ userid, loadFriends }) => {
 
   const submitHandler = (event) => {
     event.preventDefault();
-    console.log("friend is ");
-    console.log(friendid);
+    console.log("Submitting friend request for ID: " + friendid);
 
-    // Make the API call to the user controller
+    if (!friendid) {
+      alert("Please select a user from the autocomplete list.");
+      return;
+    }
+
+    // Make the API call to add the friend
     fetch(process.env.REACT_APP_API_PATH + "/connections", {
       method: "POST",
       headers: {
@@ -65,11 +67,15 @@ const FriendForm = ({ userid, loadFriends }) => {
       .then((res) => res.json())
       .then(
         (result) => {
-          setResponseMessage(result.Status);
-          loadFriends(); // call loadFriends that is being passed in from props in Friends.jsx to display the friends without reloading
+          console.log("Friend added successfully!");
+          setResponseMessage("Friend added successfully! ✅"); // ✅ Show success message
+          loadFriends(); // ✅ Refresh the friends list
+
+          // ✅ Clear the message after 3 seconds
+          setTimeout(() => setResponseMessage(""), 3000);
         },
-        (error) => {
-          alert("error!");
+        () => {
+          alert("Error adding friend!");
         }
       );
   };
@@ -86,8 +92,12 @@ const FriendForm = ({ userid, loadFriends }) => {
           />
         </div>
       </label>
-      <input type="submit" value="submit" />
-      {responseMessage}
+      <input type="submit" value="Submit" />
+      
+      {/* ✅ Display Success Message */}
+      {responseMessage && (
+        <p style={{ color: "green", fontWeight: "bold" }}>{responseMessage}</p>
+      )}
     </form>
   );
 };
