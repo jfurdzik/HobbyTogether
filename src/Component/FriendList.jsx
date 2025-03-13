@@ -4,7 +4,7 @@ import unblockIcon from "../assets/thumbsup.png";
 import messageIcon from "../assets/comment.svg";
 import { useNavigate } from "react-router-dom";
 import { socket } from "../App";
-import guidestyles from "./styleguide.module.css";
+import "./friend.css"; // Ensure correct CSS import
 
 const FriendList = (props) => {
   const navigate = useNavigate();
@@ -15,43 +15,16 @@ const FriendList = (props) => {
 
   const updateConnection = (id, status) => {
     console.log(`updateConnection called for User ID: ${id}, Status: ${status}`);
-  
-    setTimeout(() => {
-      const confirmMessage = status === "active" 
-        ? "Are you sure you want to add this user as a friend?" 
+
+    const confirmMessage =
+      status === "active"
+        ? "Are you sure you want to add this user as a friend?"
         : "Are you sure you want to block this user?";
-  
-      const userConfirmed = window.confirm(confirmMessage);
-      
-      if (!userConfirmed) {
-        console.log("User cancelled the confirmation.");
-        return;
-      }
-  
-      console.log(`User confirmed. Proceeding to update connection ${id} to status ${status}`);
-  
-      fetch(process.env.REACT_APP_API_PATH + "/connections/" + id, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + sessionStorage.getItem("token"),
-        },
-        body: JSON.stringify({
-          attributes: { status: status, type: "friend" },
-        }),
-      })
-        .then((res) => res.json())
-        .then(
-          () => {
-            alert("User added successfully!"); // Confirmation popup
-            props.setConnections([]);
-            props.loadFriends();
-          },
-          () => {
-            alert("Error adding user!");
-          }
-        );
-    }, 100); // Delay execution slightly to ensure UI updates before confirmation appears  
+
+    if (!window.confirm(confirmMessage)) {
+      console.log("User cancelled the confirmation.");
+      return;
+    }
 
     console.log(`User confirmed. Proceeding to update connection ${id} to status ${status}`);
 
@@ -68,22 +41,21 @@ const FriendList = (props) => {
       .then((res) => res.json())
       .then(
         () => {
-          alert("User added successfully!"); // Confirmation popup
+          alert("User updated successfully!"); // Confirmation popup
           props.setConnections([]);
           props.loadFriends();
         },
         () => {
-          alert("Error adding user!");
+          alert("Error updating user!");
         }
       );
   };
 
   const conditionalAction = (status, id) => {
-    console.log(`Rendering action based on status: ${status} for connection ${id}`);
     return status === "active" ? (
       <img
         src={blockIcon}
-        className="sidenav-icon deleteIcon"
+        className="icon-btn block-icon"
         alt="Block User"
         title="Block User"
         onClick={() => updateConnection(id, "blocked")}
@@ -91,7 +63,7 @@ const FriendList = (props) => {
     ) : (
       <img
         src={unblockIcon}
-        className="sidenav-icon deleteIcon"
+        className="icon-btn unblock-icon"
         alt="Unblock User"
         title="Unblock User"
         onClick={() => updateConnection(id, "active")}
@@ -132,8 +104,6 @@ const FriendList = (props) => {
     });
 
     socket.once("/room-created", (data) => {
-      console.log("Navigating to room with ID:", data.roomID);
-
       if (data && data.roomID) {
         sessionStorage.setItem("toUserID", connectionUser.id);
         sessionStorage.setItem("roomID", data.roomID);
@@ -145,32 +115,30 @@ const FriendList = (props) => {
   };
 
   if (props.error) {
-    return <div> Error: {props.error.message} </div>;
+    return <div className="error-message"> Error: {props.error.message} </div>;
   } else if (!props.isLoaded) {
-    return <div> Loading... </div>;
+    return <div className="loading-message"> Loading... </div>;
   } else {
     return (
-      <div className="post">
+      <div className="friend-list">
         <ul>
           {uniqueConnections.reverse().map((connection) => (
-            <div key={connection.id} className="userlist">
-              <div>
-                {connection.toUser.attributes.username} -{" "} 
-                {connection.attributes.status}
+            <div key={connection.id} className="friend-card">
+              <div className="friend-info">
+                {connection.toUser.attributes.username} -{" "}
+                <span className={`status ${connection.attributes.status}`}>
+                  {connection.attributes.status}
+                </span>
               </div>
-              <div className="friends-icons-container deletePost">
-                <div className="deletePost">
-                  <img
-                    src={messageIcon}
-                    className="sidenav-icon messageIcon"
-                    alt="Message User"
-                    title="Message User"
-                    onClick={() => handleMessageClick(connection.toUser)}
-                  />
-                </div>
-                <div>
-                  {conditionalAction(connection.attributes.status, connection.id)}
-                </div>
+              <div className="friend-actions">
+                <img
+                  src={messageIcon}
+                  className="icon-btn message-icon"
+                  alt="Message User"
+                  title="Message User"
+                  onClick={() => handleMessageClick(connection.toUser)}
+                />
+                {conditionalAction(connection.attributes.status, connection.id)}
               </div>
             </div>
           ))}

@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from "react";
 import Autocomplete from "./Autocomplete.jsx";
-import guidestyles from "./styleguide.module.css";
+import "./friend.css"; // Ensure correct CSS import
 
 const FriendForm = ({ userid, loadFriends }) => {
   const [friendname, setFriendname] = useState("");
   const [friendid, setFriendid] = useState("");
   const [responseMessage, setResponseMessage] = useState("");
   const [users, setUsers] = useState([]);
+  const [existingFriends, setExistingFriends] = useState([]);
 
   useEffect(() => {
-    // Fetch all users for the autocomplete suggestions
+    // Fetch all users for autocomplete suggestions
     fetch(process.env.REACT_APP_API_PATH + "/users/", {
       method: "GET",
       headers: {
@@ -34,9 +35,30 @@ const FriendForm = ({ userid, loadFriends }) => {
           alert("Error fetching users!");
         }
       );
+
+    // Fetch current friends to prevent duplicate adding
+    fetch(process.env.REACT_APP_API_PATH + "/connections", {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + sessionStorage.getItem("token"),
+      },
+    })
+      .then((res) => res.json())
+      .then(
+        (result) => {
+          if (result) {
+            let friends = result.map((connection) => connection.toUserID);
+            setExistingFriends(friends);
+          }
+        },
+        () => {
+          alert("Error fetching friends list!");
+        }
+      );
   }, []);
 
-  // Set the friendid state when a user is selected from autocomplete
+  // Set the friend ID when a user is selected from autocomplete
   const selectAutocomplete = (friendID) => {
     setFriendid(friendID);
     console.log("Set Friend ID to " + friendID);
@@ -48,6 +70,16 @@ const FriendForm = ({ userid, loadFriends }) => {
 
     if (!friendid) {
       alert("Please select a user from the autocomplete list.");
+      return;
+    }
+
+    // Check if user is already a friend
+    if (existingFriends.includes(friendid)) {
+      console.log("User is already a friend!");
+      setResponseMessage("You are already friends with this user!");
+
+      // Clear message after 3 seconds
+      setTimeout(() => setResponseMessage(""), 3000);
       return;
     }
 
@@ -68,10 +100,13 @@ const FriendForm = ({ userid, loadFriends }) => {
       .then(
         (result) => {
           console.log("Friend added successfully!");
-          setResponseMessage("Friend added successfully! ✅"); // ✅ Show success message
-          loadFriends(); // ✅ Refresh the friends list
+          setResponseMessage("Friend added successfully! ✅");
+          loadFriends(); // Refresh the friends list
 
-          // ✅ Clear the message after 3 seconds
+          // Update the existing friends list
+          setExistingFriends([...existingFriends, friendid]);
+
+          // Clear the message after 3 seconds
           setTimeout(() => setResponseMessage(""), 3000);
         },
         () => {
@@ -92,11 +127,13 @@ const FriendForm = ({ userid, loadFriends }) => {
           />
         </div>
       </label>
-      <input type="submit" value="Submit" />
-      
-      {/* ✅ Display Success Message */}
+      <input type="submit" value="Submit" className="submit-btn" />
+
+      {/* Success or Error Message */}
       {responseMessage && (
-        <p style={{ color: "green", fontWeight: "bold" }}>{responseMessage}</p>
+        <p className={responseMessage.includes("successfully") ? "success" : "error"}>
+          {responseMessage}
+        </p>
       )}
     </form>
   );
