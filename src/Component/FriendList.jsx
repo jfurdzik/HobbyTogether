@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import blockIcon from "../assets/block_white_216x216.png";
 import unblockIcon from "../assets/thumbsup.png";
 import messageIcon from "../assets/comment.svg";
+import unfriendIcon from "../assets/unfriend.png"; // 🔥 Add an unfriend icon
 import { useNavigate } from "react-router-dom";
 import { socket } from "../App";
 import "./friend.css"; // Ensure correct CSS import
@@ -13,21 +14,21 @@ const FriendList = (props) => {
     props.loadFriends();
   }, []);
 
+  // ✅ Function to update friend status (Accept, Reject, Block, Unblock)
   const updateConnection = (id, status) => {
-    console.log(`updateConnection called for User ID: ${id}, Status: ${status}`);
-
+    console.log(`Updating User ID: ${id}, Status: ${status}`);
+  
     const confirmMessage =
       status === "active"
-        ? "Are you sure you want to add this user as a friend?"
+        ? "Do you want to accept this friend request?"
+        : status === "rejected"
+        ? "Are you sure you want to reject this request?"
         : "Are you sure you want to block this user?";
-
+  
     if (!window.confirm(confirmMessage)) {
-      console.log("User cancelled the confirmation.");
       return;
     }
-
-    console.log(`User confirmed. Proceeding to update connection ${id} to status ${status}`);
-
+  
     fetch(process.env.REACT_APP_API_PATH + "/connections/" + id, {
       method: "PATCH",
       headers: {
@@ -39,34 +40,101 @@ const FriendList = (props) => {
       }),
     })
       .then((res) => res.json())
-      .then(
-        () => {
-          alert("User updated successfully!"); // Confirmation popup
-          props.setConnections([]);
-          props.loadFriends();
-        },
-        () => {
-          alert("Error updating user!");
-        }
-      );
+      .then(() => {
+        alert("Friend status updated!");
+        props.loadFriends();
+      })
+      .catch(() => alert("Error updating friend request!"));
   };
 
-  const conditionalAction = (status, id) => {
-    return status === "active" ? (
-      <img
-        src={blockIcon}
-        className="icon-btn block-icon"
-        alt="Block User"
-        title="Block User"
-        onClick={() => updateConnection(id, "blocked")}
-      />
-    ) : (
+  // ✅ Function to remove all instances of a friend
+  const removeFriendCompletely = (friendId) => {
+    if (!window.confirm("Are you sure you want to remove this friend completely?")) return;
+
+    // Find all connections related to this friend
+    const connectionsToRemove = props.connections.filter(
+      (conn) => conn.toUser.id === friendId || conn.fromUser.id === friendId
+    );
+
+    if (connectionsToRemove.length === 0) {
+      alert("No connections found for this user.");
+      return;
+    }
+
+    console.log(`Removing ${connectionsToRemove.length} connections for Friend ID: ${friendId}`);
+
+    // Send DELETE request for each connection
+    const deleteRequests = connectionsToRemove.map((conn) =>
+      fetch(process.env.REACT_APP_API_PATH + "/connections/" + conn.id, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + sessionStorage.getItem("token"),
+        },
+      })
+    );
+
+    // Wait for all delete requests to complete
+    Promise.all(deleteRequests)
+      .then(() => {
+        alert("Friend removed successfully!");
+        props.loadFriends(); // ✅ Refresh friend list after deleting
+      })
+      .catch(() => alert("Error removing friend!"));
+  };
+
+  // ✅ Function to handle different actions
+  const conditionalAction = (status, connection) => {
+    if (!connection?.toUser?.id) return null; // ✅ Prevent errors
+
+    if (status === "pending" && connection.toUser.id === sessionStorage.getItem("user")) {
+      return (
+        <div>
+          <button
+            className="accept-btn"
+            onClick={() => updateConnection(connection.id, "active")}
+          >
+            ✅ Accept
+          </button>
+          <button
+            className="reject-btn"
+            onClick={() => updateConnection(connection.id, "rejected")}
+          >
+            ❌ Reject
+          </button>
+        </div>
+      );
+    }
+
+    // ✅ Show "Unfriend" button only for active friends
+    if (status === "active") {
+      return (
+        <div>
+          <img
+            src={unfriendIcon}
+            className="icon-btn unfriend-icon"
+            alt="Unfriend"
+            title="Unfriend"
+            onClick={() => removeFriendCompletely(connection.toUser.id)}
+          />
+          <img
+            src={blockIcon}
+            className="icon-btn block-icon"
+            alt="Block User"
+            title="Block User"
+            onClick={() => updateConnection(connection.id, "blocked")}
+          />
+        </div>
+      );
+    }
+
+    return (
       <img
         src={unblockIcon}
         className="icon-btn unblock-icon"
         alt="Unblock User"
         title="Unblock User"
-        onClick={() => updateConnection(id, "active")}
+        onClick={() => updateConnection(connection.id, "active")}
       />
     );
   };
@@ -89,7 +157,7 @@ const FriendList = (props) => {
   }, [navigate, props.userId]);
 
   const uniqueConnections = props.connections.reduce((acc, connection) => {
-    if (!acc.some((c) => c.toUser.id === connection.toUser.id)) {
+    if (connection?.toUser?.id && !acc.some((c) => c.toUser?.id === connection.toUser?.id)) {
       acc.push(connection);
     }
     return acc;
@@ -122,26 +190,35 @@ const FriendList = (props) => {
     return (
       <div className="friend-list">
         <ul>
-          {uniqueConnections.reverse().map((connection) => (
-            <div key={connection.id} className="friend-card">
-              <div className="friend-info">
-                {connection.toUser.attributes.username} -{" "}
-                <span className={`status ${connection.attributes.status}`}>
-                  {connection.attributes.status}
-                </span>
+          {uniqueConnections.reverse().map((connection) => {
+            if (!connection || !connection.toUser || !connection.toUser.id) {
+              console.warn("Skipping invalid connection:", connection);
+              return null; // ✅ Skip invalid entries
+            }
+            return (
+              <div key={connection.id} className="friend-card">
+                <div className="friend-info">
+                  {/* ✅ Ensure the correct sender is displayed */}
+                  {connection.attributes.status === "pending"
+                    ? connection.fromUser.attributes.username  // ✅ Show sender for pending requests
+                    : connection.toUser.attributes.username} 
+                  - <span className={`status ${connection.attributes.status}`}>
+                      {connection.attributes.status}
+                    </span>
+                </div>
+                <div className="friend-actions">
+                  <img
+                    src={messageIcon}
+                    className="icon-btn message-icon"
+                    alt="Message User"
+                    title="Message User"
+                    onClick={() => handleMessageClick(connection.toUser)}
+                  />
+                  {conditionalAction(connection.attributes.status, connection)}
+                </div>
               </div>
-              <div className="friend-actions">
-                <img
-                  src={messageIcon}
-                  className="icon-btn message-icon"
-                  alt="Message User"
-                  title="Message User"
-                  onClick={() => handleMessageClick(connection.toUser)}
-                />
-                {conditionalAction(connection.attributes.status, connection.id)}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </ul>
       </div>
     );

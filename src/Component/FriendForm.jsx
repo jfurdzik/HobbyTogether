@@ -21,12 +21,7 @@ const FriendForm = ({ userid, loadFriends }) => {
       .then((res) => res.json())
       .then((result) => {
         if (result) {
-          let names = [];
-          result[0].forEach((element) => {
-            if (element.attributes?.username) {
-              names.push(element);
-            }
-          });
+          let names = result[0]?.filter(user => user.attributes?.username) || [];
           setUsers(names);
         }
       })
@@ -65,46 +60,66 @@ const FriendForm = ({ userid, loadFriends }) => {
   const submitHandler = async (event) => {
     event.preventDefault();
     console.log("Submitting friend request for ID: " + friendid);
-
+  
+    const currentUserID = sessionStorage.getItem("user");
+  
+    // ✅ Prevent adding self as a friend
+    if (friendid === currentUserID) {
+      alert("❌ You cannot add yourself as a friend!");
+      return;
+    }
+  
+    // ✅ Ensure the friend is selected
     if (!friendid) {
-      alert("Please select a user from the autocomplete list.");
+      alert("Please select a user before submitting.");
       return;
     }
+  
+    // ✅ Fetch the latest friends list before checking
+    try {
+      const res = await fetch(process.env.REACT_APP_API_PATH + "/connections", {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + sessionStorage.getItem("token"),
+        },
+      });
 
-    // ✅ Refetch the latest friends list before checking duplicates
-    await fetchExistingFriends();
+      const result = await res.json();
+      const latestFriendIDs = new Set(result.map((connection) => connection.toUserID));
 
-    // ✅ If the friend already exists, do nothing (no error message)
-    if (existingFriends.has(friendid)) {
-      console.log("User is already a friend! No message shown.");
-      return;
-    }
+      // ✅ If the friend already exists, prevent duplicate addition
+      if (latestFriendIDs.has(friendid)) {
+        alert("❌ You are already friends with this user!");
+        return;
+      }
 
-    // ✅ Add the friend if not already added
-    fetch(process.env.REACT_APP_API_PATH + "/connections", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: "Bearer " + sessionStorage.getItem("token"),
-      },
-      body: JSON.stringify({
-        toUserID: friendid,
-        fromUserID: sessionStorage.getItem("user"),
-        attributes: { type: "friend", status: "active" },
-      }),
-    })
-      .then((res) => res.json())
-      .then(() => {
-        console.log("Friend added successfully!");
-        setResponseMessage("Done! ✅"); // ✅ Show success message
-        loadFriends(); // ✅ Refresh the friends list
-
-        // ✅ Add new friend to existingFriends list to prevent immediate duplicate add
-        setExistingFriends((prev) => new Set(prev).add(friendid));
-
-        setTimeout(() => setResponseMessage(""), 3000);
+      // ✅ Proceed with adding the friend
+      fetch(process.env.REACT_APP_API_PATH + "/connections", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + sessionStorage.getItem("token"),
+        },
+        body: JSON.stringify({
+          toUserID: friendid, 
+          fromUserID: currentUserID,  // ✅ Ensure sender ID is included
+          attributes: { type: "friend", status: "pending" },
+        }),
       })
-      .catch(() => alert("Error adding friend!"));
+        .then((res) => res.json())
+        .then(() => {
+          console.log("Friend request sent!");
+          setResponseMessage("Friend request sent successfully! ✅");
+          loadFriends();
+
+          setTimeout(() => setResponseMessage(""), 3000);
+        })
+        .catch(() => alert("Error adding friend!"));
+    } catch (error) {
+      console.error("❌ Error checking existing friends:", error);
+      alert("Error checking existing friends!");
+    }
   };
 
   return (
@@ -121,7 +136,7 @@ const FriendForm = ({ userid, loadFriends }) => {
       </label>
       <input type="submit" value="Submit" className="submit-btn" />
 
-      {/* ✅ Only show "Friend added successfully!" */}
+      {/* ✅ Only show "Friend request sent successfully!" */}
       {responseMessage && <p className="success">{responseMessage}</p>}
     </form>
   );
