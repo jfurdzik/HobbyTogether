@@ -49,19 +49,20 @@ export const Explore = () => {
       sx={{
         position: "relative",
         backgroundColor: "white",
-        height: "100%",
+        minHeight: "120vh",
         width: "92%",
         left: "120px",
         alignItems: "center",
         justifyContent: "space-around",
         display: "flex",
+          overflowY: "auto",
       }}
     >
       <Box
         sx={{
           position: "absolute",
           backgroundColor: "#f5f5f5",
-          height: "110%",
+          minHeight: "110vh",
           width: "80%",
           margin: "20px",
           boxShadow: "4px 4px 4px #d4d4d4",

@@ -47,6 +47,7 @@ function App() {
   const [openModal, setOpenModal] = useState(false);
   const [refreshPosts, setRefreshPosts] = useState(false);
 
+
   // basic logout function, removes token and user id from session storage
   const logout = (e) => {
     e.preventDefault();

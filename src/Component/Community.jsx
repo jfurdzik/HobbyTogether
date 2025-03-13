@@ -5,11 +5,22 @@ import accountCircle from "../pages/community_page/assets/account-circle.svg";
 import icon from "../pages/community_page/assets/icon.svg";
 import notifications from "../pages/community_page/assets/notifications.svg"
 import styles from "../pages/community_page/community.module.css";
+
+//John
 import guidestyles from "./styleguide.module.css";
+import volleyIcon from "./images/volleyball.png";
+import basketIcon from "./images/basketball.png";
+import musicIcon from "./images/music.png";
+import bookIcon from "./images/book.png";
+import movieIcon from "./images/movie.png";
+import videoGameIcon from "./images/videoGame.png";
+import iceSkateIcon from "./images/iceSkate.png";
+import knitIcon from "./images/knit.png";
+import pilatesIcon from "./images/pilates.png";
 
 export const Community = () => {
   const navigate = useNavigate();
-  
+
   const handleTopicClick = (topicName) => {
     navigate(`/topic/${topicName.toLowerCase().replace(/\s+/g, '-')}`);
   };
@@ -17,6 +28,10 @@ export const Community = () => {
   const handleExploreClick = () => {
     navigate('/explore');
   }
+
+  //John Added
+
+  const imageUrls = {"Volleyball": volleyIcon, "Basketball" : basketIcon, "Music" : musicIcon, "Video Games" : videoGameIcon, "Reading" : bookIcon, "Movies" : movieIcon, "Ice Skating" : iceSkateIcon, "Pilates" : pilatesIcon, "Knitting" : knitIcon};
 
   return (
       <div className={styles.content}>
@@ -67,16 +82,17 @@ export const Community = () => {
               </IconButton>
             </div>
 
-
             <div className={styles.carousel}>
               {[
                 "Volleyball",
                 "Basketball",
                 "Music",
-                "Video games",
+                "Video Games",
                 "Movies",
                 "Reading",
                 "Ice Skating",
+                  "Pilates",
+                  "Knitting"
               ].map((name, index) => (
                   <div
                       key={index}
@@ -88,7 +104,7 @@ export const Community = () => {
                         className={styles["image-wrapper"]}
                         style={{
                           backgroundColor: `hsl(${index * 40}, 70%, 60%)`,
-                          backgroundImage: `url("/api/placeholder/${96}/${96}")`,
+                          backgroundImage: `url(${imageUrls[name]})`,
                           backgroundPosition: 'center',
                           backgroundRepeat: 'no-repeat'
                         }}
@@ -122,7 +138,7 @@ export const Community = () => {
                       style={{
                         cursor: "pointer",
                         backgroundColor: `hsl(${index * 50 + 140}, 70%, 60%)`,
-                        backgroundImage: `url("/api/placeholder/${400}/${221}")`,
+                        backgroundImage: `url(${imageUrls[name]})`,
                         backgroundPosition: "center",
                         backgroundRepeat: "no-repeat",
                         backgroundSize: "cover",
