@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import {useNavigate} from "react-router-dom";
-import { Box, Grid, Button, Typography } from "@mui/material";
+import { Box, Grid, Button, Typography, Fade } from "@mui/material";
 import CheckIcon from "@mui/icons-material/Check";
 import styles from "./styleguide.module.css";
 import volleyIcon from "./images/volleyball.png";
@@ -12,6 +12,7 @@ import videoGameIcon from "./images/videoGame.png";
 import iceSkateIcon from "./images/iceSkate.png";
 import knitIcon from "./images/knit.png";
 import pilatesIcon from "./images/pilates.png";
+
 
 export const Explore = () => {
   const imageUrls = [
@@ -36,12 +37,28 @@ export const Explore = () => {
   const handleButtonClick = (index) => {
     const updatedClickedButtons = [...clickedButtons];
     updatedClickedButtons[index] = !updatedClickedButtons[index]; // Toggle clicked state
-    setClickedButtons(updatedClickedButtons);
+    setClickedButtons(() => updatedClickedButtons);
   };
+
 
     const handleNextClick = () => {
     // Navigate to the community page.
-    navigate("/community");
+        if(clickedButtons.includes(true)){
+            navigate("/community");
+        }
+        else{
+            setShowUpdateMessage(true);
+            setTimeout(() => setShowUpdateMessage(false), 3000); // Hide after 3 seconds
+
+        }
+
+  };
+
+    const [showUpdateMessage, setShowUpdateMessage] = useState(false);
+
+    const showPopup = () => {
+    setShowUpdateMessage(true);
+    setTimeout(() => setShowUpdateMessage(false), 3000); // Hide after 3 seconds
   };
 
   return (
@@ -115,6 +132,7 @@ export const Explore = () => {
                     backgroundImage: `url(${url})`, // Set background image
                     backgroundSize: "cover", // Ensure the image covers the button area
                     backgroundPosition: "center", // Center the image in the button
+                      backgroundColor: "white",
                     display: "flex",
                     justifyContent: "center",
                     alignItems: "center",
@@ -137,6 +155,26 @@ export const Explore = () => {
             ))}
           </Grid>
         </Box>
+
+          <Fade in={showUpdateMessage} timeout={500}>
+                      <Box sx={{
+                          backgroundColor: "#DC3545",
+                          display: "inline-block",
+                          padding: "1vmin",
+                          paddingTop: "0.5vmin",
+                          paddingBottom: "0.5vmin",
+                          borderRadius: "10px",
+                          marginTop: "10vh",
+                          position: "absolute",
+                          fontFamily: "Fira Code, serif",
+                          transition: "ease-in-out",
+                          boxShadow: "2px 2px 2px dimgrey",
+                          bottom: "8vh",
+                          zIndex: "200",
+                      }}>
+                          <p style={{color: "#ffffff"}}>Please choose at least ONE hobby!.</p>
+                      </Box>
+                      </Fade>
 
         <input
           id="goodButton"

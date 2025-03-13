@@ -131,19 +131,21 @@ export const Community = () => {
 
             <div className={styles["carousel-2"]}>
               {["Pilates", "Knitting"].map((name, index) => (
-                  <div
-                      key={index}
-                      className={styles["item-2"]}
-                      onClick={() => handleTopicClick(name)}
-                      style={{
-                        cursor: "pointer",
-                        backgroundColor: `hsl(${index * 50 + 140}, 70%, 60%)`,
-                        backgroundImage: `url(${imageUrls[name]})`,
-                        backgroundPosition: "center",
-                        backgroundRepeat: "no-repeat",
-                        backgroundSize: "cover",
-                      }}
-                  >
+                  <div style={{display: "flex", flexDirection: "column", width: "100%"}}>
+                    <div
+                        key={index}
+                        className={styles["item-2"]}
+                        onClick={() => handleTopicClick(name)}
+                        style={{
+                          cursor: "pointer",
+                          backgroundColor: `hsl(${index * 50 + 140}, 70%, 60%)`,
+                          backgroundImage: `url(${imageUrls[name]})`,
+                          backgroundPosition: "center",
+                          backgroundRepeat: "no-repeat",
+                          backgroundSize: "cover",
+                        }}
+                    >
+                    </div>
                     <span className={styles.label}>{name}</span>
                   </div>
               ))}
