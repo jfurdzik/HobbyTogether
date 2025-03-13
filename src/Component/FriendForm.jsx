@@ -96,7 +96,7 @@ const FriendForm = ({ userid, loadFriends }) => {
       .then((res) => res.json())
       .then(() => {
         console.log("Friend added successfully!");
-        setResponseMessage("Friend added successfully! ✅"); // ✅ Show success message
+        setResponseMessage("Done! ✅"); // ✅ Show success message
         loadFriends(); // ✅ Refresh the friends list
 
         // ✅ Add new friend to existingFriends list to prevent immediate duplicate add
