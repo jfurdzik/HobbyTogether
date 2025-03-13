@@ -7,10 +7,10 @@ const FriendForm = ({ userid, loadFriends }) => {
   const [friendid, setFriendid] = useState("");
   const [responseMessage, setResponseMessage] = useState("");
   const [users, setUsers] = useState([]);
-  const [existingFriends, setExistingFriends] = useState([]);
+  const [existingFriends, setExistingFriends] = useState(new Set()); // ✅ Store friends in a Set
 
+  // ✅ Fetch all users and friends on component mount
   useEffect(() => {
-    // Fetch all users for autocomplete suggestions
     fetch(process.env.REACT_APP_API_PATH + "/users/", {
       method: "GET",
       headers: {
@@ -19,52 +19,50 @@ const FriendForm = ({ userid, loadFriends }) => {
       },
     })
       .then((res) => res.json())
-      .then(
-        (result) => {
-          if (result) {
-            let names = [];
-            result[0].forEach((element) => {
-              if (element.attributes && element.attributes.username) {
-                names.push(element);
-              }
-            });
-            setUsers(names);
-          }
-        },
-        () => {
-          alert("Error fetching users!");
+      .then((result) => {
+        if (result) {
+          let names = [];
+          result[0].forEach((element) => {
+            if (element.attributes?.username) {
+              names.push(element);
+            }
+          });
+          setUsers(names);
         }
-      );
+      })
+      .catch(() => alert("Error fetching users!"));
 
-    // Fetch current friends to prevent duplicate adding
-    fetch(process.env.REACT_APP_API_PATH + "/connections", {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: "Bearer " + sessionStorage.getItem("token"),
-      },
-    })
-      .then((res) => res.json())
-      .then(
-        (result) => {
-          if (result) {
-            let friends = result.map((connection) => connection.toUserID);
-            setExistingFriends(friends);
-          }
-        },
-        () => {
-          alert("Error fetching friends list!");
-        }
-      );
+    fetchExistingFriends(); // ✅ Fetch existing friends
   }, []);
 
-  // Set the friend ID when a user is selected from autocomplete
+  // ✅ Fetch the user's current friends list
+  const fetchExistingFriends = async () => {
+    try {
+      const res = await fetch(process.env.REACT_APP_API_PATH + "/connections", {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + sessionStorage.getItem("token"),
+        },
+      });
+      const result = await res.json();
+      if (result) {
+        const friendIDs = new Set(result.map((connection) => connection.toUserID));
+        setExistingFriends(friendIDs); // ✅ Update state with latest friends
+      }
+    } catch (error) {
+      alert("Error fetching friends list!");
+    }
+  };
+
+  // ✅ Set the selected friend ID
   const selectAutocomplete = (friendID) => {
     setFriendid(friendID);
     console.log("Set Friend ID to " + friendID);
   };
 
-  const submitHandler = (event) => {
+  // ✅ Submit the form and prevent duplicate friend additions
+  const submitHandler = async (event) => {
     event.preventDefault();
     console.log("Submitting friend request for ID: " + friendid);
 
@@ -73,17 +71,16 @@ const FriendForm = ({ userid, loadFriends }) => {
       return;
     }
 
-    // Check if user is already a friend
-    if (existingFriends.includes(friendid)) {
-      console.log("User is already a friend!");
-      setResponseMessage("You are already friends with this user!");
+    // ✅ Refetch the latest friends list before checking duplicates
+    await fetchExistingFriends();
 
-      // Clear message after 3 seconds
-      setTimeout(() => setResponseMessage(""), 3000);
+    // ✅ If the friend already exists, do nothing (no error message)
+    if (existingFriends.has(friendid)) {
+      console.log("User is already a friend! No message shown.");
       return;
     }
 
-    // Make the API call to add the friend
+    // ✅ Add the friend if not already added
     fetch(process.env.REACT_APP_API_PATH + "/connections", {
       method: "POST",
       headers: {
@@ -97,22 +94,17 @@ const FriendForm = ({ userid, loadFriends }) => {
       }),
     })
       .then((res) => res.json())
-      .then(
-        (result) => {
-          console.log("Friend added successfully!");
-          setResponseMessage("Friend added successfully! ✅");
-          loadFriends(); // Refresh the friends list
+      .then(() => {
+        console.log("Friend added successfully!");
+        setResponseMessage("Friend added successfully! ✅"); // ✅ Show success message
+        loadFriends(); // ✅ Refresh the friends list
 
-          // Update the existing friends list
-          setExistingFriends([...existingFriends, friendid]);
+        // ✅ Add new friend to existingFriends list to prevent immediate duplicate add
+        setExistingFriends((prev) => new Set(prev).add(friendid));
 
-          // Clear the message after 3 seconds
-          setTimeout(() => setResponseMessage(""), 3000);
-        },
-        () => {
-          alert("Error adding friend!");
-        }
-      );
+        setTimeout(() => setResponseMessage(""), 3000);
+      })
+      .catch(() => alert("Error adding friend!"));
   };
 
   return (
@@ -129,12 +121,8 @@ const FriendForm = ({ userid, loadFriends }) => {
       </label>
       <input type="submit" value="Submit" className="submit-btn" />
 
-      {/* Success or Error Message */}
-      {responseMessage && (
-        <p className={responseMessage.includes("successfully") ? "success" : "error"}>
-          {responseMessage}
-        </p>
-      )}
+      {/* ✅ Only show "Friend added successfully!" */}
+      {responseMessage && <p className="success">{responseMessage}</p>}
     </form>
   );
 };
