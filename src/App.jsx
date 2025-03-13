@@ -55,7 +55,7 @@ function App() {
     sessionStorage.removeItem("user");
     setLoggedIn(false);
     // reloads the window, so we get back to the login form
-    window.location.reload();
+    window.location.href = "/";
   };
 
   //const login = (e) => {

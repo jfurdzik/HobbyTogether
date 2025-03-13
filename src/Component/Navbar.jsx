@@ -75,7 +75,7 @@ const Navbar = ({ toggleModal, logout }) => {
           Help
         </li>
         <li className="pm admin">
-          <button className="link-button" onClick={{logout, handleLogOutRedirect}}>
+          <button className="link-button" onClick= {logout}>
             <img
                 src={exitIcon}
                 className="sidenav-icon"
