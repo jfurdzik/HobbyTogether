@@ -253,6 +253,7 @@
     width: 150px; /* Smaller profile picture */
     height: 150px;
     border-width: 2px; /* Thinner border */
+    margin-left: 15px;
   }
 
   .profile-info {
@@ -328,6 +329,7 @@
     align-items: center;
     padding: 10px;
     gap: 10px;
+    margin-left: 20px;
   }
 
   .profile-picture {
@@ -336,6 +338,8 @@
 
   .profile-form {
     width: 100%; /* Full width on smaller screens */
+    margin-left: 20px;
+ 
   }
 
   .profile-form input[type="text"],
@@ -923,16 +927,16 @@
 @media (max-width: 480px) {
   /* For mobile screens, further reduce width */
   .sidenav {
-    width: 40px; /* Further narrow the sidebar */
+    display: none; /* Further narrow the sidebar */
   }
 
   .sidenav-icon {
-    width: 15px; /* Even smaller icons for mobile screens */
+    width: 15px; 
     height: 15px;
   }
 
   .sidenav li {
-    font-size: 14px; /* Even smaller font size for mobile */
+    font-size: 14px;
   }
 }
 
