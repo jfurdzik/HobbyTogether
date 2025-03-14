@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate} from "react-router-dom";
 import guidestyles from "./styleguide.module.css";
 
 
@@ -18,6 +18,12 @@ import styleIcon from "../assets/style.svg";
    to the parent app class in the last entry... this is an example of calling a function
    passed in via props from a parent component */
 const Navbar = ({ toggleModal, logout }) => {
+  const navigate = useNavigate();
+
+  const handleLogOutRedirect = () => {
+    navigate("/");
+  }
+
   return (
     <div id="sidenav" className="sidenav">
       <ul id="side-menu-items">
@@ -69,7 +75,7 @@ const Navbar = ({ toggleModal, logout }) => {
           Help
         </li>
         <li className="pm admin">
-          <button className="link-button" onClick={logout}>
+          <button className="link-button" onClick= {logout}>
             <img
                 src={exitIcon}
                 className="sidenav-icon"

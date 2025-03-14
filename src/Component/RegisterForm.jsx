@@ -169,7 +169,7 @@ const RegisterForm = ({ setLoggedIn }) => {
         // call setLoggedIn hook from App.jsx to save the login state throughout the app
         setLoggedIn(true);
         // Reload the window for when the user logs in to show the posts
-        navigate("/");
+        navigate("/explore");
         window.location.reload();
         alert("Welcome to Alt+F4!")
       });
