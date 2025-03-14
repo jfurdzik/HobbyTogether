@@ -902,41 +902,35 @@
   width: 100%;
 }
 
-/* Responsive Breakpoints */
-@media (max-width: 768px) {
-  /* For tablets, reduce width and adjust padding */
+@media (max-width: 500px) {
   .sidenav {
-    width: 80px; /* Narrow the sidebar */
+    width: 120px;
+    display: none; /* Default hidden */
+  }
+  .sidenav.show {
+    display: flex; /* Show when toggled */
+  }
+  .sidenav.hide {
+    display: none;
   }
 
-  .sidenav-icon {
-    width: 35px; /* Smaller icons for tablet screens */
-    height: 35px;
+  /* Toggle Button */
+  .toggle-btn {
+    position: fixed;
+    top: 20px;
+    left: 10px;
+    background-color: #4A4E69;
+    color: white;
+    border: none;
+    cursor: pointer;
+    padding: 10px;
+    border-radius: 5px;
+    z-index: 200;
+    transition: all 0.3s ease;
   }
 
-  .sidenav li {
-    font-size: 16px; /* Slightly smaller font size */
-  }
-
-  /* Adjust padding and spacing for smaller screens */
-  .sidenav ul {
-    margin-top: 20px;
-  }
-}
-
-@media (max-width: 480px) {
-  /* For mobile screens, further reduce width */
-  .sidenav {
-    display: none; /* Further narrow the sidebar */
-  }
-
-  .sidenav-icon {
-    width: 15px; 
-    height: 15px;
-  }
-
-  .sidenav li {
-    font-size: 14px;
+  .toggle-btn:hover {
+    background-color: #3A3E59;
   }
 }
 
