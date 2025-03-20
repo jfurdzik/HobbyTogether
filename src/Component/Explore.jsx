@@ -1,7 +1,9 @@
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useState, useRef} from "react";
 import {useNavigate} from "react-router-dom";
 import { Box, Grid, Button, Typography, Fade } from "@mui/material";
 import CheckIcon from "@mui/icons-material/Check";
+import ShuffleIcon from "@mui/icons-material/Shuffle";
+import ClearAllIcon from "@mui/icons-material/ClearAll";
 import styles from "./styleguide.module.css";
 import volleyIcon from "./images/volleyball.png";
 import basketIcon from "./images/basketball.png";
@@ -13,68 +15,110 @@ import iceSkateIcon from "./images/iceSkate.png";
 import knitIcon from "./images/knit.png";
 import pilatesIcon from "./images/pilates.png";
 
-
-
 export const Explore = () => {
-  const imageUrls = [
-    volleyIcon, // Replace with your own image URLs
-    basketIcon,
-    musicIcon,
-    videoGameIcon,
-    bookIcon,
-    movieIcon,
-    iceSkateIcon,
-      pilatesIcon,
-      knitIcon
-  ];
-
   const navigate = useNavigate();
-
-  const hobbyOrder = ["Volleyball", "Basketball", "Music", "Video Games", "Reading", "Movies", "Ice Skating", "Pilates", "Knitting"];
-
-  // State to track which button has been clicked
+  
+  // Define constants
+  const imageUrls = [
+    volleyIcon, basketIcon, musicIcon, videoGameIcon, bookIcon, 
+    movieIcon, iceSkateIcon, pilatesIcon, knitIcon
+  ];
+  
+  const hobbyOrder = [
+    "Volleyball", "Basketball", "Music", "Video Games", "Reading", 
+    "Movies", "Ice Skating", "Pilates", "Knitting"
+  ];
+  
+  // State variables
   const [clickedButtons, setClickedButtons] = useState(Array(imageUrls.length).fill(false));
+  const [showUpdateMessage, setShowUpdateMessage] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(false);
+  
+  // Refs
+  const initialMount = useRef(true);
+  
+  // Get user auth info
+  const token = sessionStorage.getItem("token");
+  const userID = sessionStorage.getItem("user");
 
+  // Check if user is logged in
+  useEffect(() => {
+    setLoggedIn(token && userID ? true : false);
+  }, [token, userID]);
+
+  // Load saved selections ONLY once when component mounts
+  useEffect(() => {
+    if (initialMount.current && token && userID) {
+      initialMount.current = false; // Mark as no longer initial mount
+      const savedSelections = sessionStorage.getItem(`selectedHobbies_${userID}`);
+      if (savedSelections) {
+        try {
+          const parsed = JSON.parse(savedSelections);
+          // Convert the array of hobby names to array of booleans
+          const newClickedButtons = hobbyOrder.map(hobby => parsed.includes(hobby));
+          setClickedButtons(newClickedButtons);
+        } catch (e) {
+          console.error("Error parsing saved hobbies", e);
+        }
+      }
+    }
+  }, []);
+
+  // Event handlers
   const handleButtonClick = (index) => {
-    const updatedClickedButtons = [...clickedButtons];
-    updatedClickedButtons[index] = !updatedClickedButtons[index]; // Toggle clicked state
-    setClickedButtons(() => updatedClickedButtons);
+    setClickedButtons(prevState => {
+      const newState = [...prevState];
+      newState[index] = !newState[index];
+      return newState;
+    });
   };
 
+  const handleRandomSelection = () => {
+    setClickedButtons(prevState => {
+      // Get indexes of hobbies that aren't already selected
+      const unselectedIndexes = prevState
+        .map((selected, index) => selected ? -1 : index)
+        .filter(index => index !== -1);
+      
+      // If all hobbies are already selected, return current state
+      if (unselectedIndexes.length === 0) return prevState;
+      
+      // Select a random hobby from unselected ones
+      const randomUnselectedIndex = Math.floor(Math.random() * unselectedIndexes.length);
+      const hobbyToSelect = unselectedIndexes[randomUnselectedIndex];
+      
+      // Create new array with the additional selection
+      const newSelection = [...prevState];
+      newSelection[hobbyToSelect] = true;
+      
+      return newSelection;
+    });
+  };
+  
+  const handleClearAll = () => {
+    setClickedButtons(Array(imageUrls.length).fill(false));
+  };
 
-    const handleNextClick = () => {
+  const handleNextClick = () => {
+    // Save selected hobbies to session storage with user ID
+    if (loggedIn && userID) {
+      const selectedHobbies = clickedButtons
+        .map((selected, index) => selected ? hobbyOrder[index] : null)
+        .filter(hobby => hobby !== null);
+      
+      sessionStorage.setItem(`selectedHobbies_${userID}`, JSON.stringify(selectedHobbies));
+    }
+    
     // Navigate to the community page.
-        if (!loggedIn){
-            navigate("/");
-        }
-        else if(clickedButtons.includes(true)){
-            navigate("/community");
-        }
-        else{
-            setShowUpdateMessage(true);
-            setTimeout(() => setShowUpdateMessage(false), 3000); // Hide after 3 seconds
-
-        }
-
+    if (!loggedIn) {
+      navigate("/");
+    } else if (clickedButtons.includes(true)) {
+      navigate("/community");
+    } else {
+      setShowUpdateMessage(true);
+      setTimeout(() => setShowUpdateMessage(false), 3000); // Hide after 3 seconds
+    }
   };
-
-    const [showUpdateMessage, setShowUpdateMessage] = useState(false);
-
-
-    // Check if user is logged in
-    const token = sessionStorage.getItem("token");
-    const userID = sessionStorage.getItem("user");
-    const [loggedIn, setLoggedIn] = useState(false);
-
-    useEffect(() => {
-        if (!token || !userID) {
-      setLoggedIn(() => false);
-    }
-    else{
-        setLoggedIn(() => true);
-    }
-    }, []);
-
 
   return (
     <Box
@@ -87,7 +131,7 @@ export const Explore = () => {
         alignItems: "center",
         justifyContent: "space-around",
         display: "flex",
-          overflowY: "auto",
+        overflowY: "auto",
       }}
     >
       <Box
@@ -147,7 +191,7 @@ export const Explore = () => {
                     backgroundImage: `url(${url})`, // Set background image
                     backgroundSize: "cover", // Ensure the image covers the button area
                     backgroundPosition: "center", // Center the image in the button
-                      backgroundColor: "white",
+                    backgroundColor: "white",
                     display: "flex",
                     justifyContent: "center",
                     alignItems: "center",
@@ -171,25 +215,67 @@ export const Explore = () => {
           </Grid>
         </Box>
 
-          <Fade in={showUpdateMessage} timeout={500}>
-                      <Box sx={{
-                          backgroundColor: "#DC3545",
-                          display: "inline-block",
-                          padding: "1vmin",
-                          paddingTop: "0.5vmin",
-                          paddingBottom: "0.5vmin",
-                          borderRadius: "10px",
-                          marginTop: "10vh",
-                          position: "absolute",
-                          fontFamily: "Fira Code, serif",
-                          transition: "ease-in-out",
-                          boxShadow: "2px 2px 2px dimgrey",
-                          bottom: "8vh",
-                          zIndex: "200",
-                      }}>
-                          <p style={{color: "#ffffff"}}>Please choose at least ONE hobby!.</p>
-                      </Box>
-                      </Fade>
+        {/* Random Selection Button */}
+        <Button
+          onClick={handleRandomSelection}
+          startIcon={<ShuffleIcon />}
+          variant="contained"
+          sx={{
+            position: "absolute",
+            bottom: "110px",
+            right: "30px",
+            backgroundColor: "#5D93E1",
+            color: "white",
+            padding: "8px 16px",
+            fontSize: "16px",
+            "&:hover": {
+              backgroundColor: "#4A75B3",
+            }
+          }}
+        >
+          Add Random Hobby
+        </Button>
+        
+        {/* Clear All Button */}
+        <Button
+          onClick={handleClearAll}
+          startIcon={<ClearAllIcon />}
+          variant="contained"
+          sx={{
+            position: "absolute",
+            bottom: "110px",
+            left: "30px",
+            backgroundColor: "#E15D5D",
+            color: "white",
+            padding: "8px 16px",
+            fontSize: "16px",
+            "&:hover": {
+              backgroundColor: "#B34A4A",
+            }
+          }}
+        >
+          Clear All
+        </Button>
+
+        <Fade in={showUpdateMessage} timeout={500}>
+          <Box sx={{
+              backgroundColor: "#DC3545",
+              display: "inline-block",
+              padding: "1vmin",
+              paddingTop: "0.5vmin",
+              paddingBottom: "0.5vmin",
+              borderRadius: "10px",
+              marginTop: "10vh",
+              position: "absolute",
+              fontFamily: "Fira Code, serif",
+              transition: "ease-in-out",
+              boxShadow: "2px 2px 2px dimgrey",
+              bottom: "8vh",
+              zIndex: "200",
+          }}>
+              <p style={{color: "#ffffff"}}>Please choose at least ONE hobby!.</p>
+          </Box>
+        </Fade>
 
         <input
           id="goodButton"
