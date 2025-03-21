@@ -52,53 +52,48 @@ const FriendForm = ({ userid, loadFriends }) => {
     setFriendid(friendID);
     console.log("Set Friend ID to " + friendID);
   };
-
   const submitHandler = async (event) => {
     event.preventDefault();
-    console.log("Submitting friend request for ID: " + friendid);
-
+  
     const currentUserID = sessionStorage.getItem("user");
-
-    if (!friendid) {
-      alert("❌ Please select a user before submitting.");
-      return;
-    }
-
-    if (friendid === currentUserID) {
-      alert("❌ You cannot add yourself as a friend!");
-      return;
-    }
-
+    console.log("Current User ID (Submitting Friend Request):", currentUserID);
+    console.log("Selected Friend ID (Target):", friendid);
+  
+    // Fetch existing connections before sending a new request
     await fetchExistingFriends();
-
+  
+    console.log("Existing Friends Set:", existingFriends);
+  
     if (existingFriends.has(friendid)) {
-      console.log("User is already a friend!");
+      alert("❌ Friend request already exists!");
       return;
     }
-
-    console.log(`✅ Sending Friend Request - From: ${currentUserID} To: ${friendid}`);
-
+  
+    const requestBody = {
+      fromUserID: currentUserID,
+      toUserID: friendid,
+      attributes: { type: "friend", status: "pending" }
+    };
+  
+    console.log("Friend Request Payload:", JSON.stringify(requestBody, null, 2));
+  
     fetch(process.env.REACT_APP_API_PATH + "/connections", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: "Bearer " + sessionStorage.getItem("token"),
       },
-      body: JSON.stringify({
-        fromUserID: currentUserID, // ✅ Sender
-        toUserID: friendid, // ✅ Receiver
-        attributes: { type: "friend", status: "pending" },
-      }),
+      body: JSON.stringify(requestBody),
     })
       .then((res) => res.json())
-      .then(() => {
-        console.log("Friend request sent successfully!");
+      .then((response) => {
+        console.log("Friend Request API Response:", response);
         setResponseMessage("Friend request sent! ✅");
         loadFriends();
-        setTimeout(() => setResponseMessage(""), 3000);
       })
       .catch(() => alert("❌ Error sending friend request!"));
   };
+  
 
   return (
     <form onSubmit={submitHandler} className="profileform">

@@ -11,6 +11,7 @@ const FriendList = (props) => {
   const navigate = useNavigate();
 
   useEffect(() => {
+    console.log("Current User ID (on FriendList load):", sessionStorage.getItem("user"));
     props.loadFriends();
   }, []);
 
@@ -79,58 +80,61 @@ const FriendList = (props) => {
   };
 
   const conditionalAction = (status, connection) => {
-    if (!connection?.toUser?.id) return null;
+    const currentUserID = Number(sessionStorage.getItem("user"));
 
-    if (status === "pending" && connection.toUser.id === sessionStorage.getItem("user")) {
-      return (
-        <div>
-          <button
-            className="accept-btn"
-            onClick={() => updateConnection(connection.id, "active")}
-          >
-            ✅ Accept
-          </button>
-          <button
-            className="reject-btn"
-            onClick={() => updateConnection(connection.id, "rejected")}
-          >
-            ❌ Reject
-          </button>
-        </div>
-      );
+    // ✅ Ensure only the recipient (toUser) can see accept/reject
+    if (status === "pending" && currentUserID !== connection.fromUser.id) {
+        return (
+            <div>
+                <button
+                    className="accept-btn"
+                    onClick={() => updateConnection(connection.id, "active")}
+                >
+                    ✅ Accept
+                </button>
+                <button
+                    className="reject-btn"
+                    onClick={() => updateConnection(connection.id, "rejected")}
+                >
+                    ❌ Reject
+                </button>
+            </div>
+        );
     }
 
     if (status === "active") {
-      return (
-        <div>
-          <img
-            src={unfriendIcon}
-            className="icon-btn unfriend-icon"
-            alt="Unfriend"
-            title="Unfriend"
-            onClick={() => removeFriendCompletely(connection.toUser.id)}
-          />
-          <img
-            src={blockIcon}
-            className="icon-btn block-icon"
-            alt="Block User"
-            title="Block User"
-            onClick={() => updateConnection(connection.id, "blocked")}
-          />
-        </div>
-      );
+        return (
+            <div>
+                <img
+                    src={unfriendIcon}
+                    className="icon-btn unfriend-icon"
+                    alt="Unfriend"
+                    title="Unfriend"
+                    onClick={() => removeFriendCompletely(connection.toUser.id)}
+                />
+                <img
+                    src={blockIcon}
+                    className="icon-btn block-icon"
+                    alt="Block User"
+                    title="Block User"
+                    onClick={() => updateConnection(connection.id, "blocked")}
+                />
+            </div>
+        );
     }
 
     return (
-      <img
-        src={unblockIcon}
-        className="icon-btn unblock-icon"
-        alt="Unblock User"
-        title="Unblock User"
-        onClick={() => updateConnection(connection.id, "active")}
-      />
+        <img
+            src={unblockIcon}
+            className="icon-btn unblock-icon"
+            alt="Unblock User"
+            title="Unblock User"
+            onClick={() => updateConnection(connection.id, "active")}
+        />
     );
-  };
+};
+
+  
 
   useEffect(() => {
     const handleCreateRoom = (data) => {
@@ -189,13 +193,21 @@ const FriendList = (props) => {
               return null;
             }
 
-            const currentUserID = sessionStorage.getItem("user");
+            const currentUserID = Number(sessionStorage.getItem("user")); // Convert to number
 
             // ✅ Corrected Friend Name Logic
             const friendName =
               currentUserID === connection.fromUser.id
-                ? connection.toUser.attributes.username // Sender sees recipient
-                : connection.fromUser.attributes.username; // Receiver sees sender
+                ? connection.toUser.attributes.username // ✅ Sender sees recipient
+                : connection.fromUser.attributes.username; // ✅ Receiver sees sender
+
+            console.log(
+              `Rendering Friend Request: ${connection.id}, 
+              From: ${connection.fromUser.id} (${connection.fromUser.attributes.username}), 
+              To: ${connection.toUser.id} (${connection.toUser.attributes.username}), 
+              Displaying as: ${friendName}, 
+              Current User: ${currentUserID}`
+            );
 
             return (
               <div key={connection.id} className="friend-card">
