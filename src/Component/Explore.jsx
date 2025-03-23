@@ -32,6 +32,7 @@ export const Explore = () => {
   // State variables
   const [clickedButtons, setClickedButtons] = useState(Array(imageUrls.length).fill(false));
   const [showUpdateMessage, setShowUpdateMessage] = useState(false);
+  const [showAllSelectedMessage, setShowAllSelectedMessage] = useState(false);
   const [loggedIn, setLoggedIn] = useState(false);
   
   // Refs
@@ -80,8 +81,12 @@ export const Explore = () => {
         .map((selected, index) => selected ? -1 : index)
         .filter(index => index !== -1);
       
-      // If all hobbies are already selected, return current state
-      if (unselectedIndexes.length === 0) return prevState;
+      // If all hobbies are already selected, show message and return current state
+      if (unselectedIndexes.length === 0) {
+        setShowAllSelectedMessage(true);
+        setTimeout(() => setShowAllSelectedMessage(false), 3000); // Hide after 3 seconds
+        return prevState;
+      }
       
       // Select a random hobby from unselected ones
       const randomUnselectedIndex = Math.floor(Math.random() * unselectedIndexes.length);
@@ -273,7 +278,28 @@ export const Explore = () => {
               bottom: "8vh",
               zIndex: "200",
           }}>
-              <p style={{color: "#ffffff"}}>Please choose at least ONE hobby!.</p>
+              <p style={{color: "#ffffff"}}>Please choose at least ONE hobby!</p>
+          </Box>
+        </Fade>
+
+        {/* Message for when all hobbies are selected */}
+        <Fade in={showAllSelectedMessage} timeout={500}>
+          <Box sx={{
+              backgroundColor: "#FFC107",
+              display: "inline-block",
+              padding: "1vmin",
+              paddingTop: "0.5vmin",
+              paddingBottom: "0.5vmin",
+              borderRadius: "10px",
+              marginTop: "10vh",
+              position: "absolute",
+              fontFamily: "Fira Code, serif",
+              transition: "ease-in-out",
+              boxShadow: "2px 2px 2px dimgrey",
+              bottom: "8vh",
+              zIndex: "200",
+          }}>
+              <p style={{color: "#000000"}}>All hobbies are already selected!</p>
           </Box>
         </Fade>
 
