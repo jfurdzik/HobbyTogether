@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import "../App.css";
+import "../delete.css";
 import PropTypes from 'prop-types';
 import DeleteConfirm from "./DeleteConfirm"
 import DeleteCancel from './DeleteCancel';
