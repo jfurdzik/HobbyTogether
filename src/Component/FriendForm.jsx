@@ -1,16 +1,15 @@
 import React, { useState, useEffect } from "react";
 import Autocomplete from "./Autocomplete.jsx";
-import guidestyles from "./styleguide.module.css";
+import "./friend.css"; // Ensure correct CSS import
 
 const FriendForm = ({ userid, loadFriends }) => {
   const [friendname, setFriendname] = useState("");
   const [friendid, setFriendid] = useState("");
   const [responseMessage, setResponseMessage] = useState("");
   const [users, setUsers] = useState([]);
+  const [existingFriends, setExistingFriends] = useState(new Set()); 
 
   useEffect(() => {
-    // Fetch data and update users state
-    // make the api call to the user API to get the user with all of their attached preferences
     fetch(process.env.REACT_APP_API_PATH + "/users/", {
       method: "GET",
       headers: {
@@ -19,60 +18,89 @@ const FriendForm = ({ userid, loadFriends }) => {
       },
     })
       .then((res) => res.json())
-      .then(
-        (result) => {
-          if (result) {
-            let names = [];
-            result[0].forEach((element) => {
-              if (element.attributes && element.attributes.username) {
-                names.push(element);
-              }
-            });
-            setUsers(names);
-            setResponseMessage(result.Status);
-          }
-        },
-        (error) => {
-          alert("error!");
+      .then((result) => {
+        if (result) {
+          let names = result[0]?.filter(user => user.attributes?.username) || [];
+          setUsers(names);
         }
-      );
-  }, []); // Empty dependency array ensures this effect runs once after the initial render
+      })
+      .catch(() => alert("Error fetching users!"));
 
-  // Set the friendid state to the user id that is selected from the autocomplete for the connection
+    fetchExistingFriends(); 
+  }, []);
+
+  const fetchExistingFriends = async () => {
+    try {
+        const res = await fetch(process.env.REACT_APP_API_PATH + "/connections", {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: "Bearer " + sessionStorage.getItem("token"),
+            },
+        });
+
+        if (!res.ok) {
+            throw new Error(`HTTP error! Status: ${res.status}`);
+        }
+
+        const result = await res.json();
+        if (result) {
+            const friendIDs = new Set(result.map((connection) => connection.toUserID));
+            setExistingFriends(friendIDs);
+        }
+    } catch (error) {
+        console.error("❌ Error fetching friends list:", error);
+        // No alert, just logs the error in the console for debugging
+    }
+};
+
+
   const selectAutocomplete = (friendID) => {
     setFriendid(friendID);
     console.log("Set Friend ID to " + friendID);
   };
-
-  const submitHandler = (event) => {
+  const submitHandler = async (event) => {
     event.preventDefault();
-    console.log("friend is ");
-    console.log(friendid);
-
-    // Make the API call to the user controller
+  
+    const currentUserID = sessionStorage.getItem("user");
+    console.log("Current User ID (Submitting Friend Request):", currentUserID);
+    console.log("Selected Friend ID (Target):", friendid);
+  
+    // Fetch existing connections before sending a new request
+    await fetchExistingFriends();
+  
+    console.log("Existing Friends Set:", existingFriends);
+  
+    if (existingFriends.has(friendid)) {
+      alert("❌ Friend request already exists!");
+      return;
+    }
+  
+    const requestBody = {
+      fromUserID: currentUserID,
+      toUserID: friendid,
+      attributes: { type: "friend", status: "pending" }
+    };
+  
+    console.log("Friend Request Payload:", JSON.stringify(requestBody, null, 2));
+  
     fetch(process.env.REACT_APP_API_PATH + "/connections", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: "Bearer " + sessionStorage.getItem("token"),
       },
-      body: JSON.stringify({
-        toUserID: friendid,
-        fromUserID: sessionStorage.getItem("user"),
-        attributes: { type: "friend", status: "active" },
-      }),
+      body: JSON.stringify(requestBody),
     })
       .then((res) => res.json())
-      .then(
-        (result) => {
-          setResponseMessage(result.Status);
-          loadFriends(); // call loadFriends that is being passed in from props in Friends.jsx to display the friends without reloading
-        },
-        (error) => {
-          alert("error!");
-        }
-      );
+      .then((response) => {
+        console.log("Friend Request API Response:", response);
+        setResponseMessage("Friend request sent! ✅");
+        loadFriends();
+      })
+      .catch(() => alert("❌ Error sending friend request!"));
   };
+  
 
   return (
     <form onSubmit={submitHandler} className="profileform">
@@ -86,8 +114,9 @@ const FriendForm = ({ userid, loadFriends }) => {
           />
         </div>
       </label>
-      <input type="submit" value="submit" />
-      {responseMessage}
+      <input type="submit" value="Submit" className="submit-btn" />
+
+      {responseMessage && <p className="success">{responseMessage}</p>}
     </form>
   );
 };
