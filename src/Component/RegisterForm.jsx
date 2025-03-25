@@ -228,7 +228,7 @@ const RegisterForm = ({ setLoggedIn }) => {
                       </div>}
                   <br/>
 
-                  <input id="signUpButton" type="submit" style={{height: '7vh', width: '15vw', fontSize: '3.5vmin'}}
+                  <input id="signUpButton" type="submit"
                          className={validReg ? styles.signUpButton : styles.signUpButtonBad}
                          value="Sign Up" disabled={true}/>
               </form>
