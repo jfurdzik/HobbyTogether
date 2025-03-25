@@ -1,12 +1,17 @@
+/* Responsive Wrapper */
+.responsive-wrapper {
+    padding: 0 10px;
+}
+
 /* General Form Styling */
 .profileform {
     background-color: #1e1e2e;
     border-radius: 8px;
-    padding: 20px;  /* Add some padding for spacing */
+    padding: 20px;
     width: 100%;
     max-width: 300px;
     margin: 20px auto;
-    height: auto;  /* Adjust height dynamically */
+    height: auto;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -22,22 +27,22 @@
     display: block;
     text-align: center;
 }
-  
+
 /* Input Fields */
 .profileform input[type="text"] {
-    width: 90%;  /* Slightly smaller width to fit inside */
+    width: 90%;
     padding: 8px;
     border: 1px solid #585b70;
     border-radius: 5px;
     font-size: 1rem;
     background-color: #313244;
     color: #cdd6f4;
-    margin-bottom: 10px;  /* Space between input and button */
+    margin-bottom: 10px;
 }
 
 /* Submit Button */
 .submit-btn {
-    width: 90%;  /* Match input field width */
+    width: 90%;
     padding: 8px;
     font-size: 1rem;
     background-color: #b4befe;
@@ -108,6 +113,9 @@
     font-size: 1rem;
     font-weight: bold;
     color: #cdd6f4;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    max-width: 180px;
 }
 
 /* Status Label */
@@ -134,6 +142,7 @@
     gap: 10px;
 }
 
+/* Button Icons */
 .icon-btn {
     width: 32px;
     height: 32px;
@@ -174,4 +183,32 @@
 
 .loading-message {
     color: #89b4fa;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 480px) {
+    .profileform,
+    .friend-list {
+        padding: 10px;
+    }
+
+    .friend-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .friend-actions {
+        justify-content: flex-start;
+    }
+
+    .friend-info {
+        font-size: 0.9rem;
+        max-width: 100%;
+    }
+}
+
+/* Prevent horizontal scroll */
+body {
+    overflow-x: hidden;
 }

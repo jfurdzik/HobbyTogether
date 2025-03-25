@@ -124,13 +124,13 @@ const FriendList = (props) => {
     }
 
     return (
-        <img
-            src={unblockIcon}
-            className="icon-btn unblock-icon"
-            alt="Unblock User"
-            title="Unblock User"
-            onClick={() => updateConnection(connection.id, "active")}
-        />
+<img
+  src={unblockIcon}
+  className="icon-btn unblock-icon"
+  alt="Unblock User"
+  title="Unblock User"
+/>
+
     );
 };
 

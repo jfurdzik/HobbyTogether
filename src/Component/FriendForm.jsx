@@ -56,6 +56,13 @@ const FriendForm = ({ userid, loadFriends }) => {
     event.preventDefault();
   
     const currentUserID = sessionStorage.getItem("user");
+  
+    // 🛑 Prevent sending a friend request to yourself
+    if (currentUserID === friendid) {
+      alert("You can't add yourself as a friend! ❌");
+      return;
+    }
+  
     console.log("Current User ID (Submitting Friend Request):", currentUserID);
     console.log("Selected Friend ID (Target):", friendid);
   
@@ -93,6 +100,7 @@ const FriendForm = ({ userid, loadFriends }) => {
       })
       .catch(() => alert("❌ Error sending friend request!"));
   };
+  
   
 
   return (
