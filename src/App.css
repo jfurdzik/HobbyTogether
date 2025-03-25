@@ -1267,6 +1267,7 @@
   }
 }
 
+
 @media (max-width: 480px) {
   .error-message {
     font-size: 10px; /* Even smaller font size on mobile */
