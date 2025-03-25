@@ -31,22 +31,29 @@ const FriendForm = ({ userid, loadFriends }) => {
 
   const fetchExistingFriends = async () => {
     try {
-      const res = await fetch(process.env.REACT_APP_API_PATH + "/connections", {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + sessionStorage.getItem("token"),
-        },
-      });
-      const result = await res.json();
-      if (result) {
-        const friendIDs = new Set(result.map((connection) => connection.toUserID));
-        setExistingFriends(friendIDs);
-      }
+        const res = await fetch(process.env.REACT_APP_API_PATH + "/connections", {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: "Bearer " + sessionStorage.getItem("token"),
+            },
+        });
+
+        if (!res.ok) {
+            throw new Error(`HTTP error! Status: ${res.status}`);
+        }
+
+        const result = await res.json();
+        if (result) {
+            const friendIDs = new Set(result.map((connection) => connection.toUserID));
+            setExistingFriends(friendIDs);
+        }
     } catch (error) {
-      alert("Error fetching friends list!");
+        console.error("❌ Error fetching friends list:", error);
+        // No alert, just logs the error in the console for debugging
     }
-  };
+};
+
 
   const selectAutocomplete = (friendID) => {
     setFriendid(friendID);

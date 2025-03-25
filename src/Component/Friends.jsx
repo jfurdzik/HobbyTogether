@@ -10,66 +10,45 @@ const Friends = () => {
   const [error, setError] = useState(null);
   const navigate = useNavigate();
 
-  // 🔑 Get user data from session storage
+  // variable for userToken to check authorization
   const userToken = sessionStorage.getItem("token");
-  const userID = sessionStorage.getItem("user");
 
-  // ✅ Redirect to login if userToken is missing
+  // useEffect hook, this will run everything inside the callback
+  // function once when the component loads
+  // the dependency array has userToken inside of it, which means the useEffect will
+  // run everything inside of it everytime the userToken variable changes
   useEffect(() => {
+    console.log(userToken);
+
+    // if the user is not logged in, go back to the default route, which will take them to the login page
     if (!userToken) {
-      console.warn("❌ No user token found! Redirecting to login.");
       navigate("/");
-      return;
     }
+  }, [userToken, navigate]);
 
-    loadFriends();
-  }, [navigate]); // 🔥 Removed `userToken` to prevent infinite loop
-
-  // ✅ Fetch Friends List
   const loadFriends = () => {
-    if (!userToken || !userID) {
-      console.error("❌ No token or user ID found. Redirecting to login.");
-      alert("Session expired! Please log in again.");
-      navigate("/");
-      return;
-    }
-
-    const apiUrl = `${process.env.REACT_APP_API_PATH}/connections?anyUserID=${userID}`;
-
-    console.log("🔄 Fetching friends list from:", apiUrl);
-    console.log("🔑 Using token:", userToken);
-
-    fetch(apiUrl, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: "Bearer " + userToken,
-      },
-    })
-      .then((res) => {
-        console.log("📡 Response status:", res.status);
-        if (res.status === 401) {
-          console.error("❌ Unauthorized (401). Redirecting to login.");
-          alert("Session expired! Please log in again.");
-          navigate("/");
-          return;
-        }
-        if (!res.ok) {
-          throw new Error(`HTTP error! Status: ${res.status}`);
-        }
-        return res.json();
-      })
+    fetch(
+      process.env.REACT_APP_API_PATH +
+        "/connections?fromUserID=" +
+        sessionStorage.getItem("user"),
+      {
+        method: "get",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + sessionStorage.getItem("token"),
+        },
+      }
+    )
+      .then((res) => res.json())
       .then(
         (result) => {
-          console.log("✅ Friends list fetched successfully:", result);
           setIsLoaded(true);
-          setConnections(result[0] || []); // ✅ Ensure it's an array
+          setConnections(result[0]);
+          console.log(result[0]);
         },
         (error) => {
-          console.error("❌ Error fetching friends list:", error);
           setIsLoaded(true);
           setError(error);
-          alert("Error fetching friends list! Check console for details.");
         }
       );
   };
@@ -77,9 +56,12 @@ const Friends = () => {
   return (
     <div>
       <p>Friends</p>
-      <FriendForm userid={userID} loadFriends={loadFriends} />
+      <FriendForm
+        userid={sessionStorage.getItem("user")}
+        loadFriends={loadFriends}
+      />
       <FriendList
-        userid={userID}
+        userid={sessionStorage.getItem("user")}
         loadFriends={loadFriends}
         connections={connections}
         setConnections={setConnections}
