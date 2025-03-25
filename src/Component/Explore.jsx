@@ -2,7 +2,7 @@ import React, {useEffect, useState} from "react";
 import {useNavigate} from "react-router-dom";
 import { Box, Grid, Button, Typography, Fade } from "@mui/material";
 import CheckIcon from "@mui/icons-material/Check";
-import styles from "./styleguide.module.css";
+import styles from "./explore.module.css";
 import volleyIcon from "./images/volleyball.png";
 import basketIcon from "./images/basketball.png";
 import musicIcon from "./images/music.png";
@@ -77,44 +77,44 @@ export const Explore = () => {
 
 
   return (
+      <Box sx = {{display: "flex", flexDirection: "column", position:"relative", height: "100%", width: "85%", left: "15%", justifyContent: "center"}}>
     <Box
       sx={{
         position: "relative",
         backgroundColor: "white",
-        minHeight: "120vh",
         width: "92%",
-        left: "120px",
+          left: "3%",
         alignItems: "center",
         justifyContent: "space-around",
         display: "flex",
+          flexDirection: "column",
           overflowY: "auto",
       }}
     >
       <Box
         sx={{
-          position: "absolute",
+          position: "relative",
           backgroundColor: "#f5f5f5",
-          minHeight: "110vh",
-          width: "80%",
+          width: "90%",
           margin: "20px",
           boxShadow: "4px 4px 4px #d4d4d4",
           borderRadius: "10px",
           display: "flex",
+            flexDirection: "column",
           justifyContent: "center",
-          top: "20px",
+            alignItems: "center"
         }}
       >
-        <h1 style={{ position: "relative", fontSize: "7vmin" }}>Explore Hobbies</h1>
+        <h1 style={{ position: "relative", fontSize: "7vmin"}}>Explore Hobbies</h1>
 
         <Box
           sx={{
-            position: "absolute",
+
+            position: "relative",
             backgroundColor: "#dfdede",
-            height: "65%",
-            width: "95%",
+            width: "90%",
             boxShadow: "4px 4px 4px #d4d4d4",
             borderRadius: "10px",
-            bottom: "145px",
           }}
         >
           <Grid
@@ -129,20 +129,20 @@ export const Explore = () => {
             {imageUrls.map((url, index) => (
               <Grid
                 item
-                xs={4} // 3 items per row (using 12 grid units in total)
                 key={index}
                 sx={{
                   display: "flex",
                   justifyContent: "center",
                   alignItems: "center",
                   flexDirection: "column", // Align label beneath the button
+                    flexWrap: "wrap"
                 }}
               >
                 <Button
                   onClick={() => handleButtonClick(index)} // Handle click
                   sx={{
-                    width: "100px", // Set circle width
-                    height: "100px", // Set circle height
+                    width: "7vw", // Set circle width
+                    aspectRatio: "1",
                     borderRadius: "50%", // Make the button a circle
                     backgroundImage: `url(${url})`, // Set background image
                     backgroundSize: "cover", // Ensure the image covers the button area
@@ -151,6 +151,7 @@ export const Explore = () => {
                     display: "flex",
                     justifyContent: "center",
                     alignItems: "center",
+                      margin: "1vmin",
                     boxShadow: 3, // Optional: adds shadow for better visibility
                     opacity: clickedButtons[index] ? 0.5 : 1, // Apply fade effect when clicked
                     transition: "opacity 0.3s ease", // Smooth transition for fade effect
@@ -195,11 +196,12 @@ export const Explore = () => {
           id="goodButton"
           type="submit"
           value={loggedIn ? "Next" : "Log In to Explore!"}
-          style={{ position: "absolute", bottom: "60px" }}
+          style={{position: "relative", display: "inline-flex", maxWidth: "40vmin", margin: "5vh"}}
           className={styles.goodButton}
           onClick={handleNextClick}
         />
       </Box>
     </Box>
+      </Box>
   );
 };

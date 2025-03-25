@@ -700,10 +700,10 @@
   /* need to specify some position other than static, so height can apply.
      Fixed works since it will stay fixed to the side - 0 from both left and top. */
   position:fixed;
-  left:0px;
-  top:0px;
+  left:0;
+  top:0;
   height:100%;
-  width: 120px;
+  width: 15%;
   overflow: scroll;
   /* internally to this container, we want to use flex positioning of the menu elements */
   display:flex;
@@ -1233,20 +1233,6 @@ textarea:focus {
   background-color: #ffffff;
 }
 
-/* 📌 Buttons */
-button {
-  background-color: #6c63ff;
-  color: white;
-  padding: 8px 16px;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background 0.3s;
-  border: none;
-}
-
-button:hover {
-  background-color: #5548d4;
-}
 
 /* 📎 Comment Section */
 .comment-section {
