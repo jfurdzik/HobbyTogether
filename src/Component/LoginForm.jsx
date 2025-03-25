@@ -81,7 +81,9 @@ const LoginForm = ({ setLoggedIn }) => {
                 required
               />
             </div>
-            <p className="forgot-password">Forgot password?</p>
+            <p className="forgot-password">
+              <Link to="/reset_password">Forgot Password?</Link>
+            </p>
             <button className="login-button" type="submit" disabled={loading}>{loading ? "Logging in..." : "Submit"}</button>
           </form>
         </div>
