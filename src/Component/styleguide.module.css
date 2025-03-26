@@ -4,18 +4,24 @@
   font-family: 'Fira Code', serif;
 }
 
-.accentButton {
+/* Button Styles */
+.accentButton, .goodButton, .neutralButton, .badButton, .inactiveButton {
   font-family: "Fira Code", serif;
   font-optical-sizing: auto;
   font-style: normal;
+  border-radius: 100px;
+  cursor: pointer;
+  box-shadow: 2px 2px 2px dimgray;
+  padding: 1vh;
+  margin-right: 2vw;
+}
+
+.accentButton {
   font-size: 3vmin;
   color: white;
   background-color: #4A4E69;
-  border-radius: 100px;
-  cursor: pointer;
-  margin-right: 2vw;
-  box-shadow: 2px 2px 2px dimgray;
-  padding: 1vh 4vw;
+  padding-left: 4vw;
+  padding-right: 4vw;
 }
 
 .accentButton:hover {
@@ -24,17 +30,11 @@
 }
 
 .goodButton {
-  font-family: "Fira Code", serif;
-  font-optical-sizing: auto;
-  font-style: normal;
   font-size: 3.5vmin;
   color: white;
   background-color: #28A745;
-  border-radius: 100px;
-  cursor: pointer;
-  margin-right: 2vw;
-  box-shadow: 2px 2px 2px dimgray;
-  padding: 1vh 5vw;
+  padding-left: 5vw;
+  padding-right: 5vw;
 }
 
 .goodButton:hover {
@@ -43,17 +43,11 @@
 }
 
 .neutralButton {
-  font-family: "Fira Code", serif;
-  font-optical-sizing: auto;
-  font-style: normal;
   font-size: 3.5vmin;
   color: #232323;
   background-color: #b5b5b5;
-  border-radius: 100px;
-  cursor: pointer;
-  margin-right: 2vw;
-  box-shadow: 2px 2px 2px dimgray;
-  padding: 1vh 6vw;
+  padding-left: 6vw;
+  padding-right: 6vw;
 }
 
 .neutralButton:hover {
@@ -62,17 +56,11 @@
 }
 
 .badButton {
-  font-family: "Fira Code", serif;
-  font-optical-sizing: auto;
-  font-style: normal;
   font-size: 3.5vmin;
   color: white;
   background-color: #DC3545;
-  border-radius: 100px;
-  cursor: pointer;
-  margin-right: 2vw;
-  box-shadow: 2px 2px 2px dimgray;
-  padding: 1vh 5.5vw;
+  padding-left: 5.5vw;
+  padding-right: 5.5vw;
 }
 
 .badButton:hover {
@@ -81,18 +69,15 @@
 }
 
 .inactiveButton {
-  font-family: "Fira Code", serif;
-  font-optical-sizing: auto;
-  font-style: normal;
   font-size: 3.5vmin;
   color: #787878;
   background-color: #aaaaaa;
-  border-radius: 100px;
   margin-right: 2vw;
-  box-shadow: 2px 2px 2px dimgray;
-  padding: 1vh 3vw;
+  padding-left: 3vw;
+  padding-right: 3vw;
 }
 
+/* Text Field */
 .textField {
   font-family: "Fira Code", serif;
   font-optical-sizing: auto;
@@ -102,8 +87,10 @@
   background-color: #9d9dae;
   border-radius: 10px;
   padding: 5px 10px;
+  width: 100%; /* Make text field responsive */
 }
 
+/* Popup Container */
 .container {
   position: relative;
   left: 10%;
@@ -145,8 +132,8 @@
   font-size: 16px;
   font-weight: bold;
   box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.2);
-  opacity: 0; /* Initially hidden */
-  visibility: hidden; /* Avoid taking up space */
+  opacity: 0;
+  visibility: hidden;
   transition: opacity 0.5s ease-in-out, visibility 0.5s ease-in-out;
 }
 
@@ -155,14 +142,65 @@
   opacity: 1;
   visibility: visible;
 }
-/* ✅ Success Message */
+
 .update-message.success {
   background-color: #28a745; /* Green */
 }
 
-/* ❌ Error Message */
 .update-message.error {
   background-color: #dc3545; /* Red */
 }
 
+/* Responsive Design: For screens with width less than or equal to 768px */
+@media (max-width: 768px) {
+  .accentButton, .goodButton, .neutralButton, .badButton, .inactiveButton {
+    font-size: 4vmin; /* Adjust button font size for mobile */
+    padding: 2vh 4vw; /* Adjust padding for better fit */
+    margin-right: 5vw; /* Reduce right margin on mobile */
+  }
 
+  .textField {
+    font-size: 1.2rem; /* Adjust text field font size for mobile */
+    padding: 8px; /* Reduce padding */
+  }
+
+  .popup {
+    width: 70vw; /* Adjust popup width for mobile */
+    font-size: 3vmin; /* Adjust font size */
+    padding: 5vmin; /* More padding for small screens */
+  }
+
+  .container {
+    left: 5%; /* Adjust positioning */
+  }
+
+  /* Success & Error Message */
+  .update-message {
+    font-size: 14px; /* Smaller font size for mobile */
+    padding: 10px 16px;
+  }
+}
+
+/* For screens with width less than or equal to 480px */
+@media (max-width: 480px) {
+  .accentButton, .goodButton, .neutralButton, .badButton, .inactiveButton {
+    font-size: 5vmin; /* Smaller font for very small screens */
+    padding: 3vh 6vw; /* Further adjusted padding */
+  }
+
+  .textField {
+    font-size: 1rem; /* Make text fields smaller */
+    padding: 7px 10px;
+  }
+
+  .popup {
+    width: 85vw; /* Even wider for very small screens */
+    font-size: 4vmin;
+    padding: 6vmin;
+  }
+
+  .update-message {
+    font-size: 12px; /* Further reduce message font size */
+    padding: 8px 12px;
+  }
+}
