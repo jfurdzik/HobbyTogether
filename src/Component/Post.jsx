@@ -5,7 +5,8 @@ import helpIcon from "../assets/delete.png";
 import commentIcon from "../assets/comment.svg";
 import likeIcon from "../assets/thumbsup.png";
 import defaultProfilePic from "../assets/default-picture.png";
-import guidestyles from "./styleguide.module.css";
+import styles from "./styleguide.module.css";
+import "../block_posts.css";
 
 /* This will render a single post, with all of the options like comments, delete, tags, etc. 
   
@@ -335,11 +336,10 @@ const showEdit = () => {
   return (
     <div key={post.id} className={[type, "postbody"].join(" ")}>
       <div className="deletePost">
-        <img 
-          src={profilePic} 
-          alt="Profile" 
-          className="profile-pic" 
-        />
+        <img
+          src={profilePic}
+          alt="Profile"
+          className="profile-pic" />
         <span className="post-author">{username}</span> <span className="post-date">({formattedDate})</span> {showDelete()} {showEdit()}
       </div>
       <br />
@@ -350,11 +350,10 @@ const showEdit = () => {
             value={editedContent}
             onChange={(e) => setEditedContent(e.target.value)}
             rows="3"
-            className="edit-textarea"
-          />
-          <button 
-            onClick={editPost} 
-            className="save-btn" 
+            className="edit-textarea" />
+          <button
+            onClick={editPost}
+            className="save-btn"
             disabled={editedContent === post.content} // Disable if no changes
           >
             Save
@@ -366,7 +365,8 @@ const showEdit = () => {
         <p>{post.content}</p>
       )}
       {commentDisplay()}
+      <button className={styles.badButton} id="block-post">Block Post</button>
     </div>
-  );
+      );
 }
 export default Post;
