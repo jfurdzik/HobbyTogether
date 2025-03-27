@@ -21,6 +21,9 @@ import { ProfilePageJohn } from "./pages/profiles/John/index";
 import { ProfilePageMirna } from "./pages/profiles/Mirna/index";
 import {ProfileTeams} from "./Component/Team"
 import DeleteConfirmationPg from "./Component/DeleteConfirmationPg";
+import {StyleGuide} from "./Component/StyleGuide";
+import {Explore} from "./Component/Explore";
+
 
 
 // App.jsx is the starting point for the application.  This is the component called by index, which will be rendered when
@@ -44,6 +47,7 @@ function App() {
   const [openModal, setOpenModal] = useState(false);
   const [refreshPosts, setRefreshPosts] = useState(false);
 
+
   // basic logout function, removes token and user id from session storage
   const logout = (e) => {
     e.preventDefault();
@@ -51,7 +55,7 @@ function App() {
     sessionStorage.removeItem("user");
     setLoggedIn(false);
     // reloads the window, so we get back to the login form
-    window.location.reload();
+    window.location.href = "/";
   };
 
   //const login = (e) => {
@@ -73,11 +77,17 @@ function App() {
     console.log(openModal);
   };
 
+
   useEffect(() => {
+    const token = sessionStorage.getItem("token");
+    if (token) {
+      setLoggedIn(true);
+    }
+  
     socket.on("connect", () => {
-      console.log("Connected to HCI socket server")
-    })
-  }, [])
+      console.log("Connected to HCI socket server");
+    });
+  }, []);
 
   return (
     // the app is wrapped in a router component, that will render the
@@ -138,6 +148,8 @@ function App() {
               <Route path="/mirna_ahmed" element={<ProfilePageMirna />} />
               <Route path="/team" element={<ProfileTeams />} />
               <Route path="/delete_confirmation" element={<DeleteConfirmationPg />} />
+              <Route path="/styleguide" element = {<StyleGuide />}/>
+              <Route path="/explore" element = {<Explore />}/>
             </Routes>
           </div>
         </header>

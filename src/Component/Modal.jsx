@@ -1,6 +1,7 @@
 import React from 'react';
 import "../App.css";
 import PropTypes from 'prop-types';
+import guidestyles from "./styleguide.module.css";
 
 // This component is an example of a modal dialog.  The content can be swapped out for different uses, and
 // should be passed in from the parent class.

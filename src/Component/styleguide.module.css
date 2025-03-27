@@ -1,0 +1,206 @@
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&display=swap');
+
+.fira {
+  font-family: 'Fira Code', serif;
+}
+
+/* Button Styles */
+.accentButton, .goodButton, .neutralButton, .badButton, .inactiveButton {
+  font-family: "Fira Code", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+  border-radius: 100px;
+  cursor: pointer;
+  box-shadow: 2px 2px 2px dimgray;
+  padding: 1vh;
+  margin-right: 2vw;
+}
+
+.accentButton {
+  font-size: 3vmin;
+  color: white;
+  background-color: #4A4E69;
+  padding-left: 4vw;
+  padding-right: 4vw;
+}
+
+.accentButton:hover {
+  background-color: #393c51;
+  box-shadow: 2px 2px 5px dimgray;
+}
+
+.goodButton {
+  font-size: 3.5vmin;
+  color: white;
+  background-color: #28A745;
+  padding-left: 5vw;
+  padding-right: 5vw;
+}
+
+.goodButton:hover {
+  background-color: #218738;
+  box-shadow: 2px 2px 5px dimgray;
+}
+
+.neutralButton {
+  font-size: 3.5vmin;
+  color: #232323;
+  background-color: #b5b5b5;
+  padding-left: 6vw;
+  padding-right: 6vw;
+}
+
+.neutralButton:hover {
+  background-color: #919191;
+  box-shadow: 2px 2px 5px dimgray;
+}
+
+.badButton {
+  font-size: 3.5vmin;
+  color: white;
+  background-color: #DC3545;
+  padding-left: 5.5vw;
+  padding-right: 5.5vw;
+}
+
+.badButton:hover {
+  background-color: #c32e3c;
+  box-shadow: 2px 2px 5px dimgray;
+}
+
+.inactiveButton {
+  font-size: 3.5vmin;
+  color: #787878;
+  background-color: #aaaaaa;
+  margin-right: 2vw;
+  padding-left: 3vw;
+  padding-right: 3vw;
+}
+
+/* Text Field */
+.textField {
+  font-family: "Fira Code", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+  font-size: large;
+  color: #151515;
+  background-color: #9d9dae;
+  border-radius: 10px;
+  padding: 5px 10px;
+  width: 100%; /* Make text field responsive */
+}
+
+/* Popup Container */
+.container {
+  position: relative;
+  left: 10%;
+  display: inline-block;
+}
+
+.popup-trigger {
+  cursor: pointer;
+  background-color: transparent;
+  height: 4vh;
+  width: 2vw;
+}
+
+.popup {
+  position: absolute;
+  bottom: 100%;
+  background-color: #202020;
+  color: #bcbcbc;
+  padding: 2vmin;
+  border-radius: 5px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  width: 20vw;
+  height: 5vh;
+  text-align: center;
+  z-index: 100;
+  font-size: 2vmin;
+  opacity: 90%;
+}
+
+/* ✅ Success & Error Message Styling */
+.update-message {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.2);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease-in-out, visibility 0.5s ease-in-out;
+}
+
+/* ✅ Show the message */
+.update-message.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.update-message.success {
+  background-color: #28a745; /* Green */
+}
+
+.update-message.error {
+  background-color: #dc3545; /* Red */
+}
+
+/* Responsive Design: For screens with width less than or equal to 768px */
+@media (max-width: 768px) {
+  .accentButton, .goodButton, .neutralButton, .badButton, .inactiveButton {
+    font-size: 4vmin; /* Adjust button font size for mobile */
+    padding: 2vh 4vw; /* Adjust padding for better fit */
+    margin-right: 5vw; /* Reduce right margin on mobile */
+  }
+
+  .textField {
+    font-size: 1.2rem; /* Adjust text field font size for mobile */
+    padding: 8px; /* Reduce padding */
+  }
+
+  .popup {
+    width: 70vw; /* Adjust popup width for mobile */
+    font-size: 3vmin; /* Adjust font size */
+    padding: 5vmin; /* More padding for small screens */
+  }
+
+  .container {
+    left: 5%; /* Adjust positioning */
+  }
+
+  /* Success & Error Message */
+  .update-message {
+    font-size: 14px; /* Smaller font size for mobile */
+    padding: 10px 16px;
+  }
+}
+
+/* For screens with width less than or equal to 480px */
+@media (max-width: 480px) {
+  .accentButton, .goodButton, .neutralButton, .badButton, .inactiveButton {
+    font-size: 5vmin; /* Smaller font for very small screens */
+    padding: 3vh 6vw; /* Further adjusted padding */
+  }
+
+  .textField {
+    font-size: 1rem; /* Make text fields smaller */
+    padding: 7px 10px;
+  }
+
+  .popup {
+    width: 85vw; /* Even wider for very small screens */
+    font-size: 4vmin;
+    padding: 6vmin;
+  }
+
+  .update-message {
+    font-size: 12px; /* Further reduce message font size */
+    padding: 8px 12px;
+  }
+}

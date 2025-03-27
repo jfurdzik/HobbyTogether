@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import "../App.css";
+import guidestyles from "./styleguide.module.css";
 
 const PromiseComponent = () => {
   // Promise function

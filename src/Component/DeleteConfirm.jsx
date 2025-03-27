@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from "react";
+import guidestyles from "./styleguide.module.css";
+import "../delete.css";
 
 function DeleteConfirm({children, onClick}) {
   

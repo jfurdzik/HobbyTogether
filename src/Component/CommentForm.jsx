@@ -1,5 +1,7 @@
 import React, { useState } from "react";
+import styles from "./comment.css";
 import {margin} from "@mui/system";
+import guidestyles from "./styleguide.module.css";
 
 // CommentForm is a functional component that takes parent, loadPosts, and loadComments as props
 const CommentForm = ({
@@ -66,7 +68,7 @@ const CommentForm = ({
         </label>
         <br />
 
-        <input type="submit" value="Comment" style={{backgroundColor: '#4A4E69', height: '5vh', width: '7vw', borderRadius: '100px', color: 'white', fontFamily: 'Fira Code', borderColor: "black", boxShadow: "2px 2px 3px #383838"}}/>
+        <input type="submit" value="Comment"  className="comment-button"/>
         <br />
         {postMessage}
       </form>

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import FriendForm from "./FriendForm";
 import FriendList from "./FriendList";
 import { useNavigate } from "react-router-dom";
+import guidestyles from "./styleguide.module.css";
 
 const Friends = () => {
   const [connections, setConnections] = useState([]);
