@@ -23,6 +23,7 @@ import {ProfileTeams} from "./Component/Team"
 import DeleteConfirmationPg from "./Component/DeleteConfirmationPg";
 import {StyleGuide} from "./Component/StyleGuide";
 import {Explore} from "./Component/Explore";
+import { CreateCommunity } from "./Component/CreateCommunity";
 
 
 
@@ -150,6 +151,7 @@ function App() {
               <Route path="/delete_confirmation" element={<DeleteConfirmationPg />} />
               <Route path="/styleguide" element = {<StyleGuide />}/>
               <Route path="/explore" element = {<Explore />}/>
+              <Route path="/create-community" element = {<CreateCommunity />}/>
             </Routes>
           </div>
         </header>
