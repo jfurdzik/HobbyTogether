@@ -26,8 +26,8 @@ export const CreateCommunity = () => {
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const fileInputRef = useRef(null);
   
-  
   const [communityName, setCommunityName] = useState("");
+  const [communityDescription, setCommunityDescription] = useState("");
   const [thumbnail, setThumbnail] = useState(null);
   const [thumbnailPreview, setThumbnailPreview] = useState(null);
   const [nameError, setNameError] = useState("");
@@ -59,7 +59,6 @@ export const CreateCommunity = () => {
   };
   
   const handleSubmit = async () => {
-    
     if (!communityName.trim()) {
       setNameError("Community name is required");
       return;
@@ -68,19 +67,15 @@ export const CreateCommunity = () => {
     setLoading(true);
     setError(null);
     
-    
     const communityId = `custom-${Date.now()}`;
-    
-    
     const imageUrl = thumbnailPreview || defaultCommunityImage;
-    
     
     const newCommunity = {
       id: communityId,
       name: communityName.trim(),
-      imageUrl: imageUrl
+      imageUrl: imageUrl,
+      description: communityDescription.trim() || `This is the ${communityName.trim()} community page.`
     };
-    
     
     const token = sessionStorage.getItem("token");
     const userID = sessionStorage.getItem("user");
@@ -88,14 +83,14 @@ export const CreateCommunity = () => {
     
     if (token && userID) {
       try {
-        
         const postData = {
           authorID: parseInt(userID),
           content: communityName.trim(),
           attributes: {
             type: "community",
             imageUrl: imageUrl,
-            communityId: communityId
+            communityId: communityId,
+            description: communityDescription.trim() || `This is the ${communityName.trim()} community page.`
           }
         };
         
@@ -111,13 +106,9 @@ export const CreateCommunity = () => {
         
         if (response.ok) {
           const serverResponse = await response.json();
-          console.log("Community created on server successfully:", serverResponse);
-          
-         
           newCommunity.serverId = serverResponse.id;
           serverSaveSuccessful = true;
         } else {
-          console.error("Failed to create community on server:", await response.text());
           throw new Error("Server save failed");
         }
       } catch (err) {
@@ -125,12 +116,9 @@ export const CreateCommunity = () => {
       }
     }
     
-    
     try {
-      
       const existingCommunitiesStr = localStorage.getItem("customCommunities");
       const existingCommunities = existingCommunitiesStr ? JSON.parse(existingCommunitiesStr) : [];
-      
       
       if (existingCommunities.some(c => c.name === newCommunity.name)) {
         setError("A community with this name already exists");
@@ -138,18 +126,9 @@ export const CreateCommunity = () => {
         return;
       }
       
-     
       const updatedCommunities = [...existingCommunities, newCommunity];
       localStorage.setItem("customCommunities", JSON.stringify(updatedCommunities));
-      
-      
       sessionStorage.setItem("customCommunities", JSON.stringify(updatedCommunities));
-      
-      if (serverSaveSuccessful) {
-        console.log("Community saved both locally and on server");
-      } else {
-        console.log("Community saved locally only");
-      }
     } catch (e) {
       console.error("Error saving to local storage:", e);
       
@@ -199,11 +178,10 @@ export const CreateCommunity = () => {
         >
           Create New Community
         </Typography>
-        <Box sx={{ width: "40px" }} /> 
+        <Box sx={{ width: "40px" }} />
       </Box>
       
       <Divider sx={{ width: "100%", marginBottom: "20px" }} />
-      
       
       {error && (
         <Alert 
@@ -231,7 +209,6 @@ export const CreateCommunity = () => {
             gap: "20px" 
           }}
         >
-        
           <Box 
             sx={{ 
               position: "relative",
@@ -300,7 +277,6 @@ export const CreateCommunity = () => {
             />
           </Box>
           
-     
           <TextField
             label="Community Name"
             variant="outlined"
@@ -316,10 +292,22 @@ export const CreateCommunity = () => {
             disabled={loading}
           />
           
+          <TextField
+            label="Community Description"
+            variant="outlined"
+            fullWidth
+            multiline
+            rows={4}
+            value={communityDescription}
+            onChange={(e) => setCommunityDescription(e.target.value)}
+            placeholder="Add a description for your community... (optional)"
+            sx={{ marginBottom: "10px" }}
+            disabled={loading}
+          />
+          
           <Typography variant="body2" color="text.secondary" sx={{ alignSelf: "flex-start" }}>
             {thumbnailPreview ? "Thumbnail uploaded" : "A default thumbnail will be used if none is uploaded"}
           </Typography>
-          
           
           <Box 
             sx={{ 
