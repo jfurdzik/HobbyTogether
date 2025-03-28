@@ -22,6 +22,8 @@ import { ProfilePageMirna } from "./pages/profiles/Mirna/index";
 import {ProfileTeams} from "./Component/Team"
 import DeleteConfirmationPg from "./Component/DeleteConfirmationPg";
 import {StyleGuide} from "./Component/StyleGuide";
+import {Explore} from "./Component/Explore";
+import { CreateCommunity } from "./Component/CreateCommunity";
 
 
 
@@ -46,6 +48,7 @@ function App() {
   const [openModal, setOpenModal] = useState(false);
   const [refreshPosts, setRefreshPosts] = useState(false);
 
+
   // basic logout function, removes token and user id from session storage
   const logout = (e) => {
     e.preventDefault();
@@ -53,7 +56,7 @@ function App() {
     sessionStorage.removeItem("user");
     setLoggedIn(false);
     // reloads the window, so we get back to the login form
-    window.location.reload();
+    window.location.href = "/";
   };
 
   //const login = (e) => {
@@ -147,6 +150,8 @@ function App() {
               <Route path="/team" element={<ProfileTeams />} />
               <Route path="/delete_confirmation" element={<DeleteConfirmationPg />} />
               <Route path="/styleguide" element = {<StyleGuide />}/>
+              <Route path="/explore" element = {<Explore />}/>
+              <Route path="/create-community" element = {<CreateCommunity />}/>
             </Routes>
           </div>
         </header>

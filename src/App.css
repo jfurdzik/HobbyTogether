@@ -1,7 +1,5 @@
 /* For gods sake, please replace this with styles that are less horrifying than these */
 /*test changes*/
-
-
 .App {
   text-align: center;
 }
@@ -20,17 +18,20 @@
   font-size: calc(10px + 2vmin);
   color: rgb(0, 0, 0);
 }
-.edit-btn {
-  background-color: #C350DA; /* Blue color */
-  color: white;
-  border: none;
-  padding: 8px 12px;
+.edit-btn, .save-btn, .cancel-btn {
   font-size: 14px;
   font-weight: bold;
   border-radius: 5px;
   cursor: pointer;
   transition: background-color 0.3s ease, transform 0.2s ease;
   margin-left: 10px;
+}
+
+.edit-btn {
+  background-color: #C350DA; /* Blue color */
+  color: white;
+  border: none;
+  padding: 8px 12px;
 }
 
 .edit-btn:hover {
@@ -48,12 +49,6 @@
   color: white;
   border: none;
   padding: 8px 14px;
-  font-size: 14px;
-  font-weight: bold;
-  border-radius: 5px;
-  cursor: pointer;
-  transition: background-color 0.3s ease, transform 0.2s ease;
-  margin-left: 10px;
 }
 
 .save-btn:hover {
@@ -71,12 +66,6 @@
   color: white;
   border: none;
   padding: 8px 14px;
-  font-size: 14px;
-  font-weight: bold;
-  border-radius: 5px;
-  cursor: pointer;
-  transition: background-color 0.3s ease, transform 0.2s ease;
-  margin-left: 10px;
 }
 
 .cancel-btn:hover {
@@ -89,6 +78,23 @@
   transform: scale(0.95);
 }
 
+@media (max-width: 768px) {
+  .edit-btn, .save-btn, .cancel-btn {
+    font-size: 12px; /* Reduce font size for tablets */
+    padding: 8px 12px; /* Adjust padding for smaller screens */
+  }
+}
+
+@media (max-width: 480px) {
+  .edit-btn, .save-btn, .cancel-btn {
+    font-size: 10px; /* Further reduce font size for mobile */
+    padding: 6px 10px; /* Further reduce padding */
+    margin-left: 0; /* Remove left margin for mobile */
+    width: 100%; /* Make buttons full-width */
+    box-sizing: border-box; /* Prevent overflow */
+    margin-bottom: 10px; /* Space between buttons */
+  }
+}
 
 .upload-label {
   display: flex; /* Allows label to have width and height */
@@ -134,7 +140,6 @@
   display: none; /* Hide the actual input element */
 }
 
-/* ✅ Success & Error Message Styling */
 .update-message {
   position: fixed;
   top: 20px;
@@ -149,6 +154,7 @@
   opacity: 0; /* Initially hidden */
   visibility: hidden; /* Avoid taking up space */
   transition: opacity 0.5s ease-in-out, visibility 0.5s ease-in-out;
+  width: auto; /* Adjust width automatically */
 }
 
 /* ✅ Show the message */
@@ -156,6 +162,7 @@
   opacity: 1;
   visibility: visible;
 }
+
 /* ✅ Success Message */
 .update-message.success {
   background-color: #28a745; /* Green */
@@ -173,7 +180,6 @@
   80% { opacity: 1; transform: translateY(0); }
   100% { opacity: 0; transform: translateY(-10px); }
 }
-
 
 /* Green Success Overlay */
 .success-overlay {
@@ -193,6 +199,30 @@
   z-index: 1000;
 }
 
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .update-message {
+    font-size: 14px; /* Slightly smaller font size for tablets */
+    padding: 10px 16px; /* Reduce padding for smaller screens */
+  }
+
+  .success-overlay {
+    font-size: 1.5rem; /* Slightly smaller font size for tablets */
+  }
+}
+
+@media (max-width: 480px) {
+  .update-message {
+    font-size: 12px; /* Smaller font size for mobile */
+    padding: 8px 14px; /* Smaller padding on mobile */
+    width: 90%; /* Make the message width adjust to mobile screens */
+  }
+
+  .success-overlay {
+    font-size: 1.2rem; /* Even smaller font size for mobile */
+  }
+}
+
 /* General container setup */
 .profile-container {
   display: flex;
@@ -208,6 +238,90 @@
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
+@media (max-width: 468px) {
+  .profile-container {
+    flex-direction: column;
+    align-items: center;
+    padding: 8px;
+    gap: 8px;
+    width: 100%;
+    border-radius: 0; /* Removes rounded corners to fit smaller screens */
+    box-shadow: none; /* Removes shadow for a cleaner mobile look */
+  }
+
+  .profile-picture img {
+    width: 150px; /* Smaller profile picture */
+    height: 150px;
+    border-width: 2px; /* Thinner border */
+    margin-left: 15px;
+  }
+
+  .profile-info {
+    display: none; /* Hide text profile info for more space */
+  }
+
+  .profile-bio {
+    font-size: 14px; /* Reduce font size */
+    text-align: center;
+  }
+
+  .profile-form {
+    width: 95%; /* Ensures form doesn't touch edges */
+    padding: 15px;
+    box-shadow: none; /* Remove shadow for better mobile experience */
+  }
+
+  .profile-form input[type="text"],
+  .profile-form input[type="file"],
+  .profile-form textarea {
+    font-size: 12px; /* Smaller text for mobile */
+    padding: 8px; /* Adjust padding */
+  }
+
+  .profile-form textarea {
+    height: 100px; /* Reduce height */
+  }
+
+  .submit-container {
+    text-align: center; /* Center align the submit button */
+  }
+
+  .submit-container input[type="submit"] {
+    font-size: 12px; /* Smaller font */
+    padding: 8px 12px; /* Adjust padding */
+    border-radius: 10px; /* Less rounded */
+  }
+}
+/* Common button styles */
+/* Small Submit Button */
+.submit-container input[type="submit"] {
+  font-family: "Fira Code", serif;
+  font-size: 5px; /* Reduced font size */
+  font-weight: bold;
+  color: white;
+  background-color: #4A4E69;
+  border-radius: 15px; /* Smaller radius for a more compact look */
+  cursor: pointer;
+  padding: 5px 15px; /* Reduced padding */
+  border: none;
+  width: auto; /* Remove width of 100% */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Hover effect for the small button */
+.submit-container input[type="submit"]:hover {
+  background-color: #393c51;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* Disabled button */
+.submit-container input[type="submit"]:disabled {
+  background-color: #aaaaaa;
+  color: #888;
+  cursor: not-allowed;
+  box-shadow: none;
+}
 
 @media (max-width: 768px) {
   .profile-container {
@@ -215,6 +329,7 @@
     align-items: center;
     padding: 10px;
     gap: 10px;
+    margin-left: 20px;
   }
 
   .profile-picture {
@@ -223,6 +338,8 @@
 
   .profile-form {
     width: 100%; /* Full width on smaller screens */
+    margin-left: 20px;
+ 
   }
 
   .profile-form input[type="text"],
@@ -530,12 +647,41 @@
   outline:none;
 }
 
-.submitbutton{
+.submitbutton {
   background-color: #4A4E69;
-  margin:10px;
+  margin: 10px;
   border-radius: 5px;
   color: white;
+  padding: 12px 20px; /* Default padding */
+  font-size: 16px; /* Default font size */
+  width: auto; /* Ensure button takes only necessary width */
+  text-align: center;
+  display: inline-block;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
 }
+
+.submitbutton:hover {
+  background-color: #3a3e55; /* Darker shade on hover */
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .submitbutton {
+    padding: 10px 18px; /* Slightly reduced padding for tablets */
+    font-size: 14px; /* Smaller font size for tablets */
+  }
+}
+
+@media (max-width: 480px) {
+  .submitbutton {
+    padding: 8px 16px; /* Reduced padding for mobile */
+    font-size: 12px; /* Smaller font size for mobile */
+    width: 100%; /* Make the button full-width on mobile */
+    box-sizing: border-box; /* Prevent overflow */
+  }
+}
+
 
 .no-suggestions {
   color: #999;
@@ -696,55 +842,55 @@
   border-style: solid;
 }
 
-.sidenav{
-  /* need to specify some position other than static, so height can apply.
-     Fixed works since it will stay fixed to the side - 0 from both left and top. */
-  position:fixed;
-  left:0px;
-  top:0px;
-  height:100%;
-  width: 120px;
+/* Side Navigation styling */
+.sidenav {
+  position: fixed;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 120px; /* Default width for larger screens */
   overflow: scroll;
-  /* internally to this container, we want to use flex positioning of the menu elements */
-  display:flex;
+  display: flex;
   z-index: 100;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
   background-color: #4A4E69;
   transition: width 0.3s ease-in-out;
+  padding-top: 40px; /* Adds space for top menu */
 }
 
-
-.sidenav ul{
-   list-style-type: none;
-   padding:5px;
-   margin:0px;
-   margin-top: 40px;
+/* Side Navigation list styling */
+.sidenav ul {
+  list-style-type: none;
+  padding: 5px;
+  margin: 0;
+  margin-top: 40px;
 }
 
+/* Side Navigation icon styling */
 .sidenav-icon {
   width: 40px;
   height: 40px;
-
   margin-bottom: 15px;
   cursor: pointer;
   transition: transform 0.2s ease-in-out, background-color 0.3s ease;
 }
 
-/* Hover effect */
+/* Hover effect on icons */
 .sidenav-icon:hover {
   background-color: #4A4E69; /* Light overlay effect */
   transform: scale(1.1); /* Slightly enlarges the icon */
 }
 
-/* Active (click) effect */
+/* Active effect on click */
 .sidenav-icon:active {
   background-color: rgba(255, 255, 255, 0.4); /* Darker overlay when clicked */
   transform: scale(0.9); /* Shrinks slightly to simulate a press effect */
   margin-bottom: 5px;
-  display: block;
 }
+
+/* Side Navigation list item styling */
 .sidenav li {
   display: flex;
   flex-direction: column;
@@ -754,6 +900,38 @@
   font-size: 18px;
   margin-bottom: 15px;
   width: 100%;
+}
+
+@media (max-width: 500px) {
+  .sidenav {
+    width: 120px;
+    display: none; /* Default hidden */
+  }
+  .sidenav.show {
+    display: flex; /* Show when toggled */
+  }
+  .sidenav.hide {
+    display: none;
+  }
+
+  /* Toggle Button */
+  .toggle-btn {
+    position: fixed;
+    top: 20px;
+    left: 10px;
+    background-color: #4A4E69;
+    color: white;
+    border: none;
+    cursor: pointer;
+    padding: 10px;
+    border-radius: 5px;
+    z-index: 200;
+    transition: all 0.3s ease;
+  }
+
+  .toggle-btn:hover {
+    background-color: #3A3E59;
+  }
 }
 
 
@@ -930,6 +1108,7 @@
   justify-content: center;
   align-items: center;
   height: 100vh;
+  padding: 20px;
 }
 
 .login-wrapper {
@@ -938,13 +1117,15 @@
   align-items: center;
   max-width: 800px;
   margin: auto;
-  background: #f5f5f5;
   padding: 30px;
   border-radius: 15px;
-  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+  box-shadow: 0.5vmin 0.5vmin 2vmin #cccccc;
+  background-color: #e8e8e8;
+  width: 100%;
 }
 
-.login-section {
+.login-section,
+.signup-section {
   flex: 1;
   text-align: center;
   display: flex;
@@ -953,8 +1134,6 @@
 }
 
 .signup-section {
-  flex: 1;
-  text-align: center;
   margin-left: 50px; /* Moves 'New to ALT-F4?' further to the right */
 }
 
@@ -997,7 +1176,7 @@
   border: none;
   border-radius: 10px;
   cursor: pointer;
-  transition: background 0.3s ease;
+  transition: 0.3s ease;
   width: 100%;
   text-align: center;
   margin-top: 10px;
@@ -1015,6 +1194,61 @@
   cursor: pointer;
 }
 
+@media (max-width: 1068px) {
+  .login-wrapper {
+    flex-direction: column;
+    padding: 20px;
+    margin-left: 90px;
+  }
+
+  .signup-section {
+    margin-left: 0; /* Removes the margin to make it fit better on small screens */
+    margin-top: 20px;
+  }
+
+  .login-title, .new-user-title {
+    font-size: 18px;
+  }
+
+  .login-input {
+    width: 80%; /* Reduce input field width on smaller screens */
+  }
+
+  .login-button, .signup-button {
+    font-size: 16px;
+    width: 80%; /* Reduce button width on smaller screens */
+  }
+
+  .forgot-password {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-wrapper {
+    padding: 20px;
+    margin-left: 60px;
+  }
+
+  .login-title, .new-user-title {
+    font-size: 16px;
+  }
+
+  .login-input {
+    font-size: 14px;
+    padding: 10px;
+  }
+
+  .login-button, .signup-button {
+    font-size: 14px;
+    padding: 10px;
+  }
+
+  .forgot-password {
+    font-size: 10px;
+  }
+}
+
 .error-message {
   color: red;
   font-size: 14px;
@@ -1022,8 +1256,26 @@
   padding: 10px;
   border-radius: 5px;
   margin-bottom: 15px;
+  width: 100%; /* Ensures the error message takes up full width */
+  box-sizing: border-box; /* Prevents padding from affecting the width */
 }
-=======
+
+@media (max-width: 768px) {
+  .error-message {
+    font-size: 12px; /* Smaller font size on tablets */
+    padding: 8px; /* Reduce padding on smaller screens */
+  }
+}
+
+
+@media (max-width: 480px) {
+  .error-message {
+    font-size: 10px; /* Even smaller font size on mobile */
+    padding: 6px; /* Even smaller padding */
+    margin-bottom: 10px; /* Reduce bottom margin for small screens */
+  }
+}
+
 #delete-button {
   color: white;
   width: 200px;
@@ -1157,6 +1409,11 @@
   border-radius: 10px;
   margin-top: 10px;
 }
+
+.comments .postbody {
+  width: 100%;
+  margin-left: 15px;
+}
 .postbody {
   background-color: #2d2f4a;
   color: #ffffff;
@@ -1198,7 +1455,8 @@
   font-size: 14px;
   font-weight: bold;
   color: #ff4d4d;
-}/* 🌟 General Page Styling */
+}
+/* 🌟 General Page Styling */
 body {
   font-family: "Arial", sans-serif;
   background-color: #f4f4f4;
@@ -1221,6 +1479,8 @@ body {
   max-width: 600px;
   box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
   transition: transform 0.2s ease-in-out;
+  box-sizing: border-box;
+  word-break: break-word;
 }
 
 .postbody:hover {
@@ -1234,6 +1494,24 @@ body {
 
 .postbody p {
   color: white !important;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+  max-width: 100%;
+  margin: 0;
+  padding: 8px 0;
+}
+.postbody a {
+  word-break: break-all;
+}
+
+
+.edit-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  word-wrap: break-word;
+  resize: vertical;
+  min-height: 80px;
 }
 
 .post-created {

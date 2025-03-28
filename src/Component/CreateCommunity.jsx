@@ -1,0 +1,578 @@
+import React, { useState, useRef, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { 
+  Box, 
+  TextField, 
+  Button, 
+  Typography, 
+  IconButton, 
+  Card, 
+  CardMedia, 
+  Divider,
+  useMediaQuery,
+  useTheme,
+  CircularProgress,
+  Alert,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions
+} from "@mui/material";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import PhotoCameraIcon from "@mui/icons-material/PhotoCamera";
+import CloseIcon from "@mui/icons-material/Close";
+import DeleteIcon from "@mui/icons-material/Delete";
+import styles from "./styleguide.module.css";
+import defaultCommunityImage from "./images/defaultCommunity.png";
+
+export const CreateCommunity = () => {
+  const navigate = useNavigate();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const fileInputRef = useRef(null);
+  const location = useLocation();
+  const isEditMode = location.state?.editMode === true;
+  const communityToEdit = location.state?.community || null;
+  
+  const [communityName, setCommunityName] = useState("");
+  const [communityDescription, setCommunityDescription] = useState("");
+  const [thumbnail, setThumbnail] = useState(null);
+  const [thumbnailPreview, setThumbnailPreview] = useState(null);
+  const [nameError, setNameError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  
+  useEffect(() => {
+    if (isEditMode && communityToEdit) {
+      setCommunityName(communityToEdit.name || "");
+      setCommunityDescription(communityToEdit.description || "");
+      if (communityToEdit.imageUrl && communityToEdit.imageUrl !== defaultCommunityImage) {
+        setThumbnailPreview(communityToEdit.imageUrl);
+      }
+    }
+  }, [isEditMode, communityToEdit]);
+  
+  const handleBack = () => {
+    navigate(-1);
+  };
+  
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setThumbnail(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setThumbnailPreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+  
+  const handleRemoveImage = () => {
+    setThumbnail(null);
+    setThumbnailPreview(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+  
+  const handleSubmit = async () => {
+    if (!communityName.trim()) {
+      setNameError("Community name is required");
+      return;
+    }
+    
+    setLoading(true);
+    setError(null);
+    
+    const token = sessionStorage.getItem("token");
+    const userID = sessionStorage.getItem("user");
+    if (isEditMode && communityToEdit) {
+      await updateCommunity(token, userID);
+    } else {
+      await createNewCommunity(token, userID);
+    }
+    
+    setLoading(false);
+    navigate("/community");
+  };
+  
+  const createNewCommunity = async (token, userID) => {
+    const communityId = `custom-${Date.now()}`;
+    const imageUrl = thumbnailPreview || defaultCommunityImage;
+    
+    const newCommunity = {
+      id: communityId,
+      name: communityName.trim(),
+      imageUrl: imageUrl,
+      description: communityDescription.trim() || `This is the ${communityName.trim()} community page.`,
+      creatorID: userID 
+    };
+    
+    let serverSaveSuccessful = false;
+    
+    if (token && userID) {
+      try {
+        const postData = {
+          authorID: parseInt(userID),
+          content: communityName.trim(),
+          attributes: {
+            type: "community",
+            imageUrl: imageUrl,
+            communityId: communityId,
+            description: communityDescription.trim() || `This is the ${communityName.trim()} community page.`,
+            creatorID: userID 
+          }
+        };
+        
+        const apiUrl = "https://webdev.cse.buffalo.edu/hci/api/api/altf4/posts";
+        const response = await fetch(apiUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+          },
+          body: JSON.stringify(postData)
+        });
+        
+        if (response.ok) {
+          const serverResponse = await response.json();
+          newCommunity.serverId = serverResponse.id;
+          serverSaveSuccessful = true;
+        } else {
+          throw new Error("Server save failed");
+        }
+      } catch (err) {
+        console.error("Error saving to server, falling back to local only:", err);
+      }
+    }
+    
+    try {
+      const existingCommunitiesStr = localStorage.getItem("customCommunities");
+      const existingCommunities = existingCommunitiesStr ? JSON.parse(existingCommunitiesStr) : [];
+      
+      if (existingCommunities.some(c => c.name === newCommunity.name)) {
+        setError("A community with this name already exists");
+        setLoading(false);
+        return;
+      }
+      
+      const updatedCommunities = [...existingCommunities, newCommunity];
+      localStorage.setItem("customCommunities", JSON.stringify(updatedCommunities));
+      sessionStorage.setItem("customCommunities", JSON.stringify(updatedCommunities));
+    } catch (e) {
+      console.error("Error saving to local storage:", e);
+      
+      if (!serverSaveSuccessful) {
+        setError("Failed to save community. Please try again.");
+        setLoading(false);
+        return;
+      }
+    }
+  };
+  
+  const updateCommunity = async (token, userID) => {
+    if (!communityToEdit) return;
+    
+    const imageUrl = thumbnailPreview || defaultCommunityImage;
+    
+    const updatedCommunity = {
+      ...communityToEdit,
+      name: communityName.trim(),
+      imageUrl: imageUrl,
+      description: communityDescription.trim() || `This is the ${communityName.trim()} community page.`
+    };
+    
+    if (token && userID && communityToEdit.serverId) {
+      try {
+        const postData = {
+          content: communityName.trim(),
+          attributes: {
+            type: "community",
+            imageUrl: imageUrl,
+            communityId: communityToEdit.id,
+            description: communityDescription.trim() || `This is the ${communityName.trim()} community page.`,
+            creatorID: communityToEdit.creatorID || userID
+          }
+        };
+        
+        const apiUrl = `https://webdev.cse.buffalo.edu/hci/api/api/altf4/posts/${communityToEdit.serverId}`;
+        const response = await fetch(apiUrl, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+          },
+          body: JSON.stringify(postData)
+        });
+        
+        if (!response.ok) {
+          console.error("Server update failed:", response.status);
+        }
+      } catch (err) {
+        console.error("Error updating community on server:", err);
+      }
+    }
+    
+    try {
+      const existingCommunitiesStr = localStorage.getItem("customCommunities");
+      const existingCommunities = existingCommunitiesStr ? JSON.parse(existingCommunitiesStr) : [];
+      
+      const updatedCommunities = existingCommunities.map(community => {
+        if (community.id === communityToEdit.id) {
+          return updatedCommunity;
+        }
+        return community;
+      });
+      
+      localStorage.setItem("customCommunities", JSON.stringify(updatedCommunities));
+      sessionStorage.setItem("customCommunities", JSON.stringify(updatedCommunities));
+    } catch (e) {
+      console.error("Error updating community in local storage:", e);
+      setError("Failed to update community. Please try again.");
+      setLoading(false);
+      return;
+    }
+  };
+  
+  const handleDeleteCommunity = () => {
+    setDeleteDialogOpen(true);
+  };
+  
+  const confirmDeleteCommunity = async () => {
+    if (!communityToEdit) return;
+    
+    setDeleteLoading(true);
+    
+    const token = sessionStorage.getItem("token");
+    const userID = sessionStorage.getItem("user");
+    
+    if (token && userID && communityToEdit.serverId) {
+      try {
+        const apiUrl = `https://webdev.cse.buffalo.edu/hci/api/api/altf4/posts/${communityToEdit.serverId}`;
+        const response = await fetch(apiUrl, {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+          }
+        });
+        
+        if (!response.ok) {
+          console.error("Server delete failed:", response.status);
+        }
+      } catch (err) {
+        console.error("Error deleting community from server:", err);
+      }
+    }
+    
+    try {
+      const existingCommunitiesStr = localStorage.getItem("customCommunities");
+      const existingCommunities = existingCommunitiesStr ? JSON.parse(existingCommunitiesStr) : [];
+      
+      const updatedCommunities = existingCommunities.filter(community => 
+        community.id !== communityToEdit.id
+      );
+      
+      localStorage.setItem("customCommunities", JSON.stringify(updatedCommunities));
+      sessionStorage.setItem("customCommunities", JSON.stringify(updatedCommunities));
+      
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key && key.startsWith('selectedHobbies_')) {
+            const followedCommunitiesStr = localStorage.getItem(key);
+            if (followedCommunitiesStr) {
+              try {
+                const followedCommunities = JSON.parse(followedCommunitiesStr);
+                const filteredCommunities = followedCommunities.filter(name => 
+                  name.toLowerCase() !== communityToEdit.name.toLowerCase()
+                );
+                
+                if (followedCommunities.length !== filteredCommunities.length) {
+                  localStorage.setItem(key, JSON.stringify(filteredCommunities));
+                  if (sessionStorage.getItem(key)) {
+                    sessionStorage.setItem(key, JSON.stringify(filteredCommunities));
+                  }
+                  console.log(`Removed community from user's followed list: ${key}`);
+                }
+              } catch (e) {
+                console.error(`Error updating followed communities for ${key}:`, e);
+              }
+            }
+          }
+        }
+      } catch (e) {
+        console.error("Error updating followed communities:", e);
+      }
+    } catch (e) {
+      console.error("Error deleting community from local storage:", e);
+    }
+    
+    setDeleteLoading(false);
+    setDeleteDialogOpen(false);
+    
+    navigate("/community");
+  };
+  
+  const cancelDeleteCommunity = () => {
+    setDeleteDialogOpen(false);
+  };
+  
+  return (
+    <Box
+      sx={{
+        backgroundColor: "white",
+        minHeight: "100vh",
+        width: isMobile ? "100%" : "92%",
+        marginLeft: isMobile ? 0 : "120px",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        padding: isMobile ? "10px" : "20px",
+      }}
+    >
+      <Box
+        sx={{
+          width: "100%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          marginBottom: "20px",
+        }}
+      >
+        <IconButton onClick={handleBack} size={isMobile ? "small" : "medium"}>
+          <ArrowBackIcon />
+        </IconButton>
+        <Typography 
+          variant="h5" 
+          component="h1" 
+          sx={{ 
+            fontWeight: "bold",
+            fontSize: isMobile ? "1.2rem" : "1.5rem" 
+          }}
+        >
+          {isEditMode ? "Edit Community" : "Create New Community"}
+        </Typography>
+        <Box sx={{ width: "40px" }} />
+      </Box>
+      
+      <Divider sx={{ width: "100%", marginBottom: "20px" }} />
+      
+      {error && (
+        <Alert 
+          severity="error" 
+          sx={{ width: isMobile ? "100%" : "80%", maxWidth: "600px", mb: 2 }}
+        >
+          {error}
+        </Alert>
+      )}
+      
+      <Card 
+        sx={{ 
+          width: isMobile ? "100%" : "80%",
+          maxWidth: "600px",
+          padding: "20px",
+          boxShadow: "0 4px 8px rgba(0,0,0,0.1)",
+          borderRadius: "10px",
+        }}
+      >
+        <Box 
+          sx={{ 
+            display: "flex", 
+            flexDirection: "column", 
+            alignItems: "center",
+            gap: "20px" 
+          }}
+        >
+          <Box 
+            sx={{ 
+              position: "relative",
+              width: "150px",
+              height: "150px",
+              borderRadius: "10px",
+              overflow: "hidden",
+              border: "2px dashed #ccc",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+          >
+            {thumbnailPreview ? (
+              <>
+                <CardMedia
+                  component="img"
+                  image={thumbnailPreview}
+                  alt="Community thumbnail"
+                  sx={{ 
+                    width: "100%", 
+                    height: "100%", 
+                    objectFit: "cover" 
+                  }}
+                />
+                <IconButton
+                  sx={{
+                    position: "absolute",
+                    top: 0,
+                    right: 0,
+                    backgroundColor: "rgba(0,0,0,0.5)",
+                    color: "white",
+                    "&:hover": { backgroundColor: "rgba(0,0,0,0.7)" },
+                    padding: "4px",
+                  }}
+                  onClick={handleRemoveImage}
+                >
+                  <CloseIcon fontSize="small" />
+                </IconButton>
+              </>
+            ) : (
+              <Box 
+                sx={{ 
+                  display: "flex", 
+                  flexDirection: "column", 
+                  alignItems: "center",
+                  cursor: "pointer",
+                  color: "#666",
+                  textAlign: "center",
+                  padding: "10px"
+                }}
+                onClick={() => fileInputRef.current.click()}
+              >
+                <PhotoCameraIcon sx={{ fontSize: "40px", marginBottom: "8px" }} />
+                <Typography variant="body2">
+                  Click to upload thumbnail
+                </Typography>
+              </Box>
+            )}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleImageUpload}
+              style={{ display: "none" }}
+            />
+          </Box>
+          
+          <TextField
+            label="Community Name"
+            variant="outlined"
+            fullWidth
+            value={communityName}
+            onChange={(e) => {
+              setCommunityName(e.target.value);
+              if (e.target.value.trim()) setNameError("");
+            }}
+            error={!!nameError}
+            helperText={nameError || ""}
+            sx={{ marginBottom: "10px" }}
+            disabled={loading}
+          />
+          
+          <TextField
+            label="Community Description"
+            variant="outlined"
+            fullWidth
+            multiline
+            rows={4}
+            value={communityDescription}
+            onChange={(e) => setCommunityDescription(e.target.value)}
+            placeholder="Add a description for your community... (optional)"
+            sx={{ marginBottom: "10px" }}
+            disabled={loading}
+          />
+          
+          <Typography variant="body2" color="text.secondary" sx={{ alignSelf: "flex-start" }}>
+            {thumbnailPreview ? "Thumbnail uploaded" : "A default thumbnail will be used if none is uploaded"}
+          </Typography>
+          
+          <Box 
+            sx={{ 
+              display: "flex", 
+              justifyContent: "space-between", 
+              width: "100%",
+              marginTop: "20px" 
+            }}
+          >
+            <Button 
+              variant="outlined" 
+              onClick={handleBack}
+              sx={{ 
+                borderRadius: "20px",
+                padding: "8px 16px" 
+              }}
+              disabled={loading}
+            >
+              Cancel
+            </Button>
+            
+            {isEditMode && (
+              <Button 
+                variant="outlined" 
+                color="error"
+                onClick={handleDeleteCommunity}
+                sx={{ 
+                  borderRadius: "20px",
+                  padding: "8px 16px" 
+                }}
+                disabled={loading}
+                startIcon={<DeleteIcon />}
+              >
+                Delete
+              </Button>
+            )}
+            
+            <Button 
+              variant="contained" 
+              onClick={handleSubmit}
+              sx={{ 
+                backgroundColor: "#4CAF50",
+                borderRadius: "20px",
+                padding: "8px 16px",
+                "&:hover": {
+                  backgroundColor: "#388E3C"
+                }
+              }}
+              disabled={loading}
+            >
+              {loading ? (
+                <CircularProgress size={24} color="inherit" />
+              ) : (
+                isEditMode ? "Update Community" : "Create Community"
+              )}
+            </Button>
+          </Box>
+        </Box>
+      </Card>
+      
+      <Dialog
+        open={deleteDialogOpen}
+        onClose={cancelDeleteCommunity}
+        aria-labelledby="delete-dialog-title"
+      >
+        <DialogTitle id="delete-dialog-title">
+          Delete Community
+        </DialogTitle>
+        <DialogContent>
+          <Typography>
+            Are you sure you want to delete this community? This action cannot be undone.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={cancelDeleteCommunity} disabled={deleteLoading}>
+            Cancel
+          </Button>
+          <Button 
+            onClick={confirmDeleteCommunity} 
+            color="error"
+            disabled={deleteLoading}
+            startIcon={deleteLoading ? <CircularProgress size={20} /> : <DeleteIcon />}
+          >
+            {deleteLoading ? "Deleting..." : "Delete"}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Box>
+  );
+};

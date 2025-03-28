@@ -81,13 +81,15 @@ const LoginForm = ({ setLoggedIn }) => {
                 required
               />
             </div>
-            <p className="forgot-password">Forgot password?</p>
+            <p className="forgot-password">
+              <Link to="/reset_password">Forgot Password?</Link>
+            </p>
             <button className="login-button" type="submit" disabled={loading}>{loading ? "Logging in..." : "Submit"}</button>
           </form>
         </div>
         <div className="signup-section">
           <h1 className="new-user-title">New to ALT-F4?</h1>
-          <Link to="/register" className="signup-button">Create account</Link>
+          <Link to="/register" className="signup-button" style={{textDecoration: 'none'}}>Create account</Link>
         </div>
       </div>
     </div>

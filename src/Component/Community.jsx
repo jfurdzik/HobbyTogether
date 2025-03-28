@@ -1,31 +1,388 @@
 import IconButton from "@mui/material/IconButton";
-import React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useMediaQuery, useTheme, Button, Box } from "@mui/material";
+import AddIcon from "@mui/icons-material/Add";
 import accountCircle from "../pages/community_page/assets/account-circle.svg";
 import icon from "../pages/community_page/assets/icon.svg";
-import notifications from "../pages/community_page/assets/notifications.svg"
+import notifications from "../pages/community_page/assets/notifications.svg";
 import styles from "../pages/community_page/community.module.css";
-import guidestyles from "./styleguide.module.css";
+
+import volleyIcon from "./images/volleyball.png";
+import basketIcon from "./images/basketball.png";
+import musicIcon from "./images/music.png";
+import bookIcon from "./images/book.png";
+import movieIcon from "./images/movie.png";
+import videoGameIcon from "./images/videoGame.png";
+import iceSkateIcon from "./images/iceSkate.png";
+import knitIcon from "./images/knit.png";
+import pilatesIcon from "./images/pilates.png";
+import defaultCommunityImage from "./images/defaultCommunity.png";
+
+const desktopStyles = {
+  content: {
+    width: "calc(100% - 120px)",
+    marginLeft: "120px",
+    padding: "20px",
+    overflow: "hidden",
+    boxSizing: "border-box",
+    minHeight: "100vh"
+  },
+  headline: {
+    fontSize: "2.5rem",
+    textAlign: "center",
+    margin: "20px 0"
+  },
+  carousel: {
+    display: "flex",
+    overflowX: "auto",
+    padding: "20px 0",
+    WebkitOverflowScrolling: "touch",
+    gap: "20px",
+    scrollbarWidth: "thin",
+    scrollbarColor: "#4A4E69 #f1f1f1",
+    "&::-webkit-scrollbar": {
+      height: "8px"
+    },
+    "&::-webkit-scrollbar-track": {
+      background: "#f1f1f1",
+      borderRadius: "10px"
+    },
+    "&::-webkit-scrollbar-thumb": {
+      background: "#4A4E69",
+      borderRadius: "10px",
+      "&:hover": {
+        background: "#3a3e59"
+      }
+    }
+  },
+  item: {
+    minWidth: "120px",
+    flexShrink: 0,
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center"
+  },
+  imageWrapper: {
+    width: "100px",
+    height: "100px",
+    borderRadius: "12px",
+    marginBottom: "10px"
+  },
+  sectionTitle: {
+    fontSize: "1.8rem",
+    margin: "20px 0 10px 0"
+  },
+  button: {
+    padding: "10px 20px",
+    fontSize: "1rem"
+  }
+};
+
+const mobileStyles = {
+  content: {
+    width: "100%",
+    marginLeft: "0",
+    padding: "15px",
+    overflow: "hidden",
+    boxSizing: "border-box",
+    minHeight: "100vh"
+  },
+  headline: {
+    fontSize: "1.8rem",
+    textAlign: "center",
+    margin: "15px 0"
+  },
+  carousel: {
+    display: "flex",
+    overflowX: "auto",
+    padding: "15px 0",
+    WebkitOverflowScrolling: "touch",
+    gap: "15px",
+    scrollbarWidth: "none",
+    "&::-webkit-scrollbar": {
+      display: "none"
+    }
+  },
+  item: {
+    minWidth: "90px",
+    flexShrink: 0,
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center"
+  },
+  imageWrapper: {
+    width: "80px",
+    height: "80px",
+    borderRadius: "10px",
+    marginBottom: "8px"
+  },
+  sectionTitle: {
+    fontSize: "1.4rem",
+    margin: "15px 0 8px 0"
+  },
+  button: {
+    padding: "8px 16px",
+    fontSize: "0.9rem"
+  }
+};
 
 export const Community = () => {
   const navigate = useNavigate();
+  const [followedCommunities, setFollowedCommunities] = useState([]);
+  const [followedCommunityData, setFollowedCommunityData] = useState([]);
+  const [customCommunities, setCustomCommunities] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const [sidebarVisible, setSidebarVisible] = useState(!isMobile);
   
-  const handleTopicClick = (topicName) => {
+  const currentUserID = sessionStorage.getItem("user");
+  const token = sessionStorage.getItem("token");
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  
+  const imageUrls = {
+    "Volleyball": volleyIcon, 
+    "Basketball": basketIcon, 
+    "Music": musicIcon, 
+    "Video Games": videoGameIcon, 
+    "Reading": bookIcon, 
+    "Movies": movieIcon, 
+    "Ice Skating": iceSkateIcon, 
+    "Pilates": pilatesIcon, 
+    "Knitting": knitIcon
+  };
+
+  const defaultCommunities = [
+    "Volleyball", "Basketball", "Music", "Video Games", "Movies",
+    "Reading", "Ice Skating", "Pilates", "Knitting"
+  ];
+
+  useEffect(() => {
+    setIsLoggedIn(token && currentUserID ? true : false);
+  }, [token, currentUserID]);
+
+  useEffect(() => {
+    const loadCommunities = async () => {
+      setLoading(true);
+      
+      let communities = [];
+      try {
+        const storedCommunities = localStorage.getItem("customCommunities");
+        if (storedCommunities) {
+          communities = JSON.parse(storedCommunities);
+          setCustomCommunities(communities);
+        }
+      } catch (e) {
+        console.error("Error loading from localStorage:", e);
+        
+        try {
+          const sessionCommunities = sessionStorage.getItem("customCommunities");
+          if (sessionCommunities) {
+            communities = JSON.parse(sessionCommunities);
+            setCustomCommunities(communities);
+          }
+        } catch (e) {
+          console.error("Error loading from sessionStorage:", e);
+        }
+      }
+      
+      if (token) {
+        try {
+          const apiUrl = "https://webdev.cse.buffalo.edu/hci/api/api/altf4/posts";
+          const response = await fetch(apiUrl, {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": "Bearer " + token
+            }
+          });
+          
+          if (response.ok) {
+            const data = await response.json();
+            const serverCommunities = Array.isArray(data) ? 
+              (Array.isArray(data[0]) ? data[0] : data) 
+                .filter(post => post.attributes?.type === "community")
+                .map(post => ({
+                  id: post.attributes.communityId || `server-${post.id}`,
+                  serverId: post.id,
+                  name: post.content,
+                  imageUrl: post.attributes.imageUrl || defaultCommunityImage,
+                  description: post.attributes.description || "",
+                  creatorID: post.attributes.creatorID || post.authorID.toString()
+                })) : 
+              [];
+            
+            const allCommunities = [...communities];
+            
+            serverCommunities.forEach(serverComm => {
+              if (!communities.some(c => c.id === serverComm.id)) {
+                allCommunities.push(serverComm);
+              }
+            });
+            
+            setCustomCommunities(allCommunities);
+            
+            localStorage.setItem("customCommunities", JSON.stringify(allCommunities));
+            sessionStorage.setItem("customCommunities", JSON.stringify(allCommunities));
+          }
+        } catch (error) {
+          console.error("Error fetching communities from server:", error);
+        }
+      }
+      
+      setLoading(false);
+    };
+    
+    const loadFollowedCommunities = () => {
+      if (!currentUserID) return;
+      
+      try {
+        const savedSelections = localStorage.getItem(`selectedHobbies_${currentUserID}`);
+        let followedNames = [];
+        
+        if (savedSelections) {
+          followedNames = JSON.parse(savedSelections);
+          setFollowedCommunities(followedNames);
+        } else {
+          const sessionSelections = sessionStorage.getItem(`selectedHobbies_${currentUserID}`);
+          if (sessionSelections) {
+            followedNames = JSON.parse(sessionSelections);
+            setFollowedCommunities(followedNames);
+          }
+        }
+        
+        setTimeout(() => {
+          const storedCommunities = JSON.parse(localStorage.getItem("customCommunities") || "[]");
+          
+          const followedData = followedNames.map(name => {
+            const customCommunity = storedCommunities.find(c => 
+              c.name.toLowerCase() === name.toLowerCase());
+              
+            if (customCommunity) {
+              return {
+                ...customCommunity,
+                isCustom: true
+              };
+            } else {
+              return {
+                name: name,
+                isCustom: false
+              };
+            }
+          });
+          
+          const validFollowedData = followedData.filter(comm => {
+            if (comm.isCustom) {
+              return storedCommunities.some(c => c.id === comm.id);
+            }
+            return true;
+          });
+          
+          if (validFollowedData.length !== followedData.length) {
+            const validNames = validFollowedData.map(comm => comm.name);
+            localStorage.setItem(`selectedHobbies_${currentUserID}`, JSON.stringify(validNames));
+            sessionStorage.setItem(`selectedHobbies_${currentUserID}`, JSON.stringify(validNames));
+            setFollowedCommunities(validNames);
+          }
+          
+          setFollowedCommunityData(validFollowedData);
+        }, 300);
+      } catch (e) {
+        console.error("Error loading followed communities:", e);
+      }
+      
+      if (token) {
+        fetch(`https://webdev.cse.buffalo.edu/hci/api/api/altf4/users/${currentUserID}`, {
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+          }
+        })
+        .then(response => response.json())
+        .then(userData => {
+          if (userData.attributes?.selectedHobbies) {
+            setFollowedCommunities(userData.attributes.selectedHobbies);
+            
+            localStorage.setItem(
+              `selectedHobbies_${currentUserID}`, 
+              JSON.stringify(userData.attributes.selectedHobbies)
+            );
+            sessionStorage.setItem(
+              `selectedHobbies_${currentUserID}`, 
+              JSON.stringify(userData.attributes.selectedHobbies)
+            );
+          }
+        })
+        .catch(error => {
+          console.error("Error fetching user data:", error);
+        });
+      }
+    };
+    
+    const handleSidebarChange = () => {
+      const sidebar = document.querySelector('.sidenav');
+      setSidebarVisible(sidebar && window.getComputedStyle(sidebar).display !== 'none');
+    };
+
+    const observer = new MutationObserver(handleSidebarChange);
+    const sidebar = document.querySelector('.sidenav');
+    if (sidebar) {
+      observer.observe(sidebar, { attributes: true, attributeFilter: ['style', 'class'] });
+    }
+
+    handleSidebarChange();
+    
+    loadCommunities();
+    loadFollowedCommunities();
+    
+    return () => observer.disconnect();
+  }, [currentUserID, token]);
+
+  const handleTopicClick = (topicName, communityId) => {
+    if (communityId) {
+      sessionStorage.setItem("currentCommunityId", communityId);
+      sessionStorage.setItem("currentCommunityName", topicName);
+    } else {
+      const defaultCommunityId = `default-${topicName.toLowerCase().replace(/\s+/g, '-')}`;
+      sessionStorage.setItem("currentCommunityId", defaultCommunityId);
+      sessionStorage.setItem("currentCommunityName", topicName);
+    }
     navigate(`/topic/${topicName.toLowerCase().replace(/\s+/g, '-')}`);
   };
+
+  const handleExploreClick = () => {
+    navigate('/explore');
+  };
+
+  const handleCreateCommunity = () => {
+    navigate('/create-community');
+  };
+
+  const currentStyles = isMobile ? mobileStyles : desktopStyles;
+
   return (
-    <div className={styles.content}>
+    <div 
+      className={styles.content} 
+      style={
+        !isMobile 
+          ? desktopStyles.content
+          : sidebarVisible 
+            ? { ...mobileStyles.content, width: "calc(100% - 120px)", marginLeft: "120px" }
+            : mobileStyles.content
+      }
+    >
       <header className={styles["top-app-bar"]}>
         <div className={styles["leading-trailing"]}>
-          <IconButton color="default" size="medium">
+          <IconButton color="default" size={isMobile ? "small" : "medium"}>
             <div className={styles.container}>
               <div className={styles["state-layer"]}>
-                <img className={styles.img} alt="Account" src={accountCircle} />
+                <img className={styles.img} alt="Account" src={accountCircle}/>
               </div>
             </div>
           </IconButton>
           <div className={styles["trailing-icon"]}>
-            <IconButton color="default" size="medium">
+            <IconButton color="default" size={isMobile ? "small" : "medium"}>
               <div className={styles.container}>
                 <div className={styles["state-layer"]}>
                   <img
@@ -36,114 +393,158 @@ export const Community = () => {
                 </div>
               </div>
             </IconButton>
-            <IconButton color="default" size="medium">
-              <div className={styles.container}>
-                <div className={styles["state-layer"]}>
-                 
-                </div>
-              </div>
-            </IconButton>
           </div>
         </div>
-        <h1 className={styles.headline}>Welcome!</h1>
+        <h1 className={styles.headline} style={currentStyles.headline}>Welcome!</h1>
       </header>
+
+      {isLoggedIn && (
+        <Box 
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            my: 2
+          }}
+        >
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={handleCreateCommunity}
+            sx={{
+              backgroundColor: "#4CAF50",
+              borderRadius: "20px",
+              padding: currentStyles.button.padding,
+              fontSize: currentStyles.button.fontSize,
+              "&:hover": {
+                backgroundColor: "#388E3C"
+              }
+            }}
+          >
+            Create New Community
+          </Button>
+        </Box>
+      )}
 
       <main className={styles.home}>
         <section className={styles.section}>
           <div className={styles["title-header"]}>
-            <h2 className={styles.title}>Explore Communities</h2>
-            <div className={styles.avatar} />
-            <IconButton color="default" size="medium">
+            <h2 className={styles.title} style={currentStyles.sectionTitle}>
+              Explore More Communities
+            </h2>
+            <IconButton 
+              color="default" 
+              size={isMobile ? "small" : "medium"} 
+              onClick={handleExploreClick}
+            >
               <div className={styles.container}>
                 <div className={styles["state-layer"]}>
-                  <img className={styles.img} alt="More options" src={icon} />
+                  <img className={styles.img} alt="More options" src={icon}/>
                 </div>
               </div>
             </IconButton>
           </div>
 
-          <div className={styles.carousel}>
-            {[
-              "Volleyball",
-              "Basketball",
-              "Music",
-              "Video games",
-              "Movies",
-              "Reading",
-              "Ice Skating",
-            ].map((name, index) => (
-              <div 
-                key={index} 
+          <div className={styles.carousel} style={currentStyles.carousel}>
+            {defaultCommunities.map((name, index) => (
+              <div
+                key={`default-${name}`}
                 className={styles.item}
                 onClick={() => handleTopicClick(name)}
-                style={{ cursor: 'pointer' }}
+                style={{
+                  cursor: 'pointer',
+                  ...currentStyles.item
+                }}
               >
-                <div 
+                <div
                   className={styles["image-wrapper"]}
                   style={{
                     backgroundColor: `hsl(${index * 40}, 70%, 60%)`,
-                    backgroundImage: `url("/api/placeholder/${96}/${96}")`,
+                    backgroundImage: `url(${imageUrls[name]})`,
                     backgroundPosition: 'center',
-                    backgroundRepeat: 'no-repeat'
+                    backgroundRepeat: 'no-repeat',
+                    backgroundSize: 'cover',
+                    ...currentStyles.imageWrapper
                   }}
                 >
-                  <div className={`image image-${index + 1}`} />
+                  <div className={`image image-${index + 1}`}/>
                 </div>
                 <span className={styles.label}>{name}</span>
+              </div>
+            ))}
+
+            {customCommunities.map((community, index) => (
+              <div
+                key={`custom-${community.id}`}
+                className={styles.item}
+                onClick={() => handleTopicClick(community.name, community.id)}
+                style={{
+                  cursor: 'pointer',
+                  ...currentStyles.item
+                }}
+              >
+                <div
+                  className={styles["image-wrapper"]}
+                  style={{
+                    backgroundImage: `url(${community.imageUrl || defaultCommunityImage})`,
+                    backgroundPosition: 'center',
+                    backgroundRepeat: 'no-repeat',
+                    backgroundSize: 'cover',
+                    ...currentStyles.imageWrapper
+                  }}
+                >
+                  <div className="image"/>
+                </div>
+                <span className={styles.label}>{community.name}</span>
               </div>
             ))}
           </div>
         </section>
 
-        <section className={styles["section-2"]}>
-          <div className={styles["title-header-2"]}>
-            <h2 className={styles["title-2"]}>Recommended for you</h2>
-            <IconButton color="default" size="medium">
-              <div className={styles.container}>
-                <div className={styles["state-layer"]}>
-                  <img className={styles.img} alt="More options" src={icon} />
-                </div>
-              </div>
-            </IconButton>
-          </div>
-
-          <div className={styles["carousel-2"]}>
-              {["Pilates", "Knitting"].map((name, index) => (
-                <div
-                  key={index}
-                  className={styles["item-2"]}
-                  onClick={() => handleTopicClick(name)}
-                  style={{
-                    cursor: "pointer",
-                    backgroundColor: `hsl(${index * 50 + 140}, 70%, 60%)`,
-                    backgroundImage: `url("/api/placeholder/${400}/${221}")`,
-                    backgroundPosition: "center",
-                    backgroundRepeat: "no-repeat",
-                    backgroundSize: "cover",
-                  }}
-                >
-                  <span className={styles.label}>{name}</span>
-                </div>
-              ))}
+        {isLoggedIn && followedCommunityData.length > 0 && (
+          <section className={styles.section} style={{ marginTop: "30px" }}>
+            <div className={styles["title-header"]}>
+              <h2 className={styles.title} style={currentStyles.sectionTitle}>
+                Communities you follow
+              </h2>
+              
             </div>
 
-          <div className={styles.frame}>
-            <div className={styles.details}>
-              <div className={styles["text-content"]}>
-     
-               
-              </div>
-            </div>
-            <div className={styles["details-2"]} />
-            <div className={styles["text-content-wrapper"]}>
-              <div className={styles["text-content"]}>
+            <div className={styles.carousel} style={currentStyles.carousel}>
+              {followedCommunityData.map((community, index) => {
+                const communityId = community.isCustom ? community.id : null;
                 
-                
-              </div>
+                return (
+                  <div
+                    key={community.isCustom ? `followed-custom-${community.id}` : `followed-default-${community.name}`}
+                    className={styles.item}
+                    onClick={() => handleTopicClick(community.name, communityId)}
+                    style={{
+                      cursor: 'pointer',
+                      ...currentStyles.item
+                    }}
+                  >
+                    <div
+                      className={styles["image-wrapper"]}
+                      style={{
+                        backgroundColor: !community.isCustom ? `hsl(${index * 40 + 180}, 70%, 60%)` : undefined,
+                        backgroundImage: community.isCustom ? 
+                          `url(${community.imageUrl || defaultCommunityImage})` : 
+                          `url(${imageUrls[community.name] || defaultCommunityImage})`,
+                        backgroundPosition: 'center',
+                        backgroundRepeat: 'no-repeat',
+                        backgroundSize: 'cover',
+                        ...currentStyles.imageWrapper
+                      }}
+                    >
+                      <div className={`image image-${index + 1}`}/>
+                    </div>
+                    <span className={styles.label}>{community.name}</span>
+                  </div>
+                );
+              })}
             </div>
-            <div className={styles["details-3"]} />
-          </div>
-        </section>
+          </section>
+        )}
       </main>
     </div>
   );

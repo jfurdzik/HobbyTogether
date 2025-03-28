@@ -1,64 +1,121 @@
 .registerHeading {
   font-family: "Fira Code", serif;
-  font-optical-sizing: auto;
   font-style: normal;
   font-size:8vmin;
-  position: fixed;
-  top: 5%;
-  left:40%;
+  position: relative;
 }
 
+.formContainer{
+  overflow: scroll;
+  width: 60%;
+  left: 15%;
+  position: relative;
+  align-items: center;
+  border-radius: 5px;
+  padding: 5vmin;
+  box-shadow: 0.5vmin 0.5vmin 2vmin #cccccc;
+  background-color: #e8e8e8;
+  min-height: 80%;
+}
 
 .textField {
   font-family: "Fira Code", serif;
-  font-optical-sizing: auto;
   font-style: normal;
-  font-size: large;
-  color: #2e2e2e;
+  font-size: 3vmin;
+  width: 50%;
+  color: #151515;
   background-color: #9d9dae;
   border-radius: 10px;
+  padding: 0.5vmin 1.5vmin;
+  margin: 1vmin;
+  min-width: 150px;
+  min-height: 30px;
+}
+
+.successTextField {
+  font-family: "Fira Code", serif;
+  font-style: normal;
+  font-size: 3vmin;
+  width: 50%;
+  color: #151515;
+  background-color: #83d67e;
+  border-radius: 10px;
+  padding: 0.5vmin 1.5vmin;
+  margin: 1vmin;
+}
+
+.failTextField {
+  font-family: "Fira Code", serif;
+  font-style: normal;
+  font-size: 3vmin;
+  width: 50%;
+  color: #151515;
+  background-color: #cf8686;
+  border-radius: 10px;
+  padding: 0.5vmin 1.5vmin;
+  margin: 1vmin;
 }
 
 input::placeholder {
    color: #2e2e2e;
 }
 
-.signUpButton {
-  font-family: "Fira Code", serif;
-  font-optical-sizing: auto;
-  font-style: normal;
-  font-size: large;
-  color: white;
-  background-color: #4A4E69;
+.passBox {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  border: 15px #8a8a8a;
+  margin: 3vmin;
+  background-color: rgba(177, 181, 181, 0.47);
+  box-shadow: 0.1vmin 0.1vmin 1vmin #aaaaaa;
+  padding: 2vmin;
   border-radius: 10px;
-  padding-left: 0.5vw;
-  padding-right: 0.5vw;
-  cursor: pointer;
+  height: auto;
 }
 
-.verifyButton {
+.wrapper {
+  display: inline-block; /* Prevent parent conflicts */
+}
+
+.signUpButton {
   font-family: "Fira Code", serif;
-  font-optical-sizing: auto;
   font-style: normal;
-  font-size: large;
+  font-size: 2.5vmin;
   color: white;
   background-color: #4A4E69;
-  border-radius: 10px;
-  padding-left: 0.5vw;
-  padding-right: 0.5vw;
+  border-radius: 100px;
+  padding: 1vh 2vw;
   cursor: pointer;
+  box-shadow: 0.5vmin 0.5vmin 0.5vmin #858585;
+  min-width: 150px;
+  min-height: 30px;
+}
+
+.signupButton:hover {
+  font-family: "Fira Code", serif;
+  font-style: normal;
+  font-size: 2.5vmin;
+  color: white;
+  border-radius: 100px;
+  padding: 1vh 2vw;
+  cursor: pointer;
+  background-color: #393c51;
+  box-shadow: 0.5vmin 0.5vmin 0.5vmin dimgrey;
+  min-width: 150px;
+  min-height: 30px;
 }
 
 .signUpButtonBad {
   font-family: "Fira Code", serif;
-  font-optical-sizing: auto;
   font-style: normal;
-  font-size: large;
-  color: white;
-  background-color: #aeaeae;
-  border-radius: 10px;
-  padding-left: 0.5vw;
-  padding-right: 0.5vw;
+  font-size: 3vmin;
+  color: #787878;
+  background-color: #aaaaaa;
+  border-radius: 100px;
+  padding: 1vh 2vw;
+  box-shadow: 0.1vmin 0.1vmin 0.1vmin #acacac;
+  min-width: 150px;
+  min-height: 30px;
 }
 
 .badButton {
@@ -70,6 +127,8 @@ input::placeholder {
   display: inline-flex;
   background-color: #d8bcbc;
   border-radius: 5px;
+  min-width: 150px;
+  min-height: 30px;
 }
 
 .goodButton {
@@ -81,33 +140,6 @@ input::placeholder {
   display: inline-flex;
   background-color: #a7d8a0;
   border-radius: 5px;
-}
-
-.passBox {
-  display: inline-block;
-  text-align: left;
-  border: 15px #8a8a8a;
-  margin: 3vmin;
-  background-color: rgba(177, 181, 181, 0.47);
-  box-shadow: 2px 4px 4px #d1d1d1;
-  padding-bottom: 1vw;
-  padding-top: 1vw;
-  padding-left: 1vw;
-  padding-right: 1vw;
-  border-radius: 10px;
-  height: 19vh;
-}
-
-.formContainer{
-  overflow: scroll;
-  width: 50vw;
-  left: 25%;
-  top: 25%;
-  position: fixed;
-  align-items: center;
-  border-radius: 5px;
-  padding: 5vmin;
-  padding-bottom: 0px;
-  box-shadow: 2px 2px 3px lightgray;
-  background-color: #dcdada;
+  min-width: 150px;
+  min-height: 30px;
 }
