@@ -21,7 +21,7 @@ const FriendList = (props) => {
     let confirmMessage;
     switch (status) {
       case "active":
-        confirmMessage = "Do you want to accept or unblock this friend?";
+        confirmMessage = "Do you want to unblock this friend?";
         break;
       case "rejected":
         confirmMessage = "Are you sure you want to reject this request?";
