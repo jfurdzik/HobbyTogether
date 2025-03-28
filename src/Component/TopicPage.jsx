@@ -3,21 +3,32 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import IconButton from "@mui/material/IconButton";
 import { Button, Snackbar, Alert } from "@mui/material";
 import styles from "../pages/community_page/community.module.css";
+import {Box, Typography} from "@mui/material";
+import Slider from "react-slick";
+import "slick-carousel/slick/slick.css";
+import "slick-carousel/slick/slick-theme.css";
 import DeleteButton from "./DeleteButton";
 import DeleteCancel from "./DeleteCancel";
 import DeleteConfirm from "./DeleteConfirm";
 import guidestyles from "./styleguide.module.css";
+import volleyIcon from "./images/volleyball.png";
+import basketIcon from "./images/basketball.png";
+import musicIcon from "./images/music.png";
+import bookIcon from "./images/book.png";
+import movieIcon from "./images/movie.png";
 
 export const TopicPage = () => {
   const { topicName } = useParams();
   const navigate = useNavigate();
   const [posts, setPosts] = useState([]);
   const [newPostContent, setNewPostContent] = useState("");
+  const [image, setImage] = useState(null); // To store the selected image URL
   const [loading, setLoading] = useState(false);
   const [users, setUsers] = useState({});
   const [postToDelete, setPostToDelete] = useState(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [communityDescription, setCommunityDescription] = useState("");
+  const [shareModal, setShareModalVis] = useState(false);
   
   // Follow feature state
   const [isFollowed, setIsFollowed] = useState(false);
@@ -29,6 +40,9 @@ export const TopicPage = () => {
   const token = sessionStorage.getItem("token");
   const userID = sessionStorage.getItem("user");
   const isLoggedIn = !!token && !!userID;
+
+  //Placeholder images for profiles in share.
+  const images = [{src:movieIcon, name:"Movie"},{src:basketIcon, name:"Basket"},{src:musicIcon, name:"Music"},{src:volleyIcon, name:"Volley"},{src:bookIcon, name:"Book"}];
 
   // Format topic name for display
   const formattedTopicName = topicName
@@ -421,12 +435,13 @@ export const TopicPage = () => {
         
         console.log('All retrieved posts:', data.flat ? data.flat() : data);
         
-        const samplePosts = Array.isArray(data) && data.length > 0 ? (Array.isArray(data[0]) ? data[0].slice(0, 3) : data.slice(0, 3)) : [];
+        const samplePosts = Array.isArray(data) && data.length > 0 ? (Array.isArray(data[0]) ? data[0].slice(0, 4) : data.slice(0, 4)) : [];
         console.log('Sample posts with author info:', samplePosts.map(post => ({
           id: post.id,
           authorID: post.authorID, 
           content: post.content?.substring(0, 20) + '...',
-          attributes: post.attributes
+          attributes: post.attributes,
+          image: post.attributes.image
         })));
         
         if (Array.isArray(data)) {
@@ -508,7 +523,8 @@ export const TopicPage = () => {
         authorID: userID,
         content: newPostContent,
         attributes: {
-          topic: topicName
+          topic: topicName,
+          image: image
         }
       };
       
@@ -526,6 +542,7 @@ export const TopicPage = () => {
       console.log('Post response status:', response.status);
       
       if (response.ok) {
+        setImage(() => null);
         const responseData = await response.json();
         console.log('Post created successfully, API response:', responseData);
         
@@ -537,7 +554,8 @@ export const TopicPage = () => {
           content: newPostContent,
           created: new Date().toISOString(),
           attributes: {
-            topic: topicName
+            topic: topicName,
+            image: image
           }
         };
         
@@ -565,7 +583,44 @@ export const TopicPage = () => {
     }
   };
 
+
+  // Handle file input change (when a user selects a file)
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0]; // Get the first file (if multiple files are allowed, you can loop over them)
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImage(reader.result); // Set the image data as the base64 URL
+      };
+      reader.readAsDataURL(file); // Read the file as a data URL
+    }
+  };
+
+  const [selectedIndex, setSelectedIndex] = useState(null);
+
+  const handleSelect = (index) => {
+    setSelectedIndex(index);
+  };
+
+  const settings = {
+    dots: true,
+    infinite: true,
+    speed: 500,
+    slidesToShow: 3,
+    slidesToScroll: 1,
+    autoplay: true,
+    autoplaySpeed: 3000,
+    responsive: [
+      { breakpoint: 1024, settings: { slidesToShow: 3 } },
+      { breakpoint: 768, settings: { slidesToShow: 2 } },
+      { breakpoint: 480, settings: { slidesToShow: 1 } },
+    ],
+  };
+
+
+
   return (
+      <div>
     <div className={styles.content}>
       <header className={styles["top-app-bar"]}>
         <div className={styles["leading-trailing"]}>
@@ -638,20 +693,56 @@ export const TopicPage = () => {
 
         <section className={styles.section}>
           <div className={styles.postForm}>
-            <textarea
-              className={styles.postInput}
-              placeholder={sessionStorage.getItem("token") ? 
-                `Share something about ${formattedTopicName}...` : 
-                `Sign in to post about ${formattedTopicName}...`}
-              value={newPostContent}
-              onChange={(e) => setNewPostContent(e.target.value)}
-              rows={4}
-              disabled={!sessionStorage.getItem("token")}
-            />
-            <button 
-              className={styles.postButton}
-              onClick={sessionStorage.getItem("token") ? createPost : redirectToLogin}
-              disabled={sessionStorage.getItem("token") ? (loading || !newPostContent.trim()) : false}
+            <div className={styles.postSection}>
+              <Box sx={{display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '2vh'}}>
+                <Typography variant="h6" sx={{marginBottom: '30px'}}>Create Post</Typography>
+
+                {/* Box to handle the file upload */}
+                <Box
+                    sx={{
+                      border: '2px solid #ddd',
+                      padding: '20px',
+                      borderRadius: '8px',
+                      textAlign: 'center',
+                      minWidth: '100%',
+                      cursor: 'pointer',
+                      boxShadow: "0vmin 0.5vmin 1vmin #cccccc",
+                      backgroundColor: "#f8f8f8"
+                    }}
+                >
+
+                  {image && <img src={image} alt="Uploaded preview" style={{maxWidth: '100%', maxHeight: '200px'}}/>}
+
+                  <input
+                      type="file"
+                      accept="image/*"
+                      style={{display: 'none'}}
+                      onChange={handleImageUpload}
+                      id="imageUpload"
+                  />
+                  <label htmlFor="imageUpload">
+                    <Button variant="outlined" component="span" sx={{marginBottom: '10px'}}>
+                      Select Image
+                    </Button>
+                  </label>
+                </Box>
+              </Box>
+
+              <textarea
+                  className={styles.postInput}
+                  placeholder={sessionStorage.getItem("token") ?
+                      `Share something about ${formattedTopicName}...` :
+                      `Sign in to post about ${formattedTopicName}...`}
+                  value={newPostContent}
+                  onChange={(e) => setNewPostContent(e.target.value)}
+                  rows={4}
+                  disabled={!sessionStorage.getItem("token")}
+              />
+            </div>
+            <button
+                className={styles.postButton}
+                onClick={sessionStorage.getItem("token") ? createPost : redirectToLogin}
+                disabled={sessionStorage.getItem("token") ? (loading || !newPostContent.trim()) : false}
             >
               {!sessionStorage.getItem("token") ? 'Sign in to Post' : (loading ? 'Posting...' : 'Post')}
             </button>
@@ -674,22 +765,35 @@ export const TopicPage = () => {
                   <div key={post.id} className={styles.postItem}>
                     <div className={styles.postHeader}>
                       <span className={styles.postAuthor}>
-                        {post.author && post.author.attributes && post.author.attributes.additionalProp1 && 
-                         post.author.attributes.additionalProp1.username ? 
-                          post.author.attributes.additionalProp1.username : 
-                          (post.author && post.author.email ? post.author.email : `User ${post.authorID || "unknown"}`)}
+                        {post.author && post.author.attributes && post.author.attributes.additionalProp1 &&
+                        post.author.attributes.additionalProp1.username ?
+                            post.author.attributes.additionalProp1.username :
+                            (post.author && post.author.email ? post.author.email : `User ${post.authorID || "unknown"}`)}
                       </span>
+                      <div>
+                      <button
+                          className={styles.shareButton}
+                          onClick={() => {setShareModalVis(() => !shareModal); console.log(shareModal)}}
+                      >
+                        Share
+                      </button>
+
                       {parseInt(sessionStorage.getItem("user")) === post.authorID && (
-                        <button 
-                          className={styles.deleteButton}
-                          onClick={() => handleDeletePost(post.id)}
-                        >
-                          Delete
-                        </button>
-                      )}
+                          <button
+                              className={styles.deleteButton}
+                              onClick={() => handleDeletePost(post.id)}
+                          >
+                            Delete
+                          </button>
+                      )}</div>
                     </div>
                     <div className={styles.postContent}>
+                      <Box sx={{display: "flex", flexDirection: "column"}}>
+                        <img src={post.attributes.image} className={styles.renderImages}/>
+                        <Box sx = {{backgroundColor: "#e8e8e8", padding: "10px 20px", borderRadius: "10px", boxShadow: "0vmin 0.5vmin 1vmin #c9c7c7", textAlign: "left"}}>
                       {post.content}
+                        </Box>
+                        </Box>
                     </div>
                   </div>
                 ))
@@ -709,6 +813,47 @@ export const TopicPage = () => {
           {alertMessage}
         </Alert>
       </Snackbar>
+
+
     </div>
+
+      {shareModal && (
+          <Box sx={{top: 0, left: 0,position: "fixed", zIndex: "2000", height: "100%", width: "100%", backgroundColor: "rgba(0, 0, 0, 0.5)"}}>
+            <Box sx={{
+              top: "25%",
+              left: "33%",
+              position: "fixed",
+              zIndex: "2000",
+              height: "50%",
+              width: "50%",
+              backgroundColor: "white",
+              borderRadius: "20px"
+            }}>
+              <div className={styles.modalHeader}>Share</div>
+              <div className={styles.carouselContainer}>
+                <Slider {...settings}>
+                  {images.map((image, index) => (
+                      <div key={index} className={`${styles.iconSlide} ${selectedIndex === index ? styles.selected : ""}`} onClick={() => handleSelect(index)}>
+                        <div className={styles.iconContainer}>
+                          <img src={image.src} alt={image.name} className={styles.iconImage}/>
+                          <p className={styles.iconName}>{image.name}</p>
+                        </div>
+                      </div>
+                  ))}
+                </Slider>
+              </div>
+              <button
+                  className={styles.shareButton}
+                  style={{marginTop: "50px", height: "40px", width: "100px", fontSize: "3vmin"}}
+                  onClick={() => {
+                    setShareModalVis(() => !shareModal);
+                  }}
+              >
+                Send
+              </button>
+            </Box>
+          </Box>
+      )}
+      </div>
   );
 };
