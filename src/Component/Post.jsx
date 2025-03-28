@@ -333,8 +333,36 @@ const showEdit = () => {
   const { username, profilePic } = getUserInfo(post.author);
   
   const [isHidden, setIsHidden] = useState(false);
+  
+  // Retrieve hidden posts from sessionStorage
+  useEffect(() => {
+    const hiddenPosts = JSON.parse(sessionStorage.getItem("hiddenPosts")) || {};
+    if (hiddenPosts[sessionStorage.getItem("user")]?.includes(post.id)) {
+      setIsHidden(true);
+    }
+  }, []);
+
   const handleClickBlock = () => {
     setIsHidden(true);
+
+    // Get the current user ID
+    const userId = sessionStorage.getItem("user");
+
+    // Get the hidden posts for the current user or initialize an empty list
+    const hiddenPosts = JSON.parse(sessionStorage.getItem("hiddenPosts")) || {};
+
+    // Ensure there's an array for the current user
+    if (!hiddenPosts[userId]) {
+      hiddenPosts[userId] = [];
+    }
+
+    // Add the post ID to the user's hidden posts list if not already present
+    if (!hiddenPosts[userId].includes(post.id)) {
+      hiddenPosts[userId].push(post.id);
+    }
+
+    // Save back to sessionStorage
+    sessionStorage.setItem("hiddenPosts", JSON.stringify(hiddenPosts));
   }
 
   // Render the main post body with author information, delete icon (if applicable),
