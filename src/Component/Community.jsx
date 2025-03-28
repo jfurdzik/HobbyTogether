@@ -5,7 +5,7 @@ import { useMediaQuery, useTheme, Button, Box } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import accountCircle from "../pages/community_page/assets/account-circle.svg";
 import icon from "../pages/community_page/assets/icon.svg";
-import notifications from "../pages/community_page/assets/notifications.svg"
+import notifications from "../pages/community_page/assets/notifications.svg";
 import styles from "../pages/community_page/community.module.css";
 
 import volleyIcon from "./images/volleyball.png";
@@ -19,33 +19,111 @@ import knitIcon from "./images/knit.png";
 import pilatesIcon from "./images/pilates.png";
 import defaultCommunityImage from "./images/defaultCommunity.png";
 
-const mobileStyles = {
+const desktopStyles = {
   content: {
-    width: "100%",
-    padding: "10px",
-    overflow: "hidden"
+    width: "calc(100% - 120px)",
+    marginLeft: "120px",
+    padding: "20px",
+    overflow: "hidden",
+    boxSizing: "border-box",
+    minHeight: "100vh"
   },
   headline: {
-    fontSize: "6vmin",
+    fontSize: "2.5rem",
     textAlign: "center",
-    margin: "10px 0"
+    margin: "20px 0"
   },
   carousel: {
     display: "flex",
     overflowX: "auto",
-    padding: "10px 0",
-    WebkitOverflowScrolling: "touch"
+    padding: "20px 0",
+    WebkitOverflowScrolling: "touch",
+    gap: "20px",
+    scrollbarWidth: "thin",
+    scrollbarColor: "#4A4E69 #f1f1f1",
+    "&::-webkit-scrollbar": {
+      height: "8px"
+    },
+    "&::-webkit-scrollbar-track": {
+      background: "#f1f1f1",
+      borderRadius: "10px"
+    },
+    "&::-webkit-scrollbar-thumb": {
+      background: "#4A4E69",
+      borderRadius: "10px",
+      "&:hover": {
+        background: "#3a3e59"
+      }
+    }
   },
   item: {
-    minWidth: "100px",
-    marginRight: "10px"
+    minWidth: "120px",
+    flexShrink: 0,
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center"
   },
   imageWrapper: {
-    width: "90px",
-    height: "90px"
+    width: "100px",
+    height: "100px",
+    borderRadius: "12px",
+    marginBottom: "10px"
   },
   sectionTitle: {
-    fontSize: "5vmin"
+    fontSize: "1.8rem",
+    margin: "20px 0 10px 0"
+  },
+  button: {
+    padding: "10px 20px",
+    fontSize: "1rem"
+  }
+};
+
+const mobileStyles = {
+  content: {
+    width: "100%",
+    marginLeft: "0",
+    padding: "15px",
+    overflow: "hidden",
+    boxSizing: "border-box",
+    minHeight: "100vh"
+  },
+  headline: {
+    fontSize: "1.8rem",
+    textAlign: "center",
+    margin: "15px 0"
+  },
+  carousel: {
+    display: "flex",
+    overflowX: "auto",
+    padding: "15px 0",
+    WebkitOverflowScrolling: "touch",
+    gap: "15px",
+    scrollbarWidth: "none",
+    "&::-webkit-scrollbar": {
+      display: "none"
+    }
+  },
+  item: {
+    minWidth: "90px",
+    flexShrink: 0,
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center"
+  },
+  imageWrapper: {
+    width: "80px",
+    height: "80px",
+    borderRadius: "10px",
+    marginBottom: "8px"
+  },
+  sectionTitle: {
+    fontSize: "1.4rem",
+    margin: "15px 0 8px 0"
+  },
+  button: {
+    padding: "8px 16px",
+    fontSize: "0.9rem"
   }
 };
 
@@ -56,6 +134,7 @@ export const Community = () => {
   const [loading, setLoading] = useState(false);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const [sidebarVisible, setSidebarVisible] = useState(!isMobile);
   
   const currentUserID = sessionStorage.getItem("user");
   const token = sessionStorage.getItem("token");
@@ -77,7 +156,6 @@ export const Community = () => {
     "Volleyball", "Basketball", "Music", "Video Games", "Movies",
     "Reading", "Ice Skating", "Pilates", "Knitting"
   ];
-
 
   useEffect(() => {
     setIsLoggedIn(token && currentUserID ? true : false);
@@ -143,7 +221,6 @@ export const Community = () => {
             
             setCustomCommunities(allCommunities);
             
-
             localStorage.setItem("customCommunities", JSON.stringify(allCommunities));
             sessionStorage.setItem("customCommunities", JSON.stringify(allCommunities));
           }
@@ -155,19 +232,16 @@ export const Community = () => {
       setLoading(false);
     };
     
-
     const loadFollowedCommunities = () => {
       if (!currentUserID) return;
       
       try {
-
         const savedSelections = localStorage.getItem(`selectedHobbies_${currentUserID}`);
         if (savedSelections) {
           setFollowedCommunities(JSON.parse(savedSelections));
           return;
         }
         
-       
         const sessionSelections = sessionStorage.getItem(`selectedHobbies_${currentUserID}`);
         if (sessionSelections) {
           setFollowedCommunities(JSON.parse(sessionSelections));
@@ -176,7 +250,6 @@ export const Community = () => {
         console.error("Error loading followed communities:", e);
       }
       
-    
       if (token) {
         fetch(`https://webdev.cse.buffalo.edu/hci/api/api/altf4/users/${currentUserID}`, {
           headers: {
@@ -189,7 +262,6 @@ export const Community = () => {
           if (userData.attributes?.selectedHobbies) {
             setFollowedCommunities(userData.attributes.selectedHobbies);
             
-           
             localStorage.setItem(
               `selectedHobbies_${currentUserID}`, 
               JSON.stringify(userData.attributes.selectedHobbies)
@@ -206,8 +278,23 @@ export const Community = () => {
       }
     };
     
+    const handleSidebarChange = () => {
+      const sidebar = document.querySelector('.sidenav');
+      setSidebarVisible(sidebar && window.getComputedStyle(sidebar).display !== 'none');
+    };
+
+    const observer = new MutationObserver(handleSidebarChange);
+    const sidebar = document.querySelector('.sidenav');
+    if (sidebar) {
+      observer.observe(sidebar, { attributes: true, attributeFilter: ['style', 'class'] });
+    }
+
+    handleSidebarChange();
+    
     loadCommunities();
     loadFollowedCommunities();
+    
+    return () => observer.disconnect();
   }, [currentUserID, token]);
 
   const handleTopicClick = (topicName) => {
@@ -216,275 +303,201 @@ export const Community = () => {
 
   const handleExploreClick = () => {
     navigate('/explore');
-  }
+  };
 
   const handleCreateCommunity = () => {
     navigate('/create-community');
-  }
+  };
+
+  const currentStyles = isMobile ? mobileStyles : desktopStyles;
 
   return (
-      <div className={styles.content} style={isMobile ? mobileStyles.content : {}}>
-        <header className={styles["top-app-bar"]}>
-          <div className={styles["leading-trailing"]}>
+    <div 
+      className={styles.content} 
+      style={
+        !isMobile 
+          ? desktopStyles.content
+          : sidebarVisible 
+            ? { ...mobileStyles.content, width: "calc(100% - 120px)", marginLeft: "120px" }
+            : mobileStyles.content
+      }
+    >
+      <header className={styles["top-app-bar"]}>
+        <div className={styles["leading-trailing"]}>
+          <IconButton color="default" size={isMobile ? "small" : "medium"}>
+            <div className={styles.container}>
+              <div className={styles["state-layer"]}>
+                <img className={styles.img} alt="Account" src={accountCircle}/>
+              </div>
+            </div>
+          </IconButton>
+          <div className={styles["trailing-icon"]}>
             <IconButton color="default" size={isMobile ? "small" : "medium"}>
               <div className={styles.container}>
                 <div className={styles["state-layer"]}>
-                  <img className={styles.img} alt="Account" src={accountCircle}/>
+                  <img
+                    className={styles.img}
+                    alt="Notifications"
+                    src={notifications}
+                  />
                 </div>
               </div>
             </IconButton>
-            <div className={styles["trailing-icon"]}>
-              <IconButton color="default" size={isMobile ? "small" : "medium"}>
-                <div className={styles.container}>
-                  <div className={styles["state-layer"]}>
-                    <img
-                        className={styles.img}
-                        alt="Notifications"
-                        src={notifications}
-                    />
-                  </div>
-                </div>
-              </IconButton>
-              <IconButton color="default" size={isMobile ? "small" : "medium"}>
-                <div className={styles.container}>
-                  <div className={styles["state-layer"]}>
-
-                  </div>
-                </div>
-              </IconButton>
-            </div>
           </div>
-          <h1 className={styles.headline} style={isMobile ? mobileStyles.headline : {}}>Welcome!</h1>
-        </header>
+        </div>
+        <h1 className={styles.headline} style={currentStyles.headline}>Welcome!</h1>
+      </header>
 
-        {isLoggedIn && (
-          <Box 
+      {isLoggedIn && (
+        <Box 
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            my: 2
+          }}
+        >
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={handleCreateCommunity}
             sx={{
-              display: 'flex',
-              justifyContent: 'center',
-              my: 2
+              backgroundColor: "#4CAF50",
+              borderRadius: "20px",
+              padding: currentStyles.button.padding,
+              fontSize: currentStyles.button.fontSize,
+              "&:hover": {
+                backgroundColor: "#388E3C"
+              }
             }}
           >
-            <Button
-              variant="contained"
-              startIcon={<AddIcon />}
-              onClick={handleCreateCommunity}
-              sx={{
-                backgroundColor: "#4CAF50",
-                borderRadius: "20px",
-                padding: isMobile ? "8px 15px" : "10px 20px",
-                "&:hover": {
-                  backgroundColor: "#388E3C"
-                }
-              }}
-            >
-              Create New Community
-            </Button>
-          </Box>
-        )}
+            Create New Community
+          </Button>
+        </Box>
+      )}
 
-        <main className={styles.home}>
-          <section className={styles.section}>
-            <div className={styles["title-header"]}>
-              <h2 
-                className={styles.title} 
-                style={isMobile ? mobileStyles.sectionTitle : {}}
-              >
-                Explore More Communities
-              </h2>
-              <div className={styles.avatar}/>
-              <IconButton 
-                color="default" 
-                size={isMobile ? "small" : "medium"} 
-                onClick={handleExploreClick}
-              >
-                <div className={styles.container}>
-                  <div className={styles["state-layer"]}>
-                    <img className={styles.img} alt="More options" src={icon}/>
-                  </div>
+      <main className={styles.home}>
+        <section className={styles.section}>
+          <div className={styles["title-header"]}>
+            <h2 className={styles.title} style={currentStyles.sectionTitle}>
+              Explore More Communities
+            </h2>
+            <IconButton 
+              color="default" 
+              size={isMobile ? "small" : "medium"} 
+              onClick={handleExploreClick}
+            >
+              <div className={styles.container}>
+                <div className={styles["state-layer"]}>
+                  <img className={styles.img} alt="More options" src={icon}/>
                 </div>
-              </IconButton>
+              </div>
+            </IconButton>
+          </div>
+
+          <div className={styles.carousel} style={currentStyles.carousel}>
+            {defaultCommunities.map((name, index) => (
+              <div
+                key={`default-${name}`}
+                className={styles.item}
+                onClick={() => handleTopicClick(name)}
+                style={{
+                  cursor: 'pointer',
+                  ...currentStyles.item
+                }}
+              >
+                <div
+                  className={styles["image-wrapper"]}
+                  style={{
+                    backgroundColor: `hsl(${index * 40}, 70%, 60%)`,
+                    backgroundImage: `url(${imageUrls[name]})`,
+                    backgroundPosition: 'center',
+                    backgroundRepeat: 'no-repeat',
+                    backgroundSize: 'cover',
+                    ...currentStyles.imageWrapper
+                  }}
+                >
+                  <div className={`image image-${index + 1}`}/>
+                </div>
+                <span className={styles.label}>{name}</span>
+              </div>
+            ))}
+
+            {customCommunities.map((community, index) => (
+              <div
+                key={`custom-${community.id}`}
+                className={styles.item}
+                onClick={() => handleTopicClick(community.name)}
+                style={{
+                  cursor: 'pointer',
+                  ...currentStyles.item
+                }}
+              >
+                <div
+                  className={styles["image-wrapper"]}
+                  style={{
+                    backgroundImage: `url(${community.imageUrl || defaultCommunityImage})`,
+                    backgroundPosition: 'center',
+                    backgroundRepeat: 'no-repeat',
+                    backgroundSize: 'cover',
+                    ...currentStyles.imageWrapper
+                  }}
+                >
+                  <div className="image"/>
+                </div>
+                <span className={styles.label}>{community.name}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {isLoggedIn && followedCommunities.length > 0 && (
+          <section className={styles.section} style={{ marginTop: "30px" }}>
+            <div className={styles["title-header"]}>
+              <h2 className={styles.title} style={currentStyles.sectionTitle}>
+                Communities you follow
+              </h2>
+              
             </div>
 
-            <div 
-              className={styles.carousel} 
-              style={isMobile ? mobileStyles.carousel : {}}
-            >
-              {defaultCommunities.map((name, index) => (
-                <div
-                  key={`default-${name}`}
-                  className={styles.item}
-                  onClick={() => handleTopicClick(name)}
-                  style={{
-                    cursor: 'pointer',
-                    ...(isMobile ? mobileStyles.item : {})
-                  }}
-                >
+            <div className={styles.carousel} style={currentStyles.carousel}>
+              {followedCommunities.map((name, index) => {
+                const isCustom = customCommunities.some(community => community.name === name);
+                const customCommunity = isCustom ? 
+                  customCommunities.find(community => community.name === name) : null;
+                
+                return (
                   <div
-                    className={styles["image-wrapper"]}
+                    key={name}
+                    className={styles.item}
+                    onClick={() => handleTopicClick(name)}
                     style={{
-                      backgroundColor: `hsl(${index * 40}, 70%, 60%)`,
-                      backgroundImage: `url(${imageUrls[name]})`,
-                      backgroundPosition: 'center',
-                      backgroundRepeat: 'no-repeat',
-                      ...(isMobile ? mobileStyles.imageWrapper : {})
+                      cursor: 'pointer',
+                      ...currentStyles.item
                     }}
                   >
-                    <div className={`image image-${index + 1}`}/>
+                    <div
+                      className={styles["image-wrapper"]}
+                      style={{
+                        backgroundColor: !isCustom ? `hsl(${index * 40 + 180}, 70%, 60%)` : undefined,
+                        backgroundImage: isCustom ? 
+                          `url(${customCommunity?.imageUrl || defaultCommunityImage})` : 
+                          `url(${imageUrls[name] || defaultCommunityImage})`,
+                        backgroundPosition: 'center',
+                        backgroundRepeat: 'no-repeat',
+                        backgroundSize: 'cover',
+                        ...currentStyles.imageWrapper
+                      }}
+                    >
+                      <div className={`image image-${index + 1}`}/>
+                    </div>
+                    <span className={styles.label}>{name}</span>
                   </div>
-                  <span className={styles.label}>{name}</span>
-                </div>
-              ))}
-
-              {customCommunities.map((community, index) => (
-                <div
-                  key={`custom-${community.id}`}
-                  className={styles.item}
-                  onClick={() => handleTopicClick(community.name)}
-                  style={{
-                    cursor: 'pointer',
-                    ...(isMobile ? mobileStyles.item : {})
-                  }}
-                >
-                  <div
-                    className={styles["image-wrapper"]}
-                    style={{
-                      backgroundImage: `url(${community.imageUrl || defaultCommunityImage})`,
-                      backgroundPosition: 'center',
-                      backgroundRepeat: 'no-repeat',
-                      backgroundSize: 'cover',
-                      ...(isMobile ? mobileStyles.imageWrapper : {})
-                    }}
-                  >
-                    <div className="image"/>
-                  </div>
-                  <span className={styles.label}>{community.name}</span>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
-
-          {isLoggedIn && (
-            <section className={styles["section-2"]}>
-              <div className={styles["title-header-2"]}>
-                <h2 
-                  className={styles["title-2"]}
-                  style={isMobile ? mobileStyles.sectionTitle : {}}
-                >
-                  Recommended for you
-                </h2>
-                <IconButton color="default" size={isMobile ? "small" : "medium"}>
-                  <div className={styles.container}>
-                    <div className={styles["state-layer"]}>
-                      <img className={styles.img} alt="More options" src={icon}/>
-                    </div>
-                  </div>
-                </IconButton>
-              </div>
-
-              <div 
-                className={styles["carousel-2"]}
-                style={isMobile ? {
-                  ...mobileStyles.carousel,
-                  flexDirection: isMobile ? "column" : "row"
-                } : {}}
-              >
-                {["Pilates", "Knitting"].map((name, index) => (
-                    <div 
-                      key={name}
-                      style={{
-                        display: "flex", 
-                        flexDirection: "column", 
-                        width: isMobile ? "100%" : "100%",
-                        marginBottom: isMobile ? "15px" : 0
-                      }}
-                    >
-                      <div
-                          className={styles["item-2"]}
-                          onClick={() => handleTopicClick(name)}
-                          style={{
-                            cursor: "pointer",
-                            backgroundColor: `hsl(${index * 50 + 140}, 70%, 60%)`,
-                            backgroundImage: `url(${imageUrls[name]})`,
-                            backgroundPosition: "center",
-                            backgroundRepeat: "no-repeat",
-                            backgroundSize: "cover",
-                            height: isMobile ? "150px" : undefined
-                          }}
-                      >
-                      </div>
-                      <span className={styles.label}>{name}</span>
-                    </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {isLoggedIn && followedCommunities.length > 0 && (
-            <section className={styles.section} style={{ marginTop: "30px" }}>
-              <div className={styles["title-header"]}>
-                <h2 
-                  className={styles.title}
-                  style={isMobile ? mobileStyles.sectionTitle : {}}
-                >
-                  Communities you follow
-                </h2>
-                <div className={styles.avatar}/>
-                <IconButton 
-                  color="default" 
-                  size={isMobile ? "small" : "medium"} 
-                  onClick={handleExploreClick}
-                >
-                  <div className={styles.container}>
-                    <div className={styles["state-layer"]}>
-                      <img className={styles.img} alt="Manage followed" src={icon}/>
-                    </div>
-                  </div>
-                </IconButton>
-              </div>
-
-              <div 
-                className={styles.carousel}
-                style={isMobile ? mobileStyles.carousel : {}}
-              >
-                {followedCommunities.map((name, index) => {
-                  const isCustom = customCommunities.some(community => community.name === name);
-                  const customCommunity = isCustom ? 
-                    customCommunities.find(community => community.name === name) : null;
-                  
-                  return (
-                    <div
-                      key={name}
-                      className={styles.item}
-                      onClick={() => handleTopicClick(name)}
-                      style={{
-                        cursor: 'pointer',
-                        ...(isMobile ? mobileStyles.item : {})
-                      }}
-                    >
-                      <div
-                        className={styles["image-wrapper"]}
-                        style={{
-                          backgroundColor: !isCustom ? `hsl(${index * 40 + 180}, 70%, 60%)` : undefined,
-                          backgroundImage: isCustom ? 
-                            `url(${customCommunity?.imageUrl || defaultCommunityImage})` : 
-                            `url(${imageUrls[name] || defaultCommunityImage})`,
-                          backgroundPosition: 'center',
-                          backgroundRepeat: 'no-repeat',
-                          backgroundSize: 'cover',
-                          ...(isMobile ? mobileStyles.imageWrapper : {})
-                        }}
-                      >
-                        <div className={`image image-${index + 1}`}/>
-                      </div>
-                      <span className={styles.label}>{name}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-        </main>
-      </div>
+        )}
+      </main>
+    </div>
   );
 };
