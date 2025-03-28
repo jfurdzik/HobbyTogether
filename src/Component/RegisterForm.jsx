@@ -183,9 +183,9 @@ const RegisterForm = ({ setLoggedIn }) => {
 
   return (
       //Create a container to hold page content next to the side navigation bar.
-      <Box sx = {{display: "flex", flexDirection: "column", position:"relative", height: "100%", width: "85%", left: "15%", justifyContent: "center"}}>
-          <h1 className={styles.registerHeading}>Register</h1>
+      <Box sx = {{display: "flex", flexDirection: "column", position:"relative", height: "100%", width: "85%", justifyContent: "center", alignItems: "center"}}>
           <div className={styles.formContainer}>
+              <h1 className={styles.registerHeading}>Register</h1>
               <form onSubmit={submitHandler}>
 
                   {/*<label>
@@ -201,52 +201,72 @@ const RegisterForm = ({ setLoggedIn }) => {
                   <label id='validateEmail' className={styles.verifyButton}>{validUsername}</label>
                   <br/>*/}
                   <label>
-                      <input className={`${validEmail === "Good" ? styles.successTextField : validEmail === "Bad" ? styles.failTextField : styles.textField}`}
-                             type="email"
+                      <input
+                          className={`${validEmail === "Good" ? styles.successTextField : validEmail === "Bad" ? styles.failTextField : styles.textField}`}
+                          type="email"
                           // event.target refers to the DOM that is triggered from an event, such as onChange, onClick, etc.
                           // event.target.value holds the value that is passed in to the input field from the onChange
-                             placeholder={"Email-Address"}
-                             onChange={(event) => handleChangeEmail(event)}
+                          placeholder={"Email-Address"}
+                          onChange={(event) => handleChangeEmail(event)}
                       />
                   </label>
                   <br/>
                   <label>
-                      <input className={`${validPass === "Good" ? styles.successTextField : validPass === "Bad" ? styles.failTextField : styles.textField}`}
-                             type="password"
-                             placeholder={"Password"}
-                             onChange={(event) => handleChangePass(event)}
+                      <input
+                          className={`${validPass === "Good" ? styles.successTextField : validPass === "Bad" ? styles.failTextField : styles.textField}`}
+                          type="password"
+                          placeholder={"Password"}
+                          onChange={(event) => handleChangePass(event)}
                       />
                   </label>
                   <br/>
                   {isTyping &&
                       <div className={styles.passBox}>
-                          <label id='validSize' className={sizeInd ? styles.goodButton : styles.badButton}>{validSize}</label>
+                          <label id='validSize'
+                                 className={sizeInd ? styles.goodButton : styles.badButton}>{validSize}</label>
                           <br/>
                           <label id='validSpecial'
                                  className={specInd ? styles.goodButton : styles.badButton}>{validSpecial}</label>
                           <br/>
-                          <label id='validNum' className={numInd ? styles.goodButton : styles.badButton}>{validNum}</label>
+                          <label id='validNum'
+                                 className={numInd ? styles.goodButton : styles.badButton}>{validNum}</label>
                           <br/>
-                          <label id='validCaps' className={capInd ? styles.goodButton : styles.badButton}>{validCaps}</label>
+                          <label id='validCaps'
+                                 className={capInd ? styles.goodButton : styles.badButton}>{validCaps}</label>
                       </div>}
                   <br/>
 
                   <input id="signUpButton" type="submit" style={{fontSize: '3.5vmin'}}
-                         className={`${ validReg && !enterSignUp ? styles.signUpButton : validReg? styles.signupButton : styles.signUpButtonBad}`}
+                         className={`${validReg && !enterSignUp ? styles.signUpButton : validReg ? styles.signupButton : styles.signUpButtonBad}`}
                          value="Sign Up" disabled={true}
                   />
               </form>
               <br/>
-              <div>
-                  <p>
+              <div style={{alignSelf: 'flex-end', marginTop: "100px"}}>
                       <Link to="/login">
-                          <button className={ `${styles.signUpButton} ${enterLogin? styles.signupButton : styles.signUpButton}`} onMouseEnter={() => {if (!enterLogin) setEnterLogin(true); console.log(enterLogin)}} onMouseLeave={() => {if (enterLogin) setEnterLogin(false);}}>Already have an account?</button>
+                          <button
+                              className={`${styles.signUpButton} ${enterLogin ? styles.signupButton : styles.signUpButton}`}
+                              style={{ marginBottom: '0px' , marginTop: "2vh"}}
+                              onMouseEnter={() => {
+                                  if (!enterLogin) setEnterLogin(true);
+                                  console.log(enterLogin)
+                              }} onMouseLeave={() => {
+                              if (enterLogin) setEnterLogin(false);
+                          }}>Already have an account?
+                          </button>
                       </Link>
                       <br/>
                       <Link to="/reset-password">
-                          <button className={`${styles.signUpButton} ${enterAlrdy? styles.signupButton : styles.signUpButton}`} onMouseEnter={() => {if (!enterAlrdy) setEnterAlrdy(true);}} onMouseLeave={() => {if (enterAlrdy) setEnterAlrdy(false);}} style={{marginTop: "2vh"}}>Forgot Password?</button>
+                          <button
+                              className={`${styles.signUpButton} ${enterAlrdy ? styles.signupButton : styles.signUpButton}`}
+                              style={{ marginBottom: '0px', marginTop: "2vh" }}
+                              onMouseEnter={() => {
+                                  if (!enterAlrdy) setEnterAlrdy(true);
+                              }} onMouseLeave={() => {
+                              if (enterAlrdy) setEnterAlrdy(false);
+                          }}>Forgot Password?
+                          </button>
                       </Link>
-                  </p>
               </div>
           </div>
       </Box>

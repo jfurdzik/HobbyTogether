@@ -13,8 +13,9 @@
   align-items: center;
   border-radius: 5px;
   padding: 5vmin;
-  box-shadow: 0.5vmin 0.5vmin 1vmin #bfbfbf;
-  background-color: #dcdada;
+  box-shadow: 0.5vmin 0.5vmin 2vmin #cccccc;
+  background-color: #e8e8e8;
+  min-height: 80%;
 }
 
 .textField {
@@ -27,6 +28,8 @@
   border-radius: 10px;
   padding: 0.5vmin 1.5vmin;
   margin: 1vmin;
+  min-width: 150px;
+  min-height: 30px;
 }
 
 .successTextField {
@@ -84,6 +87,8 @@ input::placeholder {
   padding: 1vh 2vw;
   cursor: pointer;
   box-shadow: 0.5vmin 0.5vmin 0.5vmin #858585;
+  min-width: 150px;
+  min-height: 30px;
 }
 
 .signupButton:hover {
@@ -96,6 +101,8 @@ input::placeholder {
   cursor: pointer;
   background-color: #393c51;
   box-shadow: 0.5vmin 0.5vmin 0.5vmin dimgrey;
+  min-width: 150px;
+  min-height: 30px;
 }
 
 .signUpButtonBad {
@@ -107,6 +114,8 @@ input::placeholder {
   border-radius: 100px;
   padding: 1vh 2vw;
   box-shadow: 0.1vmin 0.1vmin 0.1vmin #acacac;
+  min-width: 150px;
+  min-height: 30px;
 }
 
 .badButton {
@@ -118,6 +127,8 @@ input::placeholder {
   display: inline-flex;
   background-color: #d8bcbc;
   border-radius: 5px;
+  min-width: 150px;
+  min-height: 30px;
 }
 
 .goodButton {
@@ -129,4 +140,6 @@ input::placeholder {
   display: inline-flex;
   background-color: #a7d8a0;
   border-radius: 5px;
+  min-width: 150px;
+  min-height: 30px;
 }

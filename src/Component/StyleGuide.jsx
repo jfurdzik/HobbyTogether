@@ -88,10 +88,12 @@ export const StyleGuide = () => {
                       width: "11vw",
                       position: "relative",
                       borderRadius: "20px",
-                      marginBottom: "6vh",
-                      marginTop: "2vh"
+                      marginBottom: "2vh",
+                      marginTop: "2vh",
+                      minHeight: "20px",
+                      minWidth: "100px"
                   }}>
-                      <h2 style={{position: "relative", fontSize: "2.5vw", left: "10%"}}>Colors</h2>
+                      <h2 style={{position: "relative", fontSize: "max(2.5vw, 20px)", left: "10%"}}>Colors</h2>
                   </div>
 
                   <p style={{position: "relative", fontSize: "3vmin", width: "80vw"}}> These are the standard colors for some elements of the website. However, other colors can be used for other functions, such as icons and page-specific buttons!</p>
@@ -105,7 +107,9 @@ export const StyleGuide = () => {
                                   padding: "20px",
                                   textAlign: "center",
                                   width: "8vw",
-                                  fontSize: "3vmin"
+                                  fontSize: "3vmin",
+                                  display: "flex",
+                                  justifyContent: "center"
                               }}>Primary
                               </div>
                               <text
@@ -126,7 +130,9 @@ export const StyleGuide = () => {
                                   padding: "20px",
                                   textAlign: "center",
                                   width: "8vw",
-                                  fontSize: "3vmin"
+                                  fontSize: "3vmin",
+                                  display: "flex",
+                                  justifyContent: "center"
                               }}>Accent
                               </div>
                               <text
@@ -147,7 +153,9 @@ export const StyleGuide = () => {
                                   padding: "20px",
                                   textAlign: "center",
                                   width: "8vw",
-                                  fontSize: "3vmin"
+                                  fontSize: "3vmin",
+                                  display: "flex",
+                                  justifyContent: "center"
                               }}>Success
                               </div>
                               <text
@@ -168,7 +176,9 @@ export const StyleGuide = () => {
                                   padding: "20px",
                                   textAlign: "center",
                                   width: "8vw",
-                                  fontSize: "3vmin"
+                                  fontSize: "3vmin",
+                                  display: "flex",
+                                  justifyContent: "center"
                               }}>Error
                               </div>
                               <text style={{
@@ -186,22 +196,27 @@ export const StyleGuide = () => {
               <Box sx={{backgroundColor: "#e0e0e0", width: "97%", padding: "2vmin", borderRadius: "10px", margin: "5vmin 0"}}>
                   <div style={{
                       backgroundColor: "#989898",
-                      width: "18vw",
+                      width: "36vmin",
                       position: "relative",
                       borderRadius: "20px",
-                      marginBottom: "5vh",
-                      marginTop: "5vh"
+                      marginBottom: "2vh",
+                      marginTop: "2vh",
+                      minHeight: "20px",
+                      minWidth: "150px"
                   }}>
-                      <h2 style={{position: "relative", left: "8%", fontSize: "2.5vw"}}>Typography</h2>
+                      <h2 style={{position: "relative", fontSize: "max(2.5vw, 20px)", left: "10%"}}>Typography</h2>
                   </div>
 
-                  <p style={{position: "relative", fontSize: "3vmin", width: "80vw"}}> There is no defined usage for text size/weight/placement for elements on a page. Page titles/headings are placed based on the Figma Prototype and the specific layout of the page. The only defined aspect of text is the font, which is Fira Code Serif!</p>
+                  <p style={{position: "relative", fontSize: "3vmin", width: "80vw"}}> There is no defined usage for
+                      text size/weight/placement for elements on a page. Page titles/headings are placed based on the
+                      Figma Prototype and the specific layout of the page. The only defined aspect of text is the font,
+                      which is Fira Code Serif!</p>
 
-                      <h1 style={{position: "relative", fontSize: "7vmin"}}>Heading 1: Fira Code Serif
-                          7vmin</h1>
+                  <h1 style={{position: "relative", fontSize: "7vmin"}}>Heading 1: Fira Code Serif
+                      7vmin</h1>
 
 
-                      <div style={{
+                  <div style={{
                           backgroundColor: "#989898",
                           width: "5vw",
                           position: "relative",
@@ -227,7 +242,7 @@ export const StyleGuide = () => {
                                   flexWrap: "wrap"
                               }}>
 
-                  <pre style={{lineHeight: "1"}}>
+                  <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                 <code style={{position: "relative", fontSize: "2vmin", }}>
                     {`<h1 style={{position: "relative", fontSize: "7vmin"}}>Heading 1: Fira Code Serif 7vmin</h1>`}
                 </code>
@@ -259,7 +274,7 @@ export const StyleGuide = () => {
                               color: "white",
                           }}>
 
-                  <pre style={{lineHeight: "1"}}>
+                  <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                 <code style={{position: "relative", fontSize: "2vmin"}}>
                     {`.h1{
   font-family: 'Fira Code', serif;
@@ -297,7 +312,7 @@ export const StyleGuide = () => {
                               color: "white",
                           }}>
 
-                  <pre style={{lineHeight: "1"}}>
+                  <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                 <code style={{position: "relative", fontSize: "2vmin"}}>
                     {`<h2 style={{position: "relative", fontSize: "6vmin"}}>Heading 2: Fira Code Serif 6vmin</h2>`}
                 </code>
@@ -328,7 +343,7 @@ export const StyleGuide = () => {
                               marginBottom: "20vh",
                               color: "white",
                           }}>
-                      <pre style={{lineHeight: "1"}}>
+                      <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                 <code style={{position: "relative", fontSize: "2vmin"}}>
                     {`.h2{
   font-family: 'Fira Code', serif;
@@ -366,7 +381,7 @@ export const StyleGuide = () => {
                               color: "white",
                           }}>
 
-                  <pre style={{lineHeight: "1"}}>
+                  <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                 <code style={{position: "relative", fontSize: "2vmin"}}>
                     {`<h3 style={{position: "relative", fontSize: "5vmin"}}>Heading 3: Fira Code Serif 5vmin</h3>`}
                 </code>
@@ -396,7 +411,7 @@ export const StyleGuide = () => {
                               marginBottom: "20vh",
                               color: "white",
                           }}>
-                      <pre style={{lineHeight: "1"}}>
+                      <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                 <code style={{position: "relative", fontSize: "2vmin"}}>
                     {`.h3{
   font-family: 'Fira Code', serif;
@@ -434,7 +449,7 @@ export const StyleGuide = () => {
                               color: "white",
                           }}>
 
-                  <pre style={{lineHeight: "1"}}>
+                  <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                 <code style={{position: "relative", fontSize: "2vmin"}}>
                     {`<p style={{position: "relative", fontSize: "3vmin"}}>Normal Text: : Fira Code Serif 3vmin</p>`}
                 </code>
@@ -465,7 +480,7 @@ export const StyleGuide = () => {
                               color: "white",
                           }}>
 
-                      <pre style={{lineHeight: "1"}}>
+                      <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                 <code style={{position: "relative", fontSize: "2vmin"}}>
                     {`.h1{
   font-family: 'Fira Code', serif;
@@ -480,25 +495,28 @@ export const StyleGuide = () => {
               <Box sx={{backgroundColor: "#e0e0e0", width: "97%", padding: "2vmin", borderRadius: "10px", margin: "5vmin 0"}}>
                   <div style={{
                       backgroundColor: "#989898",
-                      width: "13vw",
+                      width: "11vw",
                       position: "relative",
                       borderRadius: "20px",
-                      marginBottom: "5vh",
-                      marginTop: "5vh"
+                      marginBottom: "2vh",
+                      marginTop: "2vh",
+                      minHeight: "20px",
+                      minWidth: "100px"
                   }}>
-                      <h2 style={{position: "relative", left: "7%", fontSize: "2.5vw"}}>Buttons</h2>
+                      <h2 style={{position: "relative", fontSize: "max(2.5vw, 20px)", left: "10%"}}>Buttons</h2>
                   </div>
 
-                  <p style={{position: "relative", fontSize: "3vmin", width: "80vw"}}> This is the general format for buttons. Colors and text within the button can change based on the needs of the webpage!</p>
+                  <p style={{position: "relative", fontSize: "3vmin", width: "80vw"}}> This is the general format for
+                      buttons. Colors and text within the button can change based on the needs of the webpage!</p>
 
 
-                      <input id="accentButton" type="submit" style={{position: "relative"}}
-                             className={styles.accentButton}
-                      />
+                  <input id="accentButton" type="submit" style={{position: "relative"}}
+                         className={styles.accentButton}
+                  />
 
-                      <div style={{
-                          backgroundColor: "#989898",
-                          width: "5vw",
+                  <div style={{
+                      backgroundColor: "#989898",
+                      width: "5vw",
                           position: "relative",
                           borderRadius: "20px",
                           marginBottom: "1vh",
@@ -520,7 +538,7 @@ export const StyleGuide = () => {
                               color: "white",
                           }}>
 
-                  <pre style={{lineHeight: "1"}}>
+                  <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                 <code style={{position: "relative", fontSize: "2vmin"}}>
                             {`<input id="accentButton" type="submit" value="Submit" style={{position: "relative"}}
                    className={styles.accentButton}/>`}
@@ -552,7 +570,7 @@ export const StyleGuide = () => {
                               color: "white",
                           }}>
 
-                  <pre style={{lineHeight: "1"}}>
+                  <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                 <code style={{position: "relative", fontSize: "2vmin"}}>
                             {`
 .accentButton {
@@ -607,7 +625,7 @@ export const StyleGuide = () => {
                               color: "white",
                           }}>
 
-                      <pre style={{lineHeight: "1"}}>
+                      <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                 <code style={{position: "relative", fontSize: "2vmin"}}>
                             {`<input id="goodButton" type="submit" value="Good" style={{position: "relative"}}
                    className={styles.goodButton}/>`}
@@ -639,7 +657,7 @@ export const StyleGuide = () => {
                               color: "white",
                           }}>
 
-                      <pre style={{lineHeight: "1"}}>
+                      <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                 <code style={{position: "relative", fontSize: "2vmin"}}>
                             {`
 .goodButton {
@@ -694,7 +712,7 @@ export const StyleGuide = () => {
                               color: "white",
                           }}>
 
-                  <pre style={{lineHeight: "1"}}>
+                  <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                 <code style={{position: "relative", fontSize: "2vmin"}}>
                             {`<input id="badButton" type="submit" value="Bad" style={{position: "relative"}}
                    className={styles.badButton}/>`}
@@ -725,7 +743,7 @@ export const StyleGuide = () => {
                               marginBottom: "20vh",
                               color: "white",
                           }}>
-                      <pre style={{lineHeight: "1"}}>
+                      <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                 <code style={{position: "relative", fontSize: "2vmin"}}>
                             {`
 .badButton {
@@ -772,14 +790,15 @@ export const StyleGuide = () => {
                           <Box sx={{
                               position: 'relative',
                               backgroundColor: "#202020",
-                              width: "97%",
                               padding: "2vmin",
+                              width: "97%",
                               borderRadius: "10px",
                               marginTop: "5vh",
                               marginBottom: "5vh",
                               color: "white",
+                              display: "flex",
                           }}>
-                  <pre style={{lineHeight: "1"}}>
+                  <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                 <code style={{position: "relative", fontSize: "2vmin"}}>
                             {`<input id="inactiveButton" type="submit" value="Inactive" style={{position: "relative"}}
                    className={styles.inactiveButton}/>`}
@@ -811,7 +830,7 @@ export const StyleGuide = () => {
                               color: "white",
                           }}>
 
-                  <pre style={{lineHeight: "1"}}>
+                  <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                 <code style={{position: "relative", fontSize: "2vmin"}}>
                             {`
 .inactiveButton {
@@ -836,24 +855,28 @@ export const StyleGuide = () => {
               <Box sx={{backgroundColor: "#e0e0e0", width: "97%", padding: "2vmin", borderRadius: "10px", margin: "5vmin 0"}}>
                   <div style={{
                       backgroundColor: "#989898",
-                      width: "21vw",
+                      width: "11vw",
                       position: "relative",
                       borderRadius: "20px",
-                      marginBottom: "5vh",
-                      marginTop: "5vh"
+                      marginBottom: "2vh",
+                      marginTop: "2vh",
+                      minHeight: "20px",
+                      minWidth: "100px"
                   }}>
-                      <h2 style={{position: "relative", left: "6%", fontSize: "2.5vw"}}>Input Fields</h2>
+                      <h2 style={{position: "relative", fontSize: "max(2.5vw, 20px)", left: "10%"}}>Input Fields</h2>
                   </div>
 
-                  <p style={{position: "relative", fontSize: "3vmin", width: "80vw"}}>Any user defined inputs, such as email, username, etc. should have a style box shown below. The placeholder text can change based on the input type.</p>
+                  <p style={{position: "relative", fontSize: "3vmin", width: "80vw"}}>Any user defined inputs, such as
+                      email, username, etc. should have a style box shown below. The placeholder text can change based
+                      on the input type.</p>
 
-                      <input className={styles.textField}
-                             style={{position: "relative"}}
-                             type="text"
-                             placeholder={"Enter Text"}/>
+                  <input className={styles.textField}
+                         style={{position: "relative"}}
+                         type="text"
+                         placeholder={"Enter Text"}/>
 
-                      <div style={{
-                          backgroundColor: "#989898",
+                  <div style={{
+                      backgroundColor: "#989898",
                           width: "5vw",
                           position: "relative",
                           borderRadius: "20px",
@@ -877,7 +900,7 @@ export const StyleGuide = () => {
                               color: "white",
                           }}>
 
-                      <pre style={{lineHeight: "1"}}>
+                      <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                 <code style={{position: "relative", fontSize: "2vmin"}}>
                     {`<input className={styles.textField}
                          style={{position: "relative"}}
@@ -911,7 +934,7 @@ export const StyleGuide = () => {
                               color: "white",
                           }}>
 
-                      <pre style={{lineHeight: "1"}}>
+                      <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                 <code style={{position: "relative", fontSize: "2vmin"}}>
                     {`
 .textField {
@@ -949,7 +972,6 @@ export const StyleGuide = () => {
                              style={{position: "relative", padding: "1vh 2vw"}}
                              className={styles.neutralButton}
                              onClick={() => setIsVisible(true)}/>
-                      />
 
                       <div style={{
                           backgroundColor: "#989898",
@@ -975,7 +997,7 @@ export const StyleGuide = () => {
                               color: "white",
                           }}>
 
-                  <pre style={{lineHeight: "1"}}>
+                  <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                   <code style={{position: "relative", fontSize: "2vmin"}}>
 
                       {`const [isVisible, setIsVisible] = useState(false); 
@@ -1030,7 +1052,7 @@ export const StyleGuide = () => {
                               color: "white",
                           }}>
 
-                  <pre style={{lineHeight: "1"}}>
+                  <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                   <code style={{position: "relative", fontSize: "2vmin"}}>
 
                       {`.delete-modal { /*the entire div including background*/
@@ -1150,7 +1172,7 @@ export const StyleGuide = () => {
                           color: "white",
                       }}>
 
-                  <pre style={{lineHeight: "1"}}>
+                  <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                       <code style={{position: "relative", fontSize: "2vmin"}}>
                           {`<li className="pm admin">
           <Link to="/styleguide">
@@ -1192,7 +1214,7 @@ export const StyleGuide = () => {
                           color: "white",
                       }}>
 
-                  <pre style={{lineHeight: "1"}}>
+                  <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                       <code style={{position: "relative", fontSize: "2vmin"}}>
                           {`.sidenav{
   /* need to specify some position other than static, so height can apply.
@@ -1318,7 +1340,7 @@ export const StyleGuide = () => {
                           color: "white",
                       }}>
 
-                  <pre style={{lineHeight: "1"}}>
+                  <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                       <code style={{position: "relative", fontSize: "2vmin"}}>
                           {`const [inlineVisible, setInlineVisible] = useState(false);
 
@@ -1365,7 +1387,7 @@ export const StyleGuide = () => {
                           color: "white",
                       }}>
 
-                  <pre style={{lineHeight: "1"}}>
+                  <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                       <code style={{position: "relative", fontSize: "2vmin"}}>
                           {`.container {
   position: relative;
@@ -1418,7 +1440,7 @@ export const StyleGuide = () => {
                              style={{position: "relative", padding: "1vh 2vw"}}
                              className={styles.neutralButton}
                              onClick={() => showPopup()}/>
-                      />
+
 
                       <Fade in={showUpdateMessage} timeout={500}>
                           <Box sx={{
@@ -1463,7 +1485,7 @@ export const StyleGuide = () => {
                               color: "white",
                           }}>
 
-                  <pre style={{lineHeight: "1"}}>
+                  <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                       <code style={{position: "relative", fontSize: "2vmin"}}>
                           {`const [showUpdateMessage, setShowUpdateMessage] = useState(false);
 
@@ -1476,7 +1498,7 @@ export const StyleGuide = () => {
                          style={{position: "relative", left: "10%", padding: "1vh 2vw"}}
                          className={styles.neutralButton}
                          onClick={() => showPopup()}/>
-                  />
+                 
 
                   <Fade in={showUpdateMessage} timeout={500}>
                       <Box sx={{
@@ -1524,7 +1546,7 @@ export const StyleGuide = () => {
                               color: "white",
                           }}>
 
-                  <pre style={{lineHeight: "1"}}>
+                  <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                       <code style={{position: "relative", fontSize: "2vmin"}}>
                           {`No CSS used! All styling is done through MUI!`}
                       </code>
@@ -1570,7 +1592,7 @@ export const StyleGuide = () => {
                           color: "white",
                       }}>
 
-                  <pre style={{lineHeight: "1"}}>
+                  <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                       <code style={{position: "relative", fontSize: "2vmin"}}>
                           {`import Navbar from "./Component/Navbar";`}
                       </code>
@@ -1602,7 +1624,7 @@ export const StyleGuide = () => {
                           color: "white",
                       }}>
 
-                  <pre style={{lineHeight: "1"}}>
+                  <pre style={{lineHeight: "1", whiteSpace: "pre-wrap", wordWrap: "break-word"}}>
                       <code style={{position: "relative", fontSize: "2vmin"}}>
                           {`No defined CSS for the column style! `}
                       </code>
