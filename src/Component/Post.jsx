@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import "../App.css";
 import CommentForm from "./CommentForm.jsx";
 import helpIcon from "../assets/delete.png";
@@ -24,7 +24,22 @@ const Post = ({ post, type, loadPosts }) => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [postComments, setPostComments] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
-const [editedContent, setEditedContent] = useState(post.content);
+  const [editedContent, setEditedContent] = useState(post.content);
+  const [isExpanded, setIsExpanded] = useState(false);
+  
+  // Define the maximum length before truncation
+  const MAX_CONTENT_LENGTH = 300;
+  
+  // Check if post is long enough to need truncation
+  const isLongContent = post.content.length > MAX_CONTENT_LENGTH;
+
+  // Function to get truncated or full content
+  const getTruncatedContent = () => {
+    if (!isLongContent || isExpanded) {
+      return post.content;
+    }
+    return post.content.substring(0, MAX_CONTENT_LENGTH) + "...";
+  };
 
 // Function to edit a post
 const editPost = () => {
@@ -237,7 +252,9 @@ const showEdit = () => {
   // load the comments of the specific post clicked on
   // loadComments will run when showModal get turned to true when the user clicks on the comment icon
   useEffect(() => {
-    loadComments();
+    if (showModal) {
+      loadComments();
+    }
   }, [showModal]);
 
   // Function to handle the display of comments and related functionality
@@ -363,7 +380,17 @@ const showEdit = () => {
           <button onClick={() => setIsEditing(false)} className="cancel-btn">Cancel</button>
         </div>
       ) : (
-        <p>{post.content}</p>
+        <div>
+          <p>{getTruncatedContent()}</p>
+          {isLongContent && (
+            <button 
+              className="expand-collapse-btn"
+              onClick={() => setIsExpanded(!isExpanded)}
+            >
+              {isExpanded ? "Show less" : "Show more"}
+            </button>
+          )}
+        </div>
       )}
       {commentDisplay()}
     </div>
