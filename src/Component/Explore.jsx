@@ -181,7 +181,6 @@ export const Explore = () => {
       
       setLoading(false);
     };
-    
     loadData();
   }, [userID, token, hobbyOrder.length]);
 
