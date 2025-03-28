@@ -5,7 +5,8 @@ import helpIcon from "../assets/delete.png";
 import commentIcon from "../assets/comment.svg";
 import likeIcon from "../assets/thumbsup.png";
 import defaultProfilePic from "../assets/default-picture.png";
-import guidestyles from "./styleguide.module.css";
+import styles from "./styleguide.module.css";
+import "../block_posts.css";
 
 /* This will render a single post, with all of the options like comments, delete, tags, etc. 
   
@@ -347,16 +348,49 @@ const showEdit = () => {
   });
 
   const { username, profilePic } = getUserInfo(post.author);
+  
+  const [isHidden, setIsHidden] = useState(false);
+  
+  // Retrieve hidden posts from sessionStorage
+  useEffect(() => {
+    const hiddenPosts = JSON.parse(sessionStorage.getItem("hiddenPosts")) || {};
+    if (hiddenPosts[sessionStorage.getItem("user")]?.includes(post.id)) {
+      setIsHidden(true);
+    }
+  }, []);
+
+  const handleClickBlock = () => {
+    setIsHidden(true);
+
+    // Get the current user ID
+    const userId = sessionStorage.getItem("user");
+
+    // Get the hidden posts for the current user or initialize an empty list
+    const hiddenPosts = JSON.parse(sessionStorage.getItem("hiddenPosts")) || {};
+
+    // Ensure there's an array for the current user
+    if (!hiddenPosts[userId]) {
+      hiddenPosts[userId] = [];
+    }
+
+    // Add the post ID to the user's hidden posts list if not already present
+    if (!hiddenPosts[userId].includes(post.id)) {
+      hiddenPosts[userId].push(post.id);
+    }
+
+    // Save back to sessionStorage
+    sessionStorage.setItem("hiddenPosts", JSON.stringify(hiddenPosts));
+  }
+
   // Render the main post body with author information, delete icon (if applicable),
   // post content, and the comment display section including tags, reactions, and comments.
-  return (
+  return !isHidden && (
     <div key={post.id} className={[type, "postbody"].join(" ")}>
       <div className="deletePost">
-        <img 
-          src={profilePic} 
-          alt="Profile" 
-          className="profile-pic" 
-        />
+        <img
+          src={profilePic}
+          alt="Profile"
+          className="profile-pic" />
         <span className="post-author">{username}</span> <span className="post-date">({formattedDate})</span> {showDelete()} {showEdit()}
       </div>
       <br />
@@ -367,11 +401,10 @@ const showEdit = () => {
             value={editedContent}
             onChange={(e) => setEditedContent(e.target.value)}
             rows="3"
-            className="edit-textarea"
-          />
-          <button 
-            onClick={editPost} 
-            className="save-btn" 
+            className="edit-textarea" />
+          <button
+            onClick={editPost}
+            className="save-btn"
             disabled={editedContent === post.content} // Disable if no changes
           >
             Save
@@ -393,7 +426,8 @@ const showEdit = () => {
         </div>
       )}
       {commentDisplay()}
+      <button className={styles.badButton} id="block-post" onClick={handleClickBlock}>Block Post</button>
     </div>
-  );
+      );
 }
 export default Post;
