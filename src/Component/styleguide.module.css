@@ -87,7 +87,7 @@
   background-color: #9d9dae;
   border-radius: 10px;
   padding: 5px 10px;
-  width: 100%; /* Make text field responsive */
+  min-width: 150px;
 }
 
 /* Popup Container */

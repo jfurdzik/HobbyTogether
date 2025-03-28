@@ -181,7 +181,6 @@ export const Explore = () => {
       
       setLoading(false);
     };
-    
     loadData();
   }, [userID, token, hobbyOrder.length]);
 
@@ -525,7 +524,6 @@ export const Explore = () => {
                 padding: isMobile ? "12px 20px" : "15px 30px",
                 borderRadius: "20px",
                 minWidth: "250px",
-                padding: isMobile ? "6px 12px" : "8px 16px",
                 "&:hover": {
                   backgroundColor: "#388E3C"
                 }
