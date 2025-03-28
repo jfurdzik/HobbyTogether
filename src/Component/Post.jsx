@@ -331,9 +331,15 @@ const showEdit = () => {
   });
 
   const { username, profilePic } = getUserInfo(post.author);
+  
+  const [isHidden, setIsHidden] = useState(false);
+  const handleClickBlock = () => {
+    setIsHidden(true);
+  }
+
   // Render the main post body with author information, delete icon (if applicable),
   // post content, and the comment display section including tags, reactions, and comments.
-  return (
+  return !isHidden && (
     <div key={post.id} className={[type, "postbody"].join(" ")}>
       <div className="deletePost">
         <img
@@ -365,7 +371,7 @@ const showEdit = () => {
         <p>{post.content}</p>
       )}
       {commentDisplay()}
-      <button className={styles.badButton} id="block-post">Block Post</button>
+      <button className={styles.badButton} id="block-post" onClick={handleClickBlock}>Block Post</button>
     </div>
       );
 }
