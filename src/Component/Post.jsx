@@ -27,6 +27,16 @@ const Post = ({ post, type, loadPosts }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editedContent, setEditedContent] = useState(post.content);
   const [isExpanded, setIsExpanded] = useState(false);
+
+  //state and useEffect to check if post author blocked
+  const [isAuthorBlocked, setIsAuthorBlocked] = useState(false);
+
+  useEffect(() => {
+    const blockedUsers = JSON.parse(localStorage.getItem("blockedUsers")) || []; //fetch list from localStorage
+    if (blockedUsers.includes(post.authorID)) {
+      setIsAuthorBlocked(true); //set author blocked state if post author is in fetched blocked list
+    }
+  }, [post.authorID]);
   
   // Define the maximum length before truncation
   const MAX_CONTENT_LENGTH = 300;
@@ -384,7 +394,7 @@ const showEdit = () => {
 
   // Render the main post body with author information, delete icon (if applicable),
   // post content, and the comment display section including tags, reactions, and comments.
-  return !isHidden && (
+  return (!isHidden && !isAuthorBlocked) && (
     <div key={post.id} className={[type, "postbody"].join(" ")}>
       <div className="deletePost">
         <img
