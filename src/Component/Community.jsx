@@ -130,6 +130,7 @@ const mobileStyles = {
 export const Community = () => {
   const navigate = useNavigate();
   const [followedCommunities, setFollowedCommunities] = useState([]);
+  const [followedCommunityData, setFollowedCommunityData] = useState([]);
   const [customCommunities, setCustomCommunities] = useState([]);
   const [loading, setLoading] = useState(false);
   const theme = useTheme();
@@ -207,14 +208,15 @@ export const Community = () => {
                   serverId: post.id,
                   name: post.content,
                   imageUrl: post.attributes.imageUrl || defaultCommunityImage,
-                  authorID: post.authorID
+                  description: post.attributes.description || "",
+                  creatorID: post.attributes.creatorID || post.authorID.toString()
                 })) : 
               [];
             
             const allCommunities = [...communities];
             
             serverCommunities.forEach(serverComm => {
-              if (!communities.some(c => c.name === serverComm.name)) {
+              if (!communities.some(c => c.id === serverComm.id)) {
                 allCommunities.push(serverComm);
               }
             });
@@ -237,15 +239,55 @@ export const Community = () => {
       
       try {
         const savedSelections = localStorage.getItem(`selectedHobbies_${currentUserID}`);
+        let followedNames = [];
+        
         if (savedSelections) {
-          setFollowedCommunities(JSON.parse(savedSelections));
-          return;
+          followedNames = JSON.parse(savedSelections);
+          setFollowedCommunities(followedNames);
+        } else {
+          const sessionSelections = sessionStorage.getItem(`selectedHobbies_${currentUserID}`);
+          if (sessionSelections) {
+            followedNames = JSON.parse(sessionSelections);
+            setFollowedCommunities(followedNames);
+          }
         }
         
-        const sessionSelections = sessionStorage.getItem(`selectedHobbies_${currentUserID}`);
-        if (sessionSelections) {
-          setFollowedCommunities(JSON.parse(sessionSelections));
-        }
+        setTimeout(() => {
+          const storedCommunities = JSON.parse(localStorage.getItem("customCommunities") || "[]");
+          
+          const followedData = followedNames.map(name => {
+            const customCommunity = storedCommunities.find(c => 
+              c.name.toLowerCase() === name.toLowerCase());
+              
+            if (customCommunity) {
+              return {
+                ...customCommunity,
+                isCustom: true
+              };
+            } else {
+              return {
+                name: name,
+                isCustom: false
+              };
+            }
+          });
+          
+          const validFollowedData = followedData.filter(comm => {
+            if (comm.isCustom) {
+              return storedCommunities.some(c => c.id === comm.id);
+            }
+            return true;
+          });
+          
+          if (validFollowedData.length !== followedData.length) {
+            const validNames = validFollowedData.map(comm => comm.name);
+            localStorage.setItem(`selectedHobbies_${currentUserID}`, JSON.stringify(validNames));
+            sessionStorage.setItem(`selectedHobbies_${currentUserID}`, JSON.stringify(validNames));
+            setFollowedCommunities(validNames);
+          }
+          
+          setFollowedCommunityData(validFollowedData);
+        }, 300);
       } catch (e) {
         console.error("Error loading followed communities:", e);
       }
@@ -297,7 +339,15 @@ export const Community = () => {
     return () => observer.disconnect();
   }, [currentUserID, token]);
 
-  const handleTopicClick = (topicName) => {
+  const handleTopicClick = (topicName, communityId) => {
+    if (communityId) {
+      sessionStorage.setItem("currentCommunityId", communityId);
+      sessionStorage.setItem("currentCommunityName", topicName);
+    } else {
+      const defaultCommunityId = `default-${topicName.toLowerCase().replace(/\s+/g, '-')}`;
+      sessionStorage.setItem("currentCommunityId", defaultCommunityId);
+      sessionStorage.setItem("currentCommunityName", topicName);
+    }
     navigate(`/topic/${topicName.toLowerCase().replace(/\s+/g, '-')}`);
   };
 
@@ -426,7 +476,7 @@ export const Community = () => {
               <div
                 key={`custom-${community.id}`}
                 className={styles.item}
-                onClick={() => handleTopicClick(community.name)}
+                onClick={() => handleTopicClick(community.name, community.id)}
                 style={{
                   cursor: 'pointer',
                   ...currentStyles.item
@@ -450,7 +500,7 @@ export const Community = () => {
           </div>
         </section>
 
-        {isLoggedIn && followedCommunities.length > 0 && (
+        {isLoggedIn && followedCommunityData.length > 0 && (
           <section className={styles.section} style={{ marginTop: "30px" }}>
             <div className={styles["title-header"]}>
               <h2 className={styles.title} style={currentStyles.sectionTitle}>
@@ -460,16 +510,14 @@ export const Community = () => {
             </div>
 
             <div className={styles.carousel} style={currentStyles.carousel}>
-              {followedCommunities.map((name, index) => {
-                const isCustom = customCommunities.some(community => community.name === name);
-                const customCommunity = isCustom ? 
-                  customCommunities.find(community => community.name === name) : null;
+              {followedCommunityData.map((community, index) => {
+                const communityId = community.isCustom ? community.id : null;
                 
                 return (
                   <div
-                    key={name}
+                    key={community.isCustom ? `followed-custom-${community.id}` : `followed-default-${community.name}`}
                     className={styles.item}
-                    onClick={() => handleTopicClick(name)}
+                    onClick={() => handleTopicClick(community.name, communityId)}
                     style={{
                       cursor: 'pointer',
                       ...currentStyles.item
@@ -478,10 +526,10 @@ export const Community = () => {
                     <div
                       className={styles["image-wrapper"]}
                       style={{
-                        backgroundColor: !isCustom ? `hsl(${index * 40 + 180}, 70%, 60%)` : undefined,
-                        backgroundImage: isCustom ? 
-                          `url(${customCommunity?.imageUrl || defaultCommunityImage})` : 
-                          `url(${imageUrls[name] || defaultCommunityImage})`,
+                        backgroundColor: !community.isCustom ? `hsl(${index * 40 + 180}, 70%, 60%)` : undefined,
+                        backgroundImage: community.isCustom ? 
+                          `url(${community.imageUrl || defaultCommunityImage})` : 
+                          `url(${imageUrls[community.name] || defaultCommunityImage})`,
                         backgroundPosition: 'center',
                         backgroundRepeat: 'no-repeat',
                         backgroundSize: 'cover',
@@ -490,7 +538,7 @@ export const Community = () => {
                     >
                       <div className={`image image-${index + 1}`}/>
                     </div>
-                    <span className={styles.label}>{name}</span>
+                    <span className={styles.label}>{community.name}</span>
                   </div>
                 );
               })}
