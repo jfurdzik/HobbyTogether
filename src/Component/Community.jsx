@@ -162,6 +162,47 @@ export const Community = () => {
     setIsLoggedIn(token && currentUserID ? true : false);
   }, [token, currentUserID]);
 
+ 
+  const convertToNewFormat = (namesArray) => {
+    if (!Array.isArray(namesArray)) return [];
+    
+   
+    const communitiesStr = localStorage.getItem("customCommunities");
+    let storedCommunities = [];
+    
+    if (communitiesStr) {
+      try {
+        storedCommunities = JSON.parse(communitiesStr);
+      } catch (e) {
+        console.error("Error parsing stored communities:", e);
+      }
+    }
+    
+
+    return namesArray
+      .filter(name => typeof name === 'string')
+      .map(name => {
+      
+        const matchingCommunity = storedCommunities.find(c => 
+          c && c.name && typeof c.name === 'string' && 
+          c.name.toLowerCase() === name.toLowerCase());
+        
+        if (matchingCommunity) {
+          return {
+            id: matchingCommunity.id,
+            name: matchingCommunity.name,
+            isDefault: false
+          };
+        }
+        
+     
+        return {
+          name: name,
+          isDefault: true
+        };
+      });
+  };
+
   useEffect(() => {
     const loadCommunities = async () => {
       setLoading(true);
@@ -237,87 +278,247 @@ export const Community = () => {
     const loadFollowedCommunities = () => {
       if (!currentUserID) return;
       
+      console.log("Loading followed communities for user ID:", currentUserID);
+      
+
+      const alreadyProcessed = sessionStorage.getItem(`processed_followed_${currentUserID}`);
+      if (alreadyProcessed) {
+        console.log("Already processed followed communities in this session");
+        return;
+      }
+      
       try {
+    
+        if (token) {
+          console.log("Token available, fetching user data from server");
+          
+          fetch(`https://webdev.cse.buffalo.edu/hci/api/api/altf4/users/${currentUserID}`, {
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": "Bearer " + token
+            }
+          })
+          .then(response => response.json())
+          .then(userData => {
+            console.log("Server user data:", userData);
+            
+        
+            if (userData.attributes?.selectedHobbiesData) {
+              const savedData = userData.attributes.selectedHobbiesData;
+              
+             
+              if (Array.isArray(savedData)) {
+                console.log("Found selectedHobbiesData on server:", savedData);
+                
+               
+                const validNames = savedData
+                  .filter(item => item && typeof item === 'object' && typeof item.name === 'string')
+                  .map(item => item.name);
+                
+                console.log("Setting followed communities to:", validNames);
+                setFollowedCommunities(validNames);
+                
+           
+                localStorage.setItem(`selectedHobbies_${currentUserID}`, JSON.stringify(savedData));
+                sessionStorage.setItem(`selectedHobbies_${currentUserID}`, JSON.stringify(savedData));
+                
+     
+                const storedCommunities = JSON.parse(localStorage.getItem("customCommunities") || "[]");
+                processCommunityData(savedData, storedCommunities);
+                
+           
+                sessionStorage.setItem(`processed_followed_${currentUserID}`, "true");
+                return; 
+              }
+            }
+       
+            else if (userData.attributes?.selectedHobbies) {
+              const oldFormatNames = userData.attributes.selectedHobbies;
+              
+              if (Array.isArray(oldFormatNames)) {
+                console.log("Found selectedHobbies on server:", oldFormatNames);
+                setFollowedCommunities(oldFormatNames);
+                
+               
+                const newFormatItems = convertToNewFormat(oldFormatNames);
+                
+          
+                localStorage.setItem(`selectedHobbies_${currentUserID}`, JSON.stringify(newFormatItems));
+                sessionStorage.setItem(`selectedHobbies_${currentUserID}`, JSON.stringify(newFormatItems));
+                
+               
+                const storedCommunities = JSON.parse(localStorage.getItem("customCommunities") || "[]");
+                processCommunityData(newFormatItems, storedCommunities);
+                
+            
+                sessionStorage.setItem(`processed_followed_${currentUserID}`, "true");
+                return; 
+              }
+            }
+            
+         
+            console.log("No valid followed data on server, falling back to local storage");
+            loadFromLocalStorage();
+          })
+          .catch(error => {
+            console.error("Error fetching user data:", error);
+        
+            loadFromLocalStorage();
+          });
+        } else {
+         
+          console.log("No token available, loading from local storage only");
+          loadFromLocalStorage();
+        }
+      } catch (e) {
+        console.error("Error in loadFollowedCommunities:", e);
+        setFollowedCommunities([]);
+        setFollowedCommunityData([]);
+      }
+    };
+    
+ 
+    const loadFromLocalStorage = () => {
+      try {
+
+        console.log("Loading followed communities from localStorage");
         const savedSelections = localStorage.getItem(`selectedHobbies_${currentUserID}`);
-        let followedNames = [];
+        let followedItems = [];
         
         if (savedSelections) {
-          followedNames = JSON.parse(savedSelections);
-          setFollowedCommunities(followedNames);
+          try {
+            followedItems = JSON.parse(savedSelections);
+            console.log("Loaded from localStorage:", followedItems);
+          } catch (e) {
+            console.error("Error parsing followed communities:", e);
+            followedItems = [];
+          }
         } else {
+          console.log("Checking sessionStorage as fallback");
           const sessionSelections = sessionStorage.getItem(`selectedHobbies_${currentUserID}`);
           if (sessionSelections) {
-            followedNames = JSON.parse(sessionSelections);
-            setFollowedCommunities(followedNames);
+            try {
+              followedItems = JSON.parse(sessionSelections);
+              console.log("Loaded from sessionStorage:", followedItems);
+            } catch (e) {
+              console.error("Error parsing session followed communities:", e);
+              followedItems = [];
+            }
           }
         }
         
-        setTimeout(() => {
-          const storedCommunities = JSON.parse(localStorage.getItem("customCommunities") || "[]");
+       
+        if (followedItems.length > 0) {
+          const isNewFormat = typeof followedItems[0] === 'object' && followedItems[0] !== null;
           
-          const followedData = followedNames.map(name => {
-            const customCommunity = storedCommunities.find(c => 
-              c.name.toLowerCase() === name.toLowerCase());
+          if (isNewFormat) {
+            console.log("Detected new format for followed communities");
+          
+            const communityNames = followedItems
+              .filter(item => item && typeof item === 'object' && typeof item.name === 'string')
+              .map(item => item.name);
               
+            console.log("Setting followed communities to names:", communityNames);
+            setFollowedCommunities(communityNames);
+            
+         
+            const storedCommunities = JSON.parse(localStorage.getItem("customCommunities") || "[]");
+            processCommunityData(followedItems, storedCommunities);
+          } else {
+            console.log("Detected old format for followed communities");
+            
+            setFollowedCommunities(followedItems);
+            
+       
+            const storedCommunities = JSON.parse(localStorage.getItem("customCommunities") || "[]");
+            
+           
+            const newFormatItems = convertToNewFormat(followedItems);
+            
+        
+            localStorage.setItem(`selectedHobbies_${currentUserID}`, JSON.stringify(newFormatItems));
+            sessionStorage.setItem(`selectedHobbies_${currentUserID}`, JSON.stringify(newFormatItems));
+            
+           
+            processCommunityData(newFormatItems, storedCommunities);
+          }
+        } else {
+          console.log("No followed communities found in local storage");
+
+          setFollowedCommunities([]);
+          setFollowedCommunityData([]);
+        }
+        
+        sessionStorage.setItem(`processed_followed_${currentUserID}`, "true");
+      } catch (error) {
+        console.error("Error in loadFromLocalStorage:", error);
+        setFollowedCommunities([]);
+        setFollowedCommunityData([]);
+      }
+    };
+    
+    const processCommunityData = (followedItems, storedCommunities) => {
+      console.log("Processing community data", { followedItems, storedCommunities });
+      
+      if (!Array.isArray(followedItems) || !Array.isArray(storedCommunities)) {
+        console.error("Invalid data in processCommunityData", { followedItems, storedCommunities });
+        setFollowedCommunityData([]);
+        return;
+      }
+      
+      const followedData = followedItems
+        .filter(item => item && typeof item === 'object') 
+        .map(item => {
+          if (!item || typeof item !== 'object') {
+            return null;
+          }
+          
+          if (item.isDefault) {
+            if (typeof item.name !== 'string') {
+              return null;
+            }
+            
+            return {
+              name: item.name,
+              isCustom: false
+            };
+          }
+          
+          if (item.id) {
+            const customCommunity = storedCommunities.find(c => c.id === item.id);
             if (customCommunity) {
               return {
                 ...customCommunity,
                 isCustom: true
               };
-            } else {
-              return {
-                name: name,
-                isCustom: false
-              };
             }
-          });
-          
-          const validFollowedData = followedData.filter(comm => {
-            if (comm.isCustom) {
-              return storedCommunities.some(c => c.id === comm.id);
-            }
-            return true;
-          });
-          
-          if (validFollowedData.length !== followedData.length) {
-            const validNames = validFollowedData.map(comm => comm.name);
-            localStorage.setItem(`selectedHobbies_${currentUserID}`, JSON.stringify(validNames));
-            sessionStorage.setItem(`selectedHobbies_${currentUserID}`, JSON.stringify(validNames));
-            setFollowedCommunities(validNames);
           }
           
-          setFollowedCommunityData(validFollowedData);
-        }, 300);
-      } catch (e) {
-        console.error("Error loading followed communities:", e);
+          return null;
+        });
+      
+      const validFollowedData = followedData.filter(item => item !== null);
+      
+      console.log("Valid followed community data:", validFollowedData);
+      
+      if (validFollowedData.length !== followedData.filter(Boolean).length) {
+        const validItems = followedItems
+          .filter((item, index) => followedData[index] !== null)
+          .filter(item => item && typeof item === 'object'); 
+        
+        console.log("Updating stored preferences with valid items:", validItems);
+        localStorage.setItem(`selectedHobbies_${currentUserID}`, JSON.stringify(validItems));
+        sessionStorage.setItem(`selectedHobbies_${currentUserID}`, JSON.stringify(validItems));
+        
+        const validNames = validFollowedData
+          .filter(item => item && typeof item.name === 'string')
+          .map(item => item.name);
+          
+        console.log("Setting followed communities to valid names:", validNames);
+        setFollowedCommunities(validNames);
       }
       
-      if (token) {
-        fetch(`https://webdev.cse.buffalo.edu/hci/api/api/altf4/users/${currentUserID}`, {
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": "Bearer " + token
-          }
-        })
-        .then(response => response.json())
-        .then(userData => {
-          if (userData.attributes?.selectedHobbies) {
-            setFollowedCommunities(userData.attributes.selectedHobbies);
-            
-            localStorage.setItem(
-              `selectedHobbies_${currentUserID}`, 
-              JSON.stringify(userData.attributes.selectedHobbies)
-            );
-            sessionStorage.setItem(
-              `selectedHobbies_${currentUserID}`, 
-              JSON.stringify(userData.attributes.selectedHobbies)
-            );
-          }
-        })
-        .catch(error => {
-          console.error("Error fetching user data:", error);
-        });
-      }
+      setFollowedCommunityData(validFollowedData);
     };
     
     const handleSidebarChange = () => {
@@ -332,11 +533,18 @@ export const Community = () => {
     }
 
     handleSidebarChange();
+    sessionStorage.removeItem(`processed_followed_${currentUserID}`);
     
-    loadCommunities();
-    loadFollowedCommunities();
+    loadCommunities().then(() => {
+      setTimeout(() => {
+        loadFollowedCommunities();
+      }, 100);
+    });
     
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      sessionStorage.removeItem(`processed_followed_${currentUserID}`);
+    };
   }, [currentUserID, token]);
 
   const handleTopicClick = (topicName, communityId) => {
@@ -506,11 +714,14 @@ export const Community = () => {
               <h2 className={styles.title} style={currentStyles.sectionTitle}>
                 Communities you follow
               </h2>
-              
             </div>
 
             <div className={styles.carousel} style={currentStyles.carousel}>
               {followedCommunityData.map((community, index) => {
+                if (community.isCustom && !customCommunities.some(c => c.id === community.id)) {
+                  return null;
+                }
+                
                 const communityId = community.isCustom ? community.id : null;
                 
                 return (
