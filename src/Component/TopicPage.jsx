@@ -42,9 +42,6 @@ export const TopicPage = () => {
   const isLoggedIn = !!token && !!userID;
 
 
-  //Placeholder images for profiles in share.
-  const images = [{src:movieIcon, name:"Movie"},{src:basketIcon, name:"Basket"},{src:musicIcon, name:"Music"},{src:volleyIcon, name:"Volley"},{src:bookIcon, name:"Book"}];
-
   //Format topic name for display
   const formattedTopicName = topicName
     .split('-')
