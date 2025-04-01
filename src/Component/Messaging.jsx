@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef} from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { socket } from "../App";
 import guidestyles from "./styleguide.module.css";
+import { formatDistanceToNow } from "date-fns";
+import {Box, Typography} from "@mui/material";
 
 
 // This Messaging component shows a way in which you can set up messaging between
@@ -83,9 +85,10 @@ const Messaging = () => {
     // Fetch the chat history when the component mounts
     const fetchChatHistory = () => {
       if (!roomID) return;
+      const apiUrl = "https://webdev.cse.buffalo.edu/hci/api/api/example";
 
       fetch(
-        process.env.REACT_APP_API_PATH + `/chat-history/history/${roomID}`,
+        apiUrl + `/chat-history/history/${roomID}`,
         {
           method: "GET",
           headers: {
@@ -96,11 +99,13 @@ const Messaging = () => {
       )
         .then((res) => res.json())
         .then((result) => {
+          console.log(result);
           setMessages(
             result.map((msg) => ({
               id: msg.id,
               fromUserID: msg.fromUserId,
               message: msg.content,
+              date: msg.createdAt
             }))
           );
         });
@@ -153,6 +158,29 @@ const Messaging = () => {
     console.log(messages);
   }, [messages]);
 
+
+  const bottomRef = useRef(null);
+
+  useEffect(() => {
+  bottomRef.current?.scrollIntoView({ behavior: "instant" });
+}, [messages]);
+
+  const [dates, setDates] = useState([]);
+
+  const TimeAgo = ({ date}) => {
+  const timeMarker = formatDistanceToNow(new Date(date), { addSuffix: true });
+
+  // Check if the timeMarker already exists in dates and add it to the state
+  useEffect(() => {
+    if (!dates.includes(timeMarker)) {
+      setDates((prev) => [...prev, timeMarker]); // Add to dates state if not already present
+    }
+  }, [dates, timeMarker, setDates]); // Dependency array ensures the effect runs only when dates or timeMarker changes
+
+  return <p>{timeMarker}</p>;
+};
+
+
   return (
     <div className="chat">
       <div className="chat__main">
@@ -164,21 +192,24 @@ const Messaging = () => {
         <div className="message__container">
           {messages.length > 0 &&
             messages.map((msg) => (
-              <div className="message__chats" key={msg.id}>
-                {msg.fromUserID === userData.id ? (
-                  <>
-                    {/* Display messages from yourself */}
-                    <p className="sender__name">{userData.email}</p>
-                    <p className="message__sender">{msg.message}</p>
-                  </>
-                ) : (
-                  <> 
-                    {/* Display messages from the other user */}
-                    <p className="recipient__name">{otherUserData.email}</p>
-                    <p className="message__recipient">{msg.message}</p>
-                  </>
-                )}
-              </div>
+                <div className="message__chats" key={msg.id}>
+                  {msg.fromUserID === userData.id ? (
+                      <>
+                        {/* Display messages from yourself */}
+                        <p className="sender__name">{userData.email}</p>
+                        {/*<TimeAgo date={msg.date} sx = {{textAlign: "right"}}/>*/}
+                        <p className="message__sender">{msg.message}</p>
+                      </>
+                  ) : (
+                      <>
+                        {/* Display messages from the other user */}
+                        <p className="recipient__name">{otherUserData.email}</p>
+                        <p className="message__recipient">{msg.message}</p>
+                      </>
+
+                  )}
+                  <div ref={bottomRef}/>
+                </div>
             ))}
         </div>
 
@@ -186,7 +217,7 @@ const Messaging = () => {
           <form className="form" onSubmit={handleMessageSend}>
             <input
               type="text"
-              placeholder="Write message"
+              placeholder="Write a Message"
               className="message"
               value={message}
               onChange={(e) => setMessage(e.target.value)}

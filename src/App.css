@@ -1043,6 +1043,7 @@
   border: 1px solid #ddd;
   outline: none;
   padding: 12px;
+  border-radius: 10px;
 }
 
 .messageIcon {

@@ -12,11 +12,8 @@ import DeleteButton from "./DeleteButton";
 import DeleteCancel from "./DeleteCancel";
 import DeleteConfirm from "./DeleteConfirm";
 import guidestyles from "./styleguide.module.css";
-import volleyIcon from "./images/volleyball.png";
-import basketIcon from "./images/basketball.png";
-import musicIcon from "./images/music.png";
-import bookIcon from "./images/book.png";
-import movieIcon from "./images/movie.png";
+import defaultProfile from "./images/defaultProfile.jpg"
+import { socket } from "../App";
 
 export const TopicPage = () => {
   const { topicName } = useParams();
@@ -43,9 +40,6 @@ export const TopicPage = () => {
   const token = sessionStorage.getItem("token");
   const userID = sessionStorage.getItem("user");
   const isLoggedIn = !!token && !!userID;
-
-  //Placeholder images for profiles in share.
-  const images = [{src:movieIcon, name:"Movie"},{src:basketIcon, name:"Basket"},{src:musicIcon, name:"Music"},{src:volleyIcon, name:"Volley"},{src:bookIcon, name:"Book"}];
 
   //Format topic name for display
   const formattedTopicName = topicName
@@ -670,16 +664,19 @@ export const TopicPage = () => {
   };
 
   const [selectedIndex, setSelectedIndex] = useState(null);
+  const [selectedUserID, setSelectedUserID] = useState("");
 
   const handleSelect = (index) => {
     setSelectedIndex(index);
+    setSelectedUserID(() => (connections[index]).toUser.id);
   };
 
+  const [connections, setConnections] = useState([]);
   const settings = {
     dots: true,
     infinite: true,
     speed: 500,
-    slidesToShow: 3,
+    slidesToShow: connections.length,
     slidesToScroll: 1,
     autoplay: true,
     autoplaySpeed: 3000,
@@ -689,6 +686,69 @@ export const TopicPage = () => {
       { breakpoint: 480, settings: { slidesToShow: 1 } },
     ],
   };
+
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [error, setError] = useState(null);
+
+  // variable for userToken to check authorization
+  const userToken = sessionStorage.getItem("token");
+
+  // useEffect hook, this will run everything inside the callback
+  // function once when the component loads
+  // the dependency array has userToken inside of it, which means the useEffect will
+  // run everything inside of it everytime the userToken variable changes
+  useEffect(() => {
+    console.log(userToken);
+
+    // if the user is not logged in, go back to the default route, which will take them to the login page
+    if (!userToken) {
+      navigate("/");
+    }
+  }, [userToken, navigate]);
+
+  const loadFriends = () => {
+    fetch(
+      process.env.REACT_APP_API_PATH +
+        "/connections?fromUserID=" +
+        sessionStorage.getItem("user"),
+      {
+        method: "get",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + sessionStorage.getItem("token"),
+        },
+      }
+    )
+      .then((res) => res.json())
+      .then(
+        (result) => {
+          setIsLoaded(true);
+          setConnections(result[0]);
+          console.log(result[0]);
+        },
+        (error) => {
+          setIsLoaded(true);
+          setError(error);
+        }
+      );
+  };
+
+
+  const handleShare = (toUserID, link) => {
+
+    const payload = {
+      fromUserID: parseInt(sessionStorage.getItem("user")),
+      toUserID: selectedUserID,
+      message: link,
+    };
+
+    console.log(payload);
+    // socket.emit is used to send events from the client to the server.
+    // it's used to send a message to the server when a user wants to send a chat message.
+    socket.emit("/chat/send", payload);
+  };
+
+
 
 
 
@@ -867,7 +927,7 @@ export const TopicPage = () => {
                       <div>
                       <button
                           className={styles.shareButton}
-                          onClick={() => {setShareModalVis(() => !shareModal); console.log(shareModal)}}
+                          onClick={() => {setShareModalVis(() => !shareModal); console.log(shareModal); loadFriends();}}
                       >
                         Share
                       </button>
@@ -926,11 +986,11 @@ export const TopicPage = () => {
               <div className={styles.modalHeader}>Share</div>
               <div className={styles.carouselContainer}>
                 <Slider {...settings}>
-                  {images.map((image, index) => (
+                  {connections.map((connect, index) => (
                       <div key={index} className={`${styles.iconSlide} ${selectedIndex === index ? styles.selected : ""}`} onClick={() => handleSelect(index)}>
                         <div className={styles.iconContainer}>
-                          <img src={image.src} alt={image.name} className={styles.iconImage}/>
-                          <p className={styles.iconName}>{image.name}</p>
+                          <img src={defaultProfile} alt={(connections[index]).toUser.attributes.picture} className={styles.iconImage}/>
+                          <p className={styles.iconName}>{(connections[index]).toUser.attributes.username} {index}</p>
                         </div>
                       </div>
                   ))}
@@ -941,6 +1001,8 @@ export const TopicPage = () => {
                   style={{marginTop: "50px", height: "40px", width: "100px", fontSize: "3vmin"}}
                   onClick={() => {
                     setShareModalVis(() => !shareModal);
+                    handleShare(selectedIndex, window.location.href);
+                    console.log(selectedUserID);
                   }}
               >
                 Send
