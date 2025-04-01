@@ -1,5 +1,5 @@
-import React, { useState, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState, useRef, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import { 
   Box, 
   TextField, 
@@ -12,11 +12,16 @@ import {
   useMediaQuery,
   useTheme,
   CircularProgress,
-  Alert
+  Alert,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import PhotoCameraIcon from "@mui/icons-material/PhotoCamera";
 import CloseIcon from "@mui/icons-material/Close";
+import DeleteIcon from "@mui/icons-material/Delete";
 import styles from "./styleguide.module.css";
 import defaultCommunityImage from "./images/defaultCommunity.png";
 
@@ -25,6 +30,9 @@ export const CreateCommunity = () => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const fileInputRef = useRef(null);
+  const location = useLocation();
+  const isEditMode = location.state?.editMode === true;
+  const communityToEdit = location.state?.community || null;
   
   const [communityName, setCommunityName] = useState("");
   const [communityDescription, setCommunityDescription] = useState("");
@@ -33,6 +41,18 @@ export const CreateCommunity = () => {
   const [nameError, setNameError] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  
+  useEffect(() => {
+    if (isEditMode && communityToEdit) {
+      setCommunityName(communityToEdit.name || "");
+      setCommunityDescription(communityToEdit.description || "");
+      if (communityToEdit.imageUrl && communityToEdit.imageUrl !== defaultCommunityImage) {
+        setThumbnailPreview(communityToEdit.imageUrl);
+      }
+    }
+  }, [isEditMode, communityToEdit]);
   
   const handleBack = () => {
     navigate(-1);
@@ -67,6 +87,19 @@ export const CreateCommunity = () => {
     setLoading(true);
     setError(null);
     
+    const token = sessionStorage.getItem("token");
+    const userID = sessionStorage.getItem("user");
+    if (isEditMode && communityToEdit) {
+      await updateCommunity(token, userID);
+    } else {
+      await createNewCommunity(token, userID);
+    }
+    
+    setLoading(false);
+    navigate("/community");
+  };
+  
+  const createNewCommunity = async (token, userID) => {
     const communityId = `custom-${Date.now()}`;
     const imageUrl = thumbnailPreview || defaultCommunityImage;
     
@@ -74,11 +107,10 @@ export const CreateCommunity = () => {
       id: communityId,
       name: communityName.trim(),
       imageUrl: imageUrl,
-      description: communityDescription.trim() || `This is the ${communityName.trim()} community page.`
+      description: communityDescription.trim() || `This is the ${communityName.trim()} community page.`,
+      creatorID: userID 
     };
     
-    const token = sessionStorage.getItem("token");
-    const userID = sessionStorage.getItem("user");
     let serverSaveSuccessful = false;
     
     if (token && userID) {
@@ -90,7 +122,8 @@ export const CreateCommunity = () => {
             type: "community",
             imageUrl: imageUrl,
             communityId: communityId,
-            description: communityDescription.trim() || `This is the ${communityName.trim()} community page.`
+            description: communityDescription.trim() || `This is the ${communityName.trim()} community page.`,
+            creatorID: userID 
           }
         };
         
@@ -138,9 +171,154 @@ export const CreateCommunity = () => {
         return;
       }
     }
+  };
+  
+  const updateCommunity = async (token, userID) => {
+    if (!communityToEdit) return;
     
-    setLoading(false);
+    const imageUrl = thumbnailPreview || defaultCommunityImage;
+    
+    const updatedCommunity = {
+      ...communityToEdit,
+      name: communityName.trim(),
+      imageUrl: imageUrl,
+      description: communityDescription.trim() || `This is the ${communityName.trim()} community page.`
+    };
+    
+    if (token && userID && communityToEdit.serverId) {
+      try {
+        const postData = {
+          content: communityName.trim(),
+          attributes: {
+            type: "community",
+            imageUrl: imageUrl,
+            communityId: communityToEdit.id,
+            description: communityDescription.trim() || `This is the ${communityName.trim()} community page.`,
+            creatorID: communityToEdit.creatorID || userID
+          }
+        };
+        
+        const apiUrl = `https://webdev.cse.buffalo.edu/hci/api/api/altf4/posts/${communityToEdit.serverId}`;
+        const response = await fetch(apiUrl, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+          },
+          body: JSON.stringify(postData)
+        });
+        
+        if (!response.ok) {
+          console.error("Server update failed:", response.status);
+        }
+      } catch (err) {
+        console.error("Error updating community on server:", err);
+      }
+    }
+    
+    try {
+      const existingCommunitiesStr = localStorage.getItem("customCommunities");
+      const existingCommunities = existingCommunitiesStr ? JSON.parse(existingCommunitiesStr) : [];
+      
+      const updatedCommunities = existingCommunities.map(community => {
+        if (community.id === communityToEdit.id) {
+          return updatedCommunity;
+        }
+        return community;
+      });
+      
+      localStorage.setItem("customCommunities", JSON.stringify(updatedCommunities));
+      sessionStorage.setItem("customCommunities", JSON.stringify(updatedCommunities));
+    } catch (e) {
+      console.error("Error updating community in local storage:", e);
+      setError("Failed to update community. Please try again.");
+      setLoading(false);
+      return;
+    }
+  };
+  
+  const handleDeleteCommunity = () => {
+    setDeleteDialogOpen(true);
+  };
+  
+  const confirmDeleteCommunity = async () => {
+    if (!communityToEdit) return;
+    
+    setDeleteLoading(true);
+    
+    const token = sessionStorage.getItem("token");
+    const userID = sessionStorage.getItem("user");
+    
+    if (token && userID && communityToEdit.serverId) {
+      try {
+        const apiUrl = `https://webdev.cse.buffalo.edu/hci/api/api/altf4/posts/${communityToEdit.serverId}`;
+        const response = await fetch(apiUrl, {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+          }
+        });
+        
+        if (!response.ok) {
+          console.error("Server delete failed:", response.status);
+        }
+      } catch (err) {
+        console.error("Error deleting community from server:", err);
+      }
+    }
+    
+    try {
+      const existingCommunitiesStr = localStorage.getItem("customCommunities");
+      const existingCommunities = existingCommunitiesStr ? JSON.parse(existingCommunitiesStr) : [];
+      
+      const updatedCommunities = existingCommunities.filter(community => 
+        community.id !== communityToEdit.id
+      );
+      
+      localStorage.setItem("customCommunities", JSON.stringify(updatedCommunities));
+      sessionStorage.setItem("customCommunities", JSON.stringify(updatedCommunities));
+      
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key && key.startsWith('selectedHobbies_')) {
+            const followedCommunitiesStr = localStorage.getItem(key);
+            if (followedCommunitiesStr) {
+              try {
+                const followedCommunities = JSON.parse(followedCommunitiesStr);
+                const filteredCommunities = followedCommunities.filter(name => 
+                  name.toLowerCase() !== communityToEdit.name.toLowerCase()
+                );
+                
+                if (followedCommunities.length !== filteredCommunities.length) {
+                  localStorage.setItem(key, JSON.stringify(filteredCommunities));
+                  if (sessionStorage.getItem(key)) {
+                    sessionStorage.setItem(key, JSON.stringify(filteredCommunities));
+                  }
+                  console.log(`Removed community from user's followed list: ${key}`);
+                }
+              } catch (e) {
+                console.error(`Error updating followed communities for ${key}:`, e);
+              }
+            }
+          }
+        }
+      } catch (e) {
+        console.error("Error updating followed communities:", e);
+      }
+    } catch (e) {
+      console.error("Error deleting community from local storage:", e);
+    }
+    
+    setDeleteLoading(false);
+    setDeleteDialogOpen(false);
+    
     navigate("/community");
+  };
+  
+  const cancelDeleteCommunity = () => {
+    setDeleteDialogOpen(false);
   };
   
   return (
@@ -176,7 +354,7 @@ export const CreateCommunity = () => {
             fontSize: isMobile ? "1.2rem" : "1.5rem" 
           }}
         >
-          Create New Community
+          {isEditMode ? "Edit Community" : "Create New Community"}
         </Typography>
         <Box sx={{ width: "40px" }} />
       </Box>
@@ -329,6 +507,22 @@ export const CreateCommunity = () => {
               Cancel
             </Button>
             
+            {isEditMode && (
+              <Button 
+                variant="outlined" 
+                color="error"
+                onClick={handleDeleteCommunity}
+                sx={{ 
+                  borderRadius: "20px",
+                  padding: "8px 16px" 
+                }}
+                disabled={loading}
+                startIcon={<DeleteIcon />}
+              >
+                Delete
+              </Button>
+            )}
+            
             <Button 
               variant="contained" 
               onClick={handleSubmit}
@@ -345,12 +539,40 @@ export const CreateCommunity = () => {
               {loading ? (
                 <CircularProgress size={24} color="inherit" />
               ) : (
-                "Create Community"
+                isEditMode ? "Update Community" : "Create Community"
               )}
             </Button>
           </Box>
         </Box>
       </Card>
+      
+      <Dialog
+        open={deleteDialogOpen}
+        onClose={cancelDeleteCommunity}
+        aria-labelledby="delete-dialog-title"
+      >
+        <DialogTitle id="delete-dialog-title">
+          Delete Community
+        </DialogTitle>
+        <DialogContent>
+          <Typography>
+            Are you sure you want to delete this community? This action cannot be undone.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={cancelDeleteCommunity} disabled={deleteLoading}>
+            Cancel
+          </Button>
+          <Button 
+            onClick={confirmDeleteCommunity} 
+            color="error"
+            disabled={deleteLoading}
+            startIcon={deleteLoading ? <CircularProgress size={20} /> : <DeleteIcon />}
+          >
+            {deleteLoading ? "Deleting..." : "Delete"}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };
