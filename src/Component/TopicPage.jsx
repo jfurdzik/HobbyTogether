@@ -5,18 +5,15 @@ import { Button, Snackbar, Alert } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import styles from "../pages/community_page/community.module.css";
 import {Box, Typography} from "@mui/material";
-//import Slider from "react-slick";
-//import "slick-carousel/slick/slick.css";
-//import "slick-carousel/slick/slick-theme.css";
+import Slider from "react-slick";
+import "slick-carousel/slick/slick.css";
+import "slick-carousel/slick/slick-theme.css";
 import DeleteButton from "./DeleteButton";
 import DeleteCancel from "./DeleteCancel";
 import DeleteConfirm from "./DeleteConfirm";
 import guidestyles from "./styleguide.module.css";
-import volleyIcon from "./images/volleyball.png";
-import basketIcon from "./images/basketball.png";
-import musicIcon from "./images/music.png";
-import bookIcon from "./images/book.png";
-import movieIcon from "./images/movie.png";
+import defaultProfile from "./images/defaultProfile.jpg"
+import { socket } from "../App";
 
 export const TopicPage = () => {
   const { topicName } = useParams();
@@ -39,13 +36,11 @@ export const TopicPage = () => {
   const [alertMessage, setAlertMessage] = useState("");
   const [alertSeverity, setAlertSeverity] = useState("success");
   
+  // Check if user is logged in
   const token = sessionStorage.getItem("token");
   const userID = sessionStorage.getItem("user");
   const isLoggedIn = !!token && !!userID;
 
-
-  //Placeholder images for profiles in share.
-  const images = [{src:movieIcon, name:"Movie"},{src:basketIcon, name:"Basket"},{src:musicIcon, name:"Music"},{src:volleyIcon, name:"Volley"},{src:bookIcon, name:"Book"}];
 
   //Format topic name for display
   const formattedTopicName = topicName
@@ -53,6 +48,7 @@ export const TopicPage = () => {
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
     
+  // Navigate to login page
   const redirectToLogin = () => {
     navigate("/login");
   };
@@ -68,12 +64,12 @@ export const TopicPage = () => {
           setIsCreator(false);
         }
         
-      
+
         const isDefaultCommunity = !communityData.id || communityData.id.startsWith('default-');
-        
+
         let followedItems = [];
         const followedCommunitiesStr = localStorage.getItem(`selectedHobbies_${userID}`);
-        
+
 
         if (followedCommunitiesStr) {
           try {
@@ -94,34 +90,34 @@ export const TopicPage = () => {
             }
           }
         }
-        
+
 
         let isFollowedCommunity = false;
-        
-     
+
+
         if (followedItems.length > 0 && typeof followedItems[0] === 'object' && followedItems[0] !== null) {
-      
+
           if (isDefaultCommunity) {
-            isFollowedCommunity = followedItems.some(item => 
-              item && item.isDefault && 
-              typeof item.name === 'string' && 
+            isFollowedCommunity = followedItems.some(item =>
+              item && item.isDefault &&
+              typeof item.name === 'string' &&
               item.name.toLowerCase() === formattedTopicName.toLowerCase());
           } else {
-            isFollowedCommunity = followedItems.some(item => 
-              item && typeof item.id === 'string' && 
+            isFollowedCommunity = followedItems.some(item =>
+              item && typeof item.id === 'string' &&
               item.id === communityData.id);
 
           }
         } else {
-        
-          isFollowedCommunity = followedItems.some(name => 
-            typeof name === 'string' && 
+
+          isFollowedCommunity = followedItems.some(name =>
+            typeof name === 'string' &&
             name.toLowerCase() === formattedTopicName.toLowerCase());
         }
-        
+
         setIsFollowed(isFollowedCommunity);
-        
-      
+
+
         if (token) {
           fetch(`https://webdev.cse.buffalo.edu/hci/api/api/altf4/users/${userID}`, {
             headers: {
@@ -131,51 +127,51 @@ export const TopicPage = () => {
           })
           .then(response => response.json())
           .then(userData => {
-        
+
             if (userData.attributes?.selectedHobbiesData) {
               const serverItems = userData.attributes.selectedHobbiesData;
               if (Array.isArray(serverItems)) {
                 let serverFollowed = false;
-                
+
                 if (isDefaultCommunity) {
-                  serverFollowed = serverItems.some(item => 
-                    item && item.isDefault && 
-                    typeof item.name === 'string' && 
+                  serverFollowed = serverItems.some(item =>
+                    item && item.isDefault &&
+                    typeof item.name === 'string' &&
                     item.name.toLowerCase() === formattedTopicName.toLowerCase());
                 } else {
-                  serverFollowed = serverItems.some(item => 
-                    item && typeof item.id === 'string' && 
+                  serverFollowed = serverItems.some(item =>
+                    item && typeof item.id === 'string' &&
                     item.id === communityData.id);
                 }
-                
-              
+
+
                 if (serverFollowed !== isFollowedCommunity) {
                   console.log("Server follow status differs from local, updating to match server");
                   setIsFollowed(serverFollowed);
-                  
-         
+
+
                   localStorage.setItem(`selectedHobbies_${userID}`, JSON.stringify(serverItems));
                   sessionStorage.setItem(`selectedHobbies_${userID}`, JSON.stringify(serverItems));
                 }
               }
             }
-         
+
             else if (userData.attributes?.selectedHobbies) {
               const serverNames = userData.attributes.selectedHobbies;
               if (Array.isArray(serverNames)) {
-                const serverFollowed = serverNames.some(name => 
-                  typeof name === 'string' && 
+                const serverFollowed = serverNames.some(name =>
+                  typeof name === 'string' &&
                   name.toLowerCase() === formattedTopicName.toLowerCase());
-                  
-             
+
+
                 if (serverFollowed !== isFollowedCommunity) {
                   console.log("Server follow status differs from local, updating to match server");
                   setIsFollowed(serverFollowed);
-                  
-               
+
+
                   const newFormatItems = convertToNewFormat(serverNames);
-                  
-               
+
+
                   localStorage.setItem(`selectedHobbies_${userID}`, JSON.stringify(newFormatItems));
                   sessionStorage.setItem(`selectedHobbies_${userID}`, JSON.stringify(newFormatItems));
                 }
@@ -195,11 +191,11 @@ export const TopicPage = () => {
 
   const convertToNewFormat = (namesArray) => {
     if (!Array.isArray(namesArray)) return [];
-    
-  
+
+
     const communitiesStr = localStorage.getItem("customCommunities");
     let storedCommunities = [];
-    
+
     if (communitiesStr) {
       try {
         storedCommunities = JSON.parse(communitiesStr);
@@ -207,16 +203,16 @@ export const TopicPage = () => {
         console.error("Error parsing stored communities:", e);
       }
     }
-    
- 
+
+
     return namesArray
       .filter(name => typeof name === 'string')
       .map(name => {
-     
-        const matchingCommunity = storedCommunities.find(c => 
-          c && c.name && typeof c.name === 'string' && 
+
+        const matchingCommunity = storedCommunities.find(c =>
+          c && c.name && typeof c.name === 'string' &&
           c.name.toLowerCase() === name.toLowerCase());
-        
+
         if (matchingCommunity) {
           return {
             id: matchingCommunity.id,
@@ -224,7 +220,7 @@ export const TopicPage = () => {
             isDefault: false
           };
         }
-        
+
         // Default community
         return {
           name: name,
@@ -232,7 +228,7 @@ export const TopicPage = () => {
         };
       });
   };
-  
+
   // Handle follow/unfollow - UPDATED to store ID and name
   const handleFollowToggle = async () => {
     if (!isLoggedIn) {
@@ -244,23 +240,23 @@ export const TopicPage = () => {
 
       // Determine if we're dealing with a default or custom community
       const isDefaultCommunity = !communityData || !communityData.id || communityData.id.startsWith('default-');
-      
+
       // Create the community object to store
       const communityToStore = isDefaultCommunity
-        ? { 
-            name: formattedTopicName, 
-            isDefault: true 
+        ? {
+            name: formattedTopicName,
+            isDefault: true
           }
-        : { 
-            id: communityData.id, 
-            name: communityData.name, 
-            isDefault: false 
+        : {
+            id: communityData.id,
+            name: communityData.name,
+            isDefault: false
           };
-      
+
       // Get current followed communities
       let followedItems = [];
       const followedCommunitiesStr = localStorage.getItem(`selectedHobbies_${userID}`);
-      
+
       if (followedCommunitiesStr) {
         try {
           followedItems = JSON.parse(followedCommunitiesStr);
@@ -268,21 +264,21 @@ export const TopicPage = () => {
           console.error("Error parsing followed communities:", e);
         }
       }
-      
+
       // Convert old format (array of names) to new format (array of objects with id and name)
       if (followedItems.length > 0 && typeof followedItems[0] === 'string') {
         followedItems = convertToNewFormat(followedItems);
       }
-      
+
       if (isFollowed) {
         // Remove this community
         if (isDefaultCommunity) {
-          followedItems = followedItems.filter(item => 
-            !(item.isDefault && 
-              typeof item.name === 'string' && 
+          followedItems = followedItems.filter(item =>
+            !(item.isDefault &&
+              typeof item.name === 'string' &&
               item.name.toLowerCase() === formattedTopicName.toLowerCase()));
         } else {
-          followedItems = followedItems.filter(item => 
+          followedItems = followedItems.filter(item =>
             !(item.id === communityData.id));
         }
         setAlertMessage("Community removed");
@@ -291,12 +287,12 @@ export const TopicPage = () => {
         // Add this community
         // First check if it's already in the list (shouldn't be, but check anyway)
         const alreadyExists = isDefaultCommunity
-          ? followedItems.some(item => 
-              item.isDefault && 
-              typeof item.name === 'string' && 
+          ? followedItems.some(item =>
+              item.isDefault &&
+              typeof item.name === 'string' &&
               item.name.toLowerCase() === formattedTopicName.toLowerCase())
           : followedItems.some(item => item.id === communityData.id);
-          
+
         if (!alreadyExists) {
           followedItems.push(communityToStore);
 
@@ -305,19 +301,19 @@ export const TopicPage = () => {
         setAlertSeverity("success");
       }
 
-      
-    
+
+
       localStorage.setItem(`selectedHobbies_${userID}`, JSON.stringify(followedItems));
       sessionStorage.setItem(`selectedHobbies_${userID}`, JSON.stringify(followedItems));
-      
-    
+
+
       setIsFollowed(!isFollowed);
       setAlertOpen(true);
-      
-   
+
+
       if (token) {
         try {
-       
+
           const userResponse = await fetch(`https://webdev.cse.buffalo.edu/hci/api/api/altf4/users/${userID}`, {
             method: "GET",
             headers: {
@@ -329,19 +325,19 @@ export const TopicPage = () => {
           if (userResponse.ok) {
             const userData = await userResponse.json();
 
-            
-           
+
+
             const followedNames = followedItems.map(item => item.name);
-            
-           
+
+
             const updatedAttributes = {
               ...userData.attributes,
-              selectedHobbies: followedNames, 
-              selectedHobbiesData: followedItems 
+              selectedHobbies: followedNames,
+              selectedHobbiesData: followedItems
             };
 
-            
-       
+
+
             const updateResponse = await fetch(`https://webdev.cse.buffalo.edu/hci/api/api/altf4/users/${userID}`, {
 
               method: "PATCH",
@@ -353,7 +349,7 @@ export const TopicPage = () => {
                 attributes: updatedAttributes
               })
             });
-            
+
             if (!updateResponse.ok) {
               console.error("Failed to update user data on server:", await updateResponse.text());
             }
@@ -367,7 +363,7 @@ export const TopicPage = () => {
     }
   };
 
-
+  // Handle edit community
   const handleEditCommunity = () => {
     if (!isLoggedIn) {
       redirectToLogin();
@@ -394,33 +390,33 @@ export const TopicPage = () => {
     setAlertOpen(false);
   };
 
-
+  // Load community description and check if user is creator
   useEffect(() => {
     const loadCommunityData = async () => {
       try {
         console.log("Loading community data for:", formattedTopicName);
-        
-      
+
+        // First check if we have the community ID in sessionStorage (from navigation)
         const communityId = sessionStorage.getItem("currentCommunityId");
         const communityNameFromSession = sessionStorage.getItem("currentCommunityName");
-        
+
         if (communityId) {
           console.log(`Found community ID in session: ${communityId}`);
-          
-         
+
+          // First check localStorage for custom communities
           const communitiesStr = localStorage.getItem("customCommunities");
           if (communitiesStr) {
             const communities = JSON.parse(communitiesStr);
-            
-          
+
+            // Try to find by ID first (most reliable)
             let community = communities.find(c => c.id === communityId);
-            
-         
+
+            // If not found and it's not a default community ID, try to find by name
             if (!community && !communityId.startsWith('default-')) {
-              community = communities.find(c => 
+              community = communities.find(c =>
                 c.name.toLowerCase() === formattedTopicName.toLowerCase());
             }
-            
+
             if (community) {
               console.log("Found community in localStorage:", community);
               setCommunityData(community);
@@ -428,36 +424,39 @@ export const TopicPage = () => {
                 setCommunityDescription(community.description);
               }
 
+              // Check if current user is the creator - note we do this separately in another useEffect
+              // that depends on communityData to ensure it's always using the most accurate data
               return;
             }
 
           }
         } else {
-     
+          // No community ID in session, try to find by name
+          // (this is only for backward compatibility)
           console.log("No community ID in session, searching by name");
           const communitiesStr = localStorage.getItem("customCommunities");
           if (communitiesStr) {
             const communities = JSON.parse(communitiesStr);
-            const community = communities.find(c => 
+            const community = communities.find(c =>
               c.name.toLowerCase() === formattedTopicName.toLowerCase());
-            
+
             if (community) {
               console.log("Found community by name:", community);
               setCommunityData(community);
               if (community.description) {
                 setCommunityDescription(community.description);
               }
-              
-       
+
+              // Store the ID in session for future use
               sessionStorage.setItem("currentCommunityId", community.id);
               sessionStorage.setItem("currentCommunityName", community.name);
-              
+
               return;
             }
           }
         }
         
-   
+
         if (communityId && communityId.startsWith('default-') && communityNameFromSession) {
           const defaultCommunity = {
             id: communityId,
@@ -492,39 +491,38 @@ export const TopicPage = () => {
             }
           });
 
-          
           if (response.ok) {
             const data = await response.json();
             
-          
+
             const communityId = sessionStorage.getItem("currentCommunityId");
             
-     
+
             let communityPost = null;
-            
+
             if (communityId) {
-              communityPost = Array.isArray(data) ? 
+              communityPost = Array.isArray(data) ?
                 (Array.isArray(data[0]) ? data[0] : data)
-                  .find(post => 
-                    post.attributes?.type === "community" && 
+                  .find(post =>
+                    post.attributes?.type === "community" &&
                     post.attributes?.communityId === communityId
-                  ) : 
+                  ) :
                 null;
             }
             
-           
+            // If not found by ID, fall back to finding by name (legacy support)
             if (!communityPost) {
-              communityPost = Array.isArray(data) ? 
+              communityPost = Array.isArray(data) ?
                 (Array.isArray(data[0]) ? data[0] : data)
-                  .find(post => 
-                    post.attributes?.type === "community" && 
+                  .find(post =>
+                    post.attributes?.type === "community" &&
                     post.content.toLowerCase() === formattedTopicName.toLowerCase()
-                  ) : 
+                  ) :
                 null;
             }
-            
+
             if (communityPost) {
-            
+
               const fetchedCommunityData = {
                 name: communityPost.content,
                 description: communityPost.attributes?.description || "",
@@ -533,14 +531,14 @@ export const TopicPage = () => {
                 serverId: communityPost.id,
                 creatorID: communityPost.attributes?.creatorID || communityPost.authorID.toString()
               };
-              
+
               setCommunityData(fetchedCommunityData);
-              
+
               if (communityPost.attributes?.description) {
                 setCommunityDescription(communityPost.attributes.description);
               }
               
-
+      
               sessionStorage.setItem("currentCommunityId", fetchedCommunityData.id);
               sessionStorage.setItem("currentCommunityName", fetchedCommunityData.name);
             }
@@ -557,11 +555,11 @@ export const TopicPage = () => {
 
   const getUsername = (user) => {
     if (!user) return "Unknown User";
-    
+
     if (user.attributes && user.attributes.username) {
       return user.attributes.username;
     }
-    
+
     return user.username || user.email || `User ${user.id}`;
   };
   
@@ -604,14 +602,16 @@ export const TopicPage = () => {
     }
   };
 
+
   const cancelDeletePost = () => {
     setShowDeleteConfirm(false);
     setPostToDelete(null);
   };
 
 
+  // Fetch posts for this topic
   useEffect(() => {
- 
+
     setPosts([]);
 
     if (communityData) {
@@ -619,7 +619,7 @@ export const TopicPage = () => {
     }
   }, [topicName, communityData]);
 
-
+  // Fetch user data for posts
   useEffect(() => {
     if (posts.length > 0) {
       fetchUsers();
@@ -627,19 +627,19 @@ export const TopicPage = () => {
   }, [posts]);
 
 
-
+  // Function to fetch user data for all post authors
   const fetchUsers = async () => {
     try {
       const token = sessionStorage.getItem("token");
       if (!token) return;
       
-   
+      // Get unique author IDs from posts
       const authorIds = [...new Set(posts.map(post => post.authorID))];
       console.log("Unique author IDs:", authorIds);
       
       // Fetch user data for each author
       for (const authorId of authorIds) {
-    
+        // Skip if we already have this user's data or if authorId is invalid
         if (users[authorId] || !authorId) continue;
         
         const apiUrl = `https://webdev.cse.buffalo.edu/hci/api/api/altf4/users/${authorId}`;
@@ -674,21 +674,20 @@ export const TopicPage = () => {
     try {
       setLoading(true);
       
-    
+      // If we don't have community data yet, don't try to fetch posts
       if (!communityData || !communityData.id) {
         console.log('No community data available, skipping post fetch');
         setLoading(false);
         return;
       }
-      
+
       const communityId = communityData.id;
       console.log(`Fetching posts for community ID: ${communityId}`);
-      
+
       const token = sessionStorage.getItem("token");
       const apiUrl = `https://webdev.cse.buffalo.edu/hci/api/api/altf4/posts`;
-      
-      const headers = token ? 
 
+      const headers = token ?
         {
           "Content-Type": "application/json",
           "Authorization": "Bearer " + token
@@ -705,16 +704,15 @@ export const TopicPage = () => {
       if (response.ok) {
         const data = await response.json();
 
-        
         const flatData = Array.isArray(data[0]) ? data[0] : data;
-        
 
+        // ONLY use communityId for filtering, never the topic name
         const topicPosts = flatData.filter(post => {
           if (post.attributes?.type === "community") {
             return false;
           }
-          
-          return post.attributes && 
+
+          return post.attributes &&
                 post.attributes.communityId === communityId;
         });
         
@@ -749,7 +747,7 @@ export const TopicPage = () => {
       const token = sessionStorage.getItem("token");
       const userID = parseInt(sessionStorage.getItem("user"));
       
-    
+      // Get the community ID for this post
       const communityId = communityData ? communityData.id : null;
 
       const postData = {
@@ -757,8 +755,6 @@ export const TopicPage = () => {
         content: newPostContent,
         attributes: {
           topic: topicName,
-
-
           communityId: communityId, // Include the community ID in the post attributes
           image: image
 
@@ -820,7 +816,110 @@ export const TopicPage = () => {
     }
   };
 
+
+  // Handle file input change (when a user selects a file)
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0]; // Get the first file (if multiple files are allowed, you can loop over them)
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImage(reader.result); // Set the image data as the base64 URL
+      };
+      reader.readAsDataURL(file); // Read the file as a data URL
+    }
+  };
+
+  const [selectedIndex, setSelectedIndex] = useState(null);
+  const [selectedUserID, setSelectedUserID] = useState("");
+
+  const handleSelect = (index) => {
+    setSelectedIndex(index);
+    setSelectedUserID(() => (connections[index]).toUser.id);
+  };
+
+  const [connections, setConnections] = useState([]);
+  const settings = {
+    dots: true,
+    infinite: true,
+    speed: 500,
+    slidesToShow: connections.length,
+    slidesToScroll: 1,
+    autoplay: true,
+    autoplaySpeed: 3000,
+    responsive: [
+      { breakpoint: 1024, settings: { slidesToShow: 3 } },
+      { breakpoint: 768, settings: { slidesToShow: 2 } },
+      { breakpoint: 480, settings: { slidesToShow: 1 } },
+    ],
+  };
+
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [error, setError] = useState(null);
+
+  // variable for userToken to check authorization
+  const userToken = sessionStorage.getItem("token");
+
+  // useEffect hook, this will run everything inside the callback
+  // function once when the component loads
+  // the dependency array has userToken inside of it, which means the useEffect will
+  // run everything inside of it everytime the userToken variable changes
+  useEffect(() => {
+    console.log(userToken);
+
+    // if the user is not logged in, go back to the default route, which will take them to the login page
+    if (!userToken) {
+      navigate("/");
+    }
+  }, [userToken, navigate]);
+
+  const loadFriends = () => {
+    fetch(
+      process.env.REACT_APP_API_PATH +
+        "/connections?fromUserID=" +
+        sessionStorage.getItem("user"),
+      {
+        method: "get",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + sessionStorage.getItem("token"),
+        },
+      }
+    )
+      .then((res) => res.json())
+      .then(
+        (result) => {
+          setIsLoaded(true);
+          setConnections(result[0]);
+          console.log(result[0]);
+        },
+        (error) => {
+          setIsLoaded(true);
+          setError(error);
+        }
+      );
+  };
+
+
+  const handleShare = (toUserID, link) => {
+
+    const payload = {
+      fromUserID: parseInt(sessionStorage.getItem("user")),
+      toUserID: selectedUserID,
+      message: link,
+    };
+
+    console.log(payload);
+    // socket.emit is used to send events from the client to the server.
+    // it's used to send a message to the server when a user wants to send a chat message.
+    socket.emit("/chat/send", payload);
+  };
+
+
+
+
+
   return (
+      <div>
     <div className={styles.content}>
       <header className={styles["top-app-bar"]}>
         <div className={styles["leading-trailing"]}>
@@ -938,7 +1037,7 @@ export const TopicPage = () => {
                       type="file"
                       accept="image/*"
                       style={{display: 'none'}}
-                      //onChange={handleImageUpload}
+                      onChange={handleImageUpload}
                       id="imageUpload"
                   />
                   <label htmlFor="imageUpload">
@@ -986,22 +1085,35 @@ export const TopicPage = () => {
                   <div key={post.id} className={styles.postItem}>
                     <div className={styles.postHeader}>
                       <span className={styles.postAuthor}>
-                        {post.author && post.author.attributes && post.author.attributes.additionalProp1 && 
-                         post.author.attributes.additionalProp1.username ? 
-                          post.author.attributes.additionalProp1.username : 
-                          (post.author && post.author.email ? post.author.email : `User ${post.authorID || "unknown"}`)}
+                        {post.author && post.author.attributes && post.author.attributes.additionalProp1 &&
+                        post.author.attributes.additionalProp1.username ?
+                            post.author.attributes.additionalProp1.username :
+                            (post.author && post.author.email ? post.author.email : `User ${post.authorID || "unknown"}`)}
                       </span>
+                      <div>
+                      <button
+                          className={styles.shareButton}
+                          onClick={() => {setShareModalVis(() => !shareModal); console.log(shareModal); loadFriends();}}
+                      >
+                        Share
+                      </button>
+
                       {parseInt(sessionStorage.getItem("user")) === post.authorID && (
-                        <button 
-                          className={styles.deleteButton}
-                          onClick={() => handleDeletePost(post.id)}
-                        >
-                          Delete
-                        </button>
-                      )}
+                          <button
+                              className={styles.deleteButton}
+                              onClick={() => handleDeletePost(post.id)}
+                          >
+                            Delete
+                          </button>
+                      )}</div>
                     </div>
                     <div className={styles.postContent}>
+                      <Box sx={{display: "flex", flexDirection: "column"}}>
+                        <img src={post.attributes.image} className={styles.renderImages}/>
+                        <Box sx = {{backgroundColor: "#e8e8e8", padding: "10px 20px", borderRadius: "10px", boxShadow: "0vmin 0.5vmin 1vmin #c9c7c7", textAlign: "left"}}>
                       {post.content}
+                        </Box>
+                        </Box>
                     </div>
                   </div>
                 ))
@@ -1021,6 +1133,49 @@ export const TopicPage = () => {
           {alertMessage}
         </Alert>
       </Snackbar>
+
+
     </div>
+
+      {shareModal && (
+          <Box sx={{top: 0, left: 0,position: "fixed", zIndex: "2000", height: "100%", width: "100%", backgroundColor: "rgba(0, 0, 0, 0.5)"}}>
+            <Box sx={{
+              top: "25%",
+              left: "33%",
+              position: "fixed",
+              zIndex: "2000",
+              height: "50%",
+              width: "50%",
+              backgroundColor: "white",
+              borderRadius: "20px"
+            }}>
+              <div className={styles.modalHeader}>Share</div>
+              <div className={styles.carouselContainer}>
+                <Slider {...settings}>
+                  {connections.map((connect, index) => (
+                      <div key={index} className={`${styles.iconSlide} ${selectedIndex === index ? styles.selected : ""}`} onClick={() => handleSelect(index)}>
+                        <div className={styles.iconContainer}>
+                          <img src={defaultProfile} alt={(connections[index]).toUser.attributes.picture} className={styles.iconImage}/>
+                          <p className={styles.iconName}>{(connections[index]).toUser.attributes.username} {index}</p>
+                        </div>
+                      </div>
+                  ))}
+                </Slider>
+              </div>
+              <button
+                  className={styles.shareButton}
+                  style={{marginTop: "50px", height: "40px", width: "100px", fontSize: "3vmin"}}
+                  onClick={() => {
+                    setShareModalVis(() => !shareModal);
+                    handleShare(selectedIndex, window.location.href);
+                    console.log(selectedUserID);
+                  }}
+              >
+                Send
+              </button>
+            </Box>
+          </Box>
+      )}
+      </div>
   );
 };
