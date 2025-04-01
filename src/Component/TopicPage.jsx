@@ -5,10 +5,9 @@ import { Button, Snackbar, Alert } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import styles from "../pages/community_page/community.module.css";
 import {Box, Typography} from "@mui/material";
-import EditIcon from "@mui/icons-material/Edit";
-import Slider from "react-slick";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
+//import Slider from "react-slick";
+//import "slick-carousel/slick/slick.css";
+//import "slick-carousel/slick/slick-theme.css";
 import DeleteButton from "./DeleteButton";
 import DeleteCancel from "./DeleteCancel";
 import DeleteConfirm from "./DeleteConfirm";
@@ -939,7 +938,7 @@ export const TopicPage = () => {
                       type="file"
                       accept="image/*"
                       style={{display: 'none'}}
-                      onChange={handleImageUpload}
+                      //onChange={handleImageUpload}
                       id="imageUpload"
                   />
                   <label htmlFor="imageUpload">
