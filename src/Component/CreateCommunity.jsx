@@ -336,17 +336,35 @@ export const CreateCommunity = () => {
             const followedCommunitiesStr = localStorage.getItem(key);
             if (followedCommunitiesStr) {
               try {
-                const followedCommunities = JSON.parse(followedCommunitiesStr);
-                const filteredCommunities = followedCommunities.filter(name => 
-                  name.toLowerCase() !== communityToEdit.name.toLowerCase()
-                );
+                const followedItems = JSON.parse(followedCommunitiesStr);
                 
-                if (followedCommunities.length !== filteredCommunities.length) {
-                  localStorage.setItem(key, JSON.stringify(filteredCommunities));
-                  if (sessionStorage.getItem(key)) {
-                    sessionStorage.setItem(key, JSON.stringify(filteredCommunities));
+             
+                if (followedItems.length > 0 && typeof followedItems[0] === 'object') {
+               
+                  const filteredItems = followedItems.filter(item => 
+                    !(item && item.id === communityToEdit.id)
+                  );
+                  
+                  if (followedItems.length !== filteredItems.length) {
+                    localStorage.setItem(key, JSON.stringify(filteredItems));
+                    if (sessionStorage.getItem(key)) {
+                      sessionStorage.setItem(key, JSON.stringify(filteredItems));
+                    }
+                    console.log(`Removed community from user's followed list by ID: ${key}`);
                   }
-                  console.log(`Removed community from user's followed list: ${key}`);
+                } else {
+                
+                  const filteredCommunities = followedItems.filter(name => 
+                    name.toLowerCase() !== communityToEdit.name.toLowerCase()
+                  );
+                  
+                  if (followedItems.length !== filteredCommunities.length) {
+                    localStorage.setItem(key, JSON.stringify(filteredCommunities));
+                    if (sessionStorage.getItem(key)) {
+                      sessionStorage.setItem(key, JSON.stringify(filteredCommunities));
+                    }
+                    console.log(`Removed community from user's followed list by name: ${key}`);
+                  }
                 }
               } catch (e) {
                 console.error(`Error updating followed communities for ${key}:`, e);
