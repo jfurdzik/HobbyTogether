@@ -59,16 +59,19 @@ const FriendList = (props) => {
       .then((res) => res.json())
       .then((data) => {
         console.log("PATCH response:", data);
+        console.log("Blocked User ID (from response):", data.toUser?.id);
 
         //get existing array of blocked users from local storage or make a new empty one - see use state
         let updatedBlockedUsers = [...blockedUsers];
-
+        const toUserId = data.toUser?.id; //get the user we are blocking from data
+        
         if (status === "blocked") { //when user gets blocked add to blocked list if not on already
-          if (!updatedBlockedUsers.includes(id)) {
-            updatedBlockedUsers.push(id);
+          
+          if (!updatedBlockedUsers.includes(toUserId)) {
+            updatedBlockedUsers.push(toUserId);
           }
         } else if (status === "active") { //when user gets unblocked remove from blocked list (create new list without them on it)
-          updatedBlockedUsers = updatedBlockedUsers.filter((userId) => userId !== id);
+          updatedBlockedUsers = updatedBlockedUsers.filter((userId) => userId !== toUserId);
         }
         localStorage.setItem("blockedUsers", JSON.stringify(updatedBlockedUsers));
         setBlockedUsers(updatedBlockedUsers); //updates state and triggers useEffect log changes
