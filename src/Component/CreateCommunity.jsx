@@ -78,14 +78,46 @@ export const CreateCommunity = () => {
     }
   };
   
+
+  const checkDuplicateName = (name, excludeId = null) => {
+    try {
+      const existingCommunitiesStr = localStorage.getItem("customCommunities");
+      const existingCommunities = existingCommunitiesStr ? JSON.parse(existingCommunitiesStr) : [];
+      
+      return existingCommunities.some(community => 
+        community.name.toLowerCase() === name.toLowerCase() && 
+        (excludeId === null || community.id !== excludeId)
+      );
+    } catch (e) {
+      console.error("Error checking duplicate name:", e);
+      return false;
+    }
+  };
+  
   const handleSubmit = async () => {
+
+    setError(null);
+    setNameError("");
+    
+  
     if (!communityName.trim()) {
       setNameError("Community name is required");
       return;
     }
     
+   
+    const trimmedName = communityName.trim();
+    const isDuplicate = checkDuplicateName(
+      trimmedName, 
+      isEditMode ? communityToEdit?.id : null
+    );
+    
+    if (isDuplicate) {
+      setNameError("A community with this name already exists");
+      return;
+    }
+    
     setLoading(true);
-    setError(null);
     
     const token = sessionStorage.getItem("token");
     const userID = sessionStorage.getItem("user");
@@ -142,22 +174,29 @@ export const CreateCommunity = () => {
           newCommunity.serverId = serverResponse.id;
           serverSaveSuccessful = true;
         } else {
-          throw new Error("Server save failed");
+     
+          const errorData = await response.json().catch(() => ({}));
+          if (errorData.message && errorData.message.includes("duplicate")) {
+            throw new Error("A community with this name already exists");
+          } else {
+            throw new Error("Server save failed: " + (errorData.message || response.statusText));
+          }
         }
       } catch (err) {
-        console.error("Error saving to server, falling back to local only:", err);
+        console.error("Error saving to server:", err);
+        setError(err.message || "Error saving to server, falling back to local only");
+        
+    
+        if (err.message && err.message.includes("already exists")) {
+          setLoading(false);
+          return;
+        }
       }
     }
     
     try {
       const existingCommunitiesStr = localStorage.getItem("customCommunities");
       const existingCommunities = existingCommunitiesStr ? JSON.parse(existingCommunitiesStr) : [];
-      
-      if (existingCommunities.some(c => c.name === newCommunity.name)) {
-        setError("A community with this name already exists");
-        setLoading(false);
-        return;
-      }
       
       const updatedCommunities = [...existingCommunities, newCommunity];
       localStorage.setItem("customCommunities", JSON.stringify(updatedCommunities));
@@ -209,10 +248,21 @@ export const CreateCommunity = () => {
         });
         
         if (!response.ok) {
-          console.error("Server update failed:", response.status);
+          const errorData = await response.json().catch(() => ({}));
+          if (errorData.message && errorData.message.includes("duplicate")) {
+            setError("A community with this name already exists");
+            setLoading(false);
+            return;
+          } else {
+            console.error("Server update failed:", response.status, errorData);
+            setError("Failed to update on server: " + (errorData.message || response.statusText));
+          }
         }
       } catch (err) {
         console.error("Error updating community on server:", err);
+        setError("Error updating on server: " + err.message);
+        setLoading(false);
+        return;
       }
     }
     
@@ -286,17 +336,35 @@ export const CreateCommunity = () => {
             const followedCommunitiesStr = localStorage.getItem(key);
             if (followedCommunitiesStr) {
               try {
-                const followedCommunities = JSON.parse(followedCommunitiesStr);
-                const filteredCommunities = followedCommunities.filter(name => 
-                  name.toLowerCase() !== communityToEdit.name.toLowerCase()
-                );
+                const followedItems = JSON.parse(followedCommunitiesStr);
                 
-                if (followedCommunities.length !== filteredCommunities.length) {
-                  localStorage.setItem(key, JSON.stringify(filteredCommunities));
-                  if (sessionStorage.getItem(key)) {
-                    sessionStorage.setItem(key, JSON.stringify(filteredCommunities));
+             
+                if (followedItems.length > 0 && typeof followedItems[0] === 'object') {
+               
+                  const filteredItems = followedItems.filter(item => 
+                    !(item && item.id === communityToEdit.id)
+                  );
+                  
+                  if (followedItems.length !== filteredItems.length) {
+                    localStorage.setItem(key, JSON.stringify(filteredItems));
+                    if (sessionStorage.getItem(key)) {
+                      sessionStorage.setItem(key, JSON.stringify(filteredItems));
+                    }
+                    console.log(`Removed community from user's followed list by ID: ${key}`);
                   }
-                  console.log(`Removed community from user's followed list: ${key}`);
+                } else {
+                
+                  const filteredCommunities = followedItems.filter(name => 
+                    name.toLowerCase() !== communityToEdit.name.toLowerCase()
+                  );
+                  
+                  if (followedItems.length !== filteredCommunities.length) {
+                    localStorage.setItem(key, JSON.stringify(filteredCommunities));
+                    if (sessionStorage.getItem(key)) {
+                      sessionStorage.setItem(key, JSON.stringify(filteredCommunities));
+                    }
+                    console.log(`Removed community from user's followed list by name: ${key}`);
+                  }
                 }
               } catch (e) {
                 console.error(`Error updating followed communities for ${key}:`, e);
