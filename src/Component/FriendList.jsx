@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import blockIcon from "../assets/block_white_216x216.png";
 import unblockIcon from "../assets/thumbsup.png";
 import messageIcon from "../assets/comment.svg";
@@ -15,6 +15,15 @@ const FriendList = (props) => {
     console.log("Current User ID (on FriendList load):", currentUser);
     props.loadFriends();
   }, []);
+
+  const [blockedUsers, setBlockedUsers] = useState(
+    JSON.parse(localStorage.getItem("blockedUsers")) || []
+  );
+
+  // Log the blocked users list whenever it changes
+  useEffect(() => {
+    console.log("Blocked Users List (updated):", blockedUsers);
+  }, [blockedUsers]); // <-- Runs every time blockedUsers updates
 
   const updateConnection = (id, status) => {
     console.log(`Updating User ID: ${id}, Status: ${status}`);
@@ -51,6 +60,23 @@ const FriendList = (props) => {
       .then((res) => res.json())
       .then((data) => {
         console.log("PATCH response:", data);
+        console.log("Blocked User ID (from response):", data.toUser?.id);
+
+        //get existing array of blocked users from local storage or make a new empty one - see use state
+        let updatedBlockedUsers = [...blockedUsers];
+        const toUserId = data.toUser?.id; //get the user we are blocking from data
+        
+        if (status === "blocked") { //when user gets blocked add to blocked list if not on already
+          
+          if (!updatedBlockedUsers.includes(toUserId)) {
+            updatedBlockedUsers.push(toUserId);
+          }
+        } else if (status === "active") { //when user gets unblocked remove from blocked list (create new list without them on it)
+          updatedBlockedUsers = updatedBlockedUsers.filter((userId) => userId !== toUserId);
+        }
+        localStorage.setItem("blockedUsers", JSON.stringify(updatedBlockedUsers));
+        setBlockedUsers(updatedBlockedUsers); //updates state and triggers useEffect log changes
+
         alert("Friend status updated!");
         props.loadFriends();
       })
@@ -108,6 +134,8 @@ const FriendList = (props) => {
 
   const conditionalAction = (status, connection) => {
     const currentUserID = Number(sessionStorage.getItem("user"));
+    let blockedUsers = JSON.parse(localStorage.getItem("blockedUsers")) || [];
+
     const isSender = currentUserID === connection.fromUser?.id;
     const isReceiver = currentUserID === connection.toUser?.id;
 
@@ -163,7 +191,7 @@ const FriendList = (props) => {
       );
     }
 
-    if (status === "blocked") {
+    if (status === "blocked" || blockedUsers.includes(connection.toUser?.id)) {
       return (
         <img
           src={unblockIcon}
