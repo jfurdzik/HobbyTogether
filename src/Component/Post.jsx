@@ -33,7 +33,6 @@ const Post = ({ post, type, loadPosts }) => {
 
   
   useEffect(() => {
-    console.log("Checking blocked users for:", post.authorID);
     const blockedUsers = JSON.parse(localStorage.getItem("blockedUsers")) || []; //fetch list from localStorage
     if (blockedUsers.includes(post.authorID)) {
       setIsAuthorBlocked(true); //set author blocked state if post author is in fetched blocked list
