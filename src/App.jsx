@@ -23,6 +23,7 @@ import {ProfileTeams} from "./Component/Team"
 import DeleteConfirmationPg from "./Component/DeleteConfirmationPg";
 import {StyleGuide} from "./Component/StyleGuide";
 import {Explore} from "./Component/Explore";
+import { CreateCommunity } from "./Component/CreateCommunity";
 
 
 
@@ -54,8 +55,13 @@ function App() {
     sessionStorage.removeItem("token");
     sessionStorage.removeItem("user");
     setLoggedIn(false);
-    // reloads the window, so we get back to the login form
-    window.location.href = "/";
+    
+    const isLocalDevelopment = window.location.hostname === "localhost" 
+    if (isLocalDevelopment) {
+      window.location.href = "/";
+    } else {
+      window.location.href = "/hci/teams/altf4";
+    }
   };
 
   //const login = (e) => {
@@ -150,6 +156,7 @@ function App() {
               <Route path="/delete_confirmation" element={<DeleteConfirmationPg />} />
               <Route path="/styleguide" element = {<StyleGuide />}/>
               <Route path="/explore" element = {<Explore />}/>
+              <Route path="/create-community" element = {<CreateCommunity />}/>
             </Routes>
           </div>
         </header>

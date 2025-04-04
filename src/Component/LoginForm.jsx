@@ -35,15 +35,24 @@ const LoginForm = ({ setLoggedIn }) => {
       
       const text = await response.text();
       const result = text ? JSON.parse(text) : {}; 
-
+  
       if (!result.token || !result.userID) {
         throw new Error("Invalid server response.");
       }
-
+  
       sessionStorage.setItem("token", result.token);
       sessionStorage.setItem("user", result.userID);
       setLoggedIn(true);
-      navigate("/");
+      
+      const redirectPath = sessionStorage.getItem("loginRedirect");
+      
+      if (redirectPath) {
+        sessionStorage.removeItem("loginRedirect");
+        navigate(redirectPath);
+      } else {
+        navigate("/community");
+      }
+      
       window.location.reload();
     } catch (err) {
       setError(err.message || "Something went wrong. Please try again.");
