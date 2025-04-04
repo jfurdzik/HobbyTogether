@@ -5,18 +5,18 @@ import { Button, Snackbar, Alert } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import styles from "../pages/community_page/community.module.css";
 import {Box, Typography} from "@mui/material";
-//import Slider from "react-slick";
-//import "slick-carousel/slick/slick.css";
-//import "slick-carousel/slick/slick-theme.css";
-import DeleteButton from "./DeleteButton";
-import DeleteCancel from "./DeleteCancel";
-import DeleteConfirm from "./DeleteConfirm";
 import guidestyles from "./styleguide.module.css";
 import volleyIcon from "./images/volleyball.png";
 import basketIcon from "./images/basketball.png";
 import musicIcon from "./images/music.png";
 import bookIcon from "./images/book.png";
 import movieIcon from "./images/movie.png";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+
+
+import Post from "./Post";
+import PostForm from "./PostForm";
+import PostingList from "./PostingList";
 
 export const TopicPage = () => {
   const { topicName } = useParams();
@@ -32,8 +32,10 @@ export const TopicPage = () => {
   const [isCreator, setIsCreator] = useState(false);
   const [shareModal, setShareModalVis] = useState(false);
   const [image, setImage] = useState(null);
+  const [error, setError] = useState(null);
+  const [isLoaded, setIsLoaded] = useState(false);
 
-  // Follow feature state
+
   const [isFollowed, setIsFollowed] = useState(false);
   const [alertOpen, setAlertOpen] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
@@ -44,16 +46,18 @@ export const TopicPage = () => {
   const isLoggedIn = !!token && !!userID;
 
 
-  //Placeholder images for profiles in share.
+ 
   const images = [{src:movieIcon, name:"Movie"},{src:basketIcon, name:"Basket"},{src:musicIcon, name:"Music"},{src:volleyIcon, name:"Volley"},{src:bookIcon, name:"Book"}];
 
-  //Format topic name for display
+ 
   const formattedTopicName = topicName
     .split('-')
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
     
   const redirectToLogin = () => {
+  
+    sessionStorage.setItem("loginRedirect", window.location.pathname);
     navigate("/login");
   };
 
@@ -233,7 +237,7 @@ export const TopicPage = () => {
       });
   };
   
-  // Handle follow/unfollow - UPDATED to store ID and name
+
   const handleFollowToggle = async () => {
     if (!isLoggedIn) {
       redirectToLogin();
@@ -242,10 +246,9 @@ export const TopicPage = () => {
 
     try {
 
-      // Determine if we're dealing with a default or custom community
       const isDefaultCommunity = !communityData || !communityData.id || communityData.id.startsWith('default-');
       
-      // Create the community object to store
+   
       const communityToStore = isDefaultCommunity
         ? { 
             name: formattedTopicName, 
@@ -257,7 +260,7 @@ export const TopicPage = () => {
             isDefault: false 
           };
       
-      // Get current followed communities
+
       let followedItems = [];
       const followedCommunitiesStr = localStorage.getItem(`selectedHobbies_${userID}`);
       
@@ -269,13 +272,13 @@ export const TopicPage = () => {
         }
       }
       
-      // Convert old format (array of names) to new format (array of objects with id and name)
+
       if (followedItems.length > 0 && typeof followedItems[0] === 'string') {
         followedItems = convertToNewFormat(followedItems);
       }
       
       if (isFollowed) {
-        // Remove this community
+      
         if (isDefaultCommunity) {
           followedItems = followedItems.filter(item => 
             !(item.isDefault && 
@@ -288,8 +291,7 @@ export const TopicPage = () => {
         setAlertMessage("Community removed");
         setAlertSeverity("info");
       } else {
-        // Add this community
-        // First check if it's already in the list (shouldn't be, but check anyway)
+     
         const alreadyExists = isDefaultCommunity
           ? followedItems.some(item => 
               item.isDefault && 
@@ -367,14 +369,12 @@ export const TopicPage = () => {
     }
   };
 
-
   const handleEditCommunity = () => {
     if (!isLoggedIn) {
       redirectToLogin();
       return;
     }
 
-    
     if (communityData) {
       navigate("/create-community", { 
         state: { 
@@ -385,8 +385,6 @@ export const TopicPage = () => {
     }
   };
   
-
-
   const handleAlertClose = (event, reason) => {
     if (reason === 'clickaway') {
       return;
@@ -394,28 +392,23 @@ export const TopicPage = () => {
     setAlertOpen(false);
   };
 
-
   useEffect(() => {
     const loadCommunityData = async () => {
       try {
         console.log("Loading community data for:", formattedTopicName);
         
-      
         const communityId = sessionStorage.getItem("currentCommunityId");
         const communityNameFromSession = sessionStorage.getItem("currentCommunityName");
         
         if (communityId) {
           console.log(`Found community ID in session: ${communityId}`);
           
-         
           const communitiesStr = localStorage.getItem("customCommunities");
           if (communitiesStr) {
             const communities = JSON.parse(communitiesStr);
             
-          
             let community = communities.find(c => c.id === communityId);
             
-         
             if (!community && !communityId.startsWith('default-')) {
               community = communities.find(c => 
                 c.name.toLowerCase() === formattedTopicName.toLowerCase());
@@ -430,10 +423,8 @@ export const TopicPage = () => {
 
               return;
             }
-
           }
         } else {
-     
           console.log("No community ID in session, searching by name");
           const communitiesStr = localStorage.getItem("customCommunities");
           if (communitiesStr) {
@@ -448,7 +439,6 @@ export const TopicPage = () => {
                 setCommunityDescription(community.description);
               }
               
-       
               sessionStorage.setItem("currentCommunityId", community.id);
               sessionStorage.setItem("currentCommunityName", community.name);
               
@@ -457,7 +447,6 @@ export const TopicPage = () => {
           }
         }
         
-   
         if (communityId && communityId.startsWith('default-') && communityNameFromSession) {
           const defaultCommunity = {
             id: communityId,
@@ -555,269 +544,207 @@ export const TopicPage = () => {
   }, [formattedTopicName, token]);
 
 
-  const getUsername = (user) => {
-    if (!user) return "Unknown User";
-    
-    if (user.attributes && user.attributes.username) {
-      return user.attributes.username;
+  const loadPosts = () => {
+    if (!communityData || !communityData.id) {
+      console.log('No community data available, skipping post fetch');
+      return;
     }
     
-    return user.username || user.email || `User ${user.id}`;
-  };
-  
-
-  const handleDeletePost = (postId) => {
-    setPostToDelete(postId);
-    setShowDeleteConfirm(true);
-  };
-
-
-  const confirmDeletePost = async () => {
-    if (!postToDelete) return;
-
-    try {
+    const communityId = communityData.id;
+    console.log(`Fetching posts for community ID: ${communityId}`);
+    
+    if (sessionStorage.getItem("token")) {
       setLoading(true);
-      const token = sessionStorage.getItem("token");
-
-      const apiUrl = `https://webdev.cse.buffalo.edu/hci/api/api/altf4/posts/${postToDelete}`;
-      const response = await fetch(apiUrl, {
-        method: "DELETE",
+      let url = process.env.REACT_APP_API_PATH + "/posts";
+      
+      fetch(url, {
+        method: "GET",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": "Bearer " + token
-        }
-      });
-
-      if (response.ok) {
-
-        setPosts(posts.filter(post => post.id !== postToDelete));
-        console.log(`Post ${postToDelete} deleted successfully`);
-      } else {
-        console.error(`Failed to delete post ${postToDelete}:`, response.status);
-      }
-    } catch (error) {
-      console.error("Error deleting post:", error);
-    } finally {
-      setLoading(false);
-      setShowDeleteConfirm(false);
-      setPostToDelete(null);
-    }
-  };
-
-  const cancelDeletePost = () => {
-    setShowDeleteConfirm(false);
-    setPostToDelete(null);
-  };
-
-
-  useEffect(() => {
- 
-    setPosts([]);
-
-    if (communityData) {
-      fetchPosts();
-    }
-  }, [topicName, communityData]);
-
-
-  useEffect(() => {
-    if (posts.length > 0) {
-      fetchUsers();
-    }
-  }, [posts]);
-
-
-
-  const fetchUsers = async () => {
-    try {
-      const token = sessionStorage.getItem("token");
-      if (!token) return;
-      
-   
-      const authorIds = [...new Set(posts.map(post => post.authorID))];
-      console.log("Unique author IDs:", authorIds);
-      
-      // Fetch user data for each author
-      for (const authorId of authorIds) {
-    
-        if (users[authorId] || !authorId) continue;
-        
-        const apiUrl = `https://webdev.cse.buffalo.edu/hci/api/api/altf4/users/${authorId}`;
-        console.log("Fetching user data from:", apiUrl);
-        
-        const response = await fetch(apiUrl, {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": "Bearer " + token
+          "Authorization": "Bearer " + sessionStorage.getItem("token"),
+        },
+      })
+        .then((res) => res.json())
+        .then((result) => {
+          if (result) {
+            setIsLoaded(true);
+            
+            const flatData = Array.isArray(result[0]) ? result[0] : result;
+            
+            const topicPosts = flatData.filter(post => {
+              if (post.attributes?.type === "community") {
+                return false;
+              }
+              
+              return post.attributes && 
+                    post.attributes.communityId === communityId;
+            });
+            
+            console.log(`Found ${topicPosts.length} posts for community ID ${communityId}:`, topicPosts);
+            setPosts(topicPosts);
           }
+        })
+        .catch((err) => {
+          setIsLoaded(true);
+          setError(err);
+          console.log("ERROR loading posts");
+        })
+        .finally(() => {
+          setLoading(false);
         });
-        
-        if (response.ok) {
-          const userData = await response.json();
-          console.log(`Raw user data for ID ${authorId}:`, userData);
-          
-          setUsers(prevUsers => ({
-            ...prevUsers,
-            [authorId]: userData
-          }));
-        } else {
-          console.error(`Failed to fetch user ${authorId}:`, response.status);
-        }
-      }
-    } catch (error) {
-      console.error("Error fetching user data:", error);
     }
   };
 
-  const fetchPosts = async () => {
-    try {
-      setLoading(true);
+ 
+  const handleCreatePost = (postText, imageURL) => {
+    if (!communityData || !communityData.id) {
+      console.log('No community data available, cannot create post');
+      return;
+    }
+    
+    const communityId = communityData.id;
+    
+    fetch(process.env.REACT_APP_API_PATH + "/posts", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + sessionStorage.getItem("token"),
+      },
+      body: JSON.stringify({
+        authorID: sessionStorage.getItem("user"),
+        content: postText,
+        imageURL: imageURL || null,
+        attributes: {
+          topic: topicName,
+          communityId: communityId,
+        },
+      }),
+    })
+      .then((res) => res.json())
+      .then(
+        () => {
+          loadPosts();
+          setAlertMessage("Post created successfully");
+          setAlertSeverity("success");
+          setAlertOpen(true);
+        },
+        (error) => {
+          console.error("Error creating post:", error);
+          setAlertMessage("Failed to create post");
+          setAlertSeverity("error");
+          setAlertOpen(true);
+        }
+      );
+  };
+
+
+  useEffect(() => {
+    if (communityData) {
+      loadPosts();
+    }
+  }, [communityData]);
+
+
+  const CommunityPostForm = () => {
+    const [postText, setPostText] = useState("");
+    const [image, setImage] = useState(null);
+    const [imageURL, setImageURL] = useState("");
+    
+    const handleImageUpload = (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setImage(file);
+          setImageURL(reader.result);
+        };
+        reader.readAsDataURL(file);
+      }
+    };
+    
+    const submitHandler = (e) => {
+      e.preventDefault();
       
     
-      if (!communityData || !communityData.id) {
-        console.log('No community data available, skipping post fetch');
-        setLoading(false);
+      if (!sessionStorage.getItem("token")) {
+        redirectToLogin();
         return;
       }
       
-      const communityId = communityData.id;
-      console.log(`Fetching posts for community ID: ${communityId}`);
+      if (!postText.trim() && !imageURL) return;
       
-      const token = sessionStorage.getItem("token");
-      const apiUrl = `https://webdev.cse.buffalo.edu/hci/api/api/altf4/posts`;
-      
-      const headers = token ? 
-
-        {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + token
-        } :
-        {
-          "Content-Type": "application/json"
-        };
-
-      const response = await fetch(apiUrl, {
-        method: "GET",
-        headers: headers
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-
-        
-        const flatData = Array.isArray(data[0]) ? data[0] : data;
-        
-
-        const topicPosts = flatData.filter(post => {
-          if (post.attributes?.type === "community") {
-            return false;
-          }
-          
-          return post.attributes && 
-                post.attributes.communityId === communityId;
-        });
-        
-
-        console.log(`Found ${topicPosts.length} posts for community ID ${communityId}:`, topicPosts);
-        setPosts(topicPosts);
-      } else {
-        console.error('Failed to fetch posts:', response.status, response.statusText);
-      }
-    } catch (error) {
-      console.error('Error fetching posts:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const createPost = async () => {
-    if (!newPostContent.trim()) return;
-
-    const token = sessionStorage.getItem("token");
-    const userID = sessionStorage.getItem("user");
+      handleCreatePost(postText, imageURL);
+      setPostText("");
+      setImage(null);
+      setImageURL("");
+    };
     
-    if (!token || !userID) {
-      alert("Please sign in to create a post.");
-      return;
-    }
+    return (
+      <div className={styles.postForm}>
+        <div className={styles.postSection}>
+          <Box sx={{display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '2vh'}}>
+            <Typography variant="h6" sx={{marginBottom: '30px'}}>Create Post</Typography>
+  
+         
+            <Box
+                sx={{
+                  border: '2px solid #ddd',
+                  padding: '20px',
+                  borderRadius: '8px',
+                  textAlign: 'center',
+                  minWidth: '100%',
+                  cursor: sessionStorage.getItem("token") ? 'pointer' : 'not-allowed',
+                  boxShadow: "0vmin 0.5vmin 1vmin #cccccc",
+                  backgroundColor: "#f8f8f8",
+                  opacity: sessionStorage.getItem("token") ? 1 : 0.7
+                }}
+            >
+              {imageURL && <img src={imageURL} alt="Uploaded preview" style={{maxWidth: '100%', maxHeight: '200px'}}/>}
 
-    try {
-      setLoading(true);
-      
-      const apiUrl = "https://webdev.cse.buffalo.edu/hci/api/api/altf4/posts";
-      const token = sessionStorage.getItem("token");
-      const userID = parseInt(sessionStorage.getItem("user"));
-      
-    
-      const communityId = communityData ? communityData.id : null;
-
-      const postData = {
-        authorID: userID,
-        content: newPostContent,
-        attributes: {
-          topic: topicName,
-
-
-          communityId: communityId, // Include the community ID in the post attributes
-          image: image
-
-        }
-      };
-
-      console.log('Submitting new post:', postData);
-
-      const response = await fetch(apiUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + token
-        },
-        body: JSON.stringify(postData)
-      });
-
-      console.log('Post response status:', response.status);
-
-      if (response.ok) {
-        const responseData = await response.json();
-        console.log('Post created successfully, API response:', responseData);
-
-        setNewPostContent("");
-
-        const newPost = {
-          id: responseData.id,
-          authorID: userID,
-          content: newPostContent,
-          created: new Date().toISOString(),
-          attributes: {
-            topic: topicName,
-            communityId: communityId,
-            image: image
-          }
-        };
-        
-        console.log('Adding new post to local state:', newPost);
-        
-        setPosts(prevPosts => [newPost, ...prevPosts]);
-        
-        setTimeout(() => {
-          console.log('Refreshing posts after creation');
-          fetchPosts();
-        }, 1000);
-      } else {
-        const errorText = await response.text();
-        console.error('Failed to create post:', response.status, errorText);
-        try {
-          const errorJson = JSON.parse(errorText);
-          console.error('Error details:', errorJson);
-        } catch (e) {
-        }
-      }
-    } catch (error) {
-      console.error('Error creating post:', error);
-    } finally {
-      setLoading(false);
-    }
+              <input
+                  type="file"
+                  accept="image/*"
+                  style={{display: 'none'}}
+                  onChange={handleImageUpload}
+                  id="imageUpload"
+                  disabled={!sessionStorage.getItem("token")}
+              />
+              <label htmlFor="imageUpload">
+                <Button 
+                  variant="outlined" 
+                  component="span" 
+                  sx={{
+                    marginBottom: '10px',
+                    pointerEvents: sessionStorage.getItem("token") ? 'auto' : 'none'
+                  }}
+                  disabled={!sessionStorage.getItem("token")}
+                >
+                  Select Image
+                </Button>
+              </label>
+            </Box>
+          </Box>
+  
+          <textarea
+              className={styles.postInput}
+              placeholder={sessionStorage.getItem("token") ?
+                  `Share something about ${formattedTopicName}...` :
+                  `Sign in to post about ${formattedTopicName}...`}
+              value={postText}
+              onChange={(e) => setPostText(e.target.value)}
+              rows={4}
+              disabled={!sessionStorage.getItem("token")}
+          />
+        </div>
+        <button
+            className={styles.postButton}
+            onClick={submitHandler}
+            disabled={sessionStorage.getItem("token") ? (loading || (!postText.trim() && !imageURL)) : false}
+        >
+          {!sessionStorage.getItem("token") ? 'Sign in to Post' : (loading ? 'Posting...' : 'Post')}
+        </button>
+      </div>
+    );
   };
 
   return (
@@ -825,12 +752,18 @@ export const TopicPage = () => {
       <header className={styles["top-app-bar"]}>
         <div className={styles["leading-trailing"]}>
           <Link to="/community">
-            <IconButton color="default" size="medium">
-              <div className={styles.container}>
-                <div className={styles["state-layer"]}>
-                
-                </div>
-              </div>
+          <IconButton 
+              color="default" 
+              size="large"
+              sx={{ 
+                color: "white", 
+                margin: "10px",
+                '&:hover': {
+                  backgroundColor: 'rgba(255, 255, 255, 0.1)'
+                }
+              }}
+            >
+              <ArrowBackIcon fontSize="large" />
             </IconButton>
           </Link>
         </div>
@@ -913,61 +846,8 @@ export const TopicPage = () => {
         </section>
 
         <section className={styles.section}>
-        <div className={styles.postForm}>
-            <div className={styles.postSection}>
-              <Box sx={{display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '2vh'}}>
-                <Typography variant="h6" sx={{marginBottom: '30px'}}>Create Post</Typography>
-
-                {/* Box to handle the file upload */}
-                <Box
-                    sx={{
-                      border: '2px solid #ddd',
-                      padding: '20px',
-                      borderRadius: '8px',
-                      textAlign: 'center',
-                      minWidth: '100%',
-                      cursor: 'pointer',
-                      boxShadow: "0vmin 0.5vmin 1vmin #cccccc",
-                      backgroundColor: "#f8f8f8"
-                    }}
-                >
-
-                  {image && <img src={image} alt="Uploaded preview" style={{maxWidth: '100%', maxHeight: '200px'}}/>}
-
-                  <input
-                      type="file"
-                      accept="image/*"
-                      style={{display: 'none'}}
-                      //onChange={handleImageUpload}
-                      id="imageUpload"
-                  />
-                  <label htmlFor="imageUpload">
-                    <Button variant="outlined" component="span" sx={{marginBottom: '10px'}}>
-                      Select Image
-                    </Button>
-                  </label>
-                </Box>
-              </Box>
-
-              <textarea
-                  className={styles.postInput}
-                  placeholder={sessionStorage.getItem("token") ?
-                      `Share something about ${formattedTopicName}...` :
-                      `Sign in to post about ${formattedTopicName}...`}
-                  value={newPostContent}
-                  onChange={(e) => setNewPostContent(e.target.value)}
-                  rows={4}
-                  disabled={!sessionStorage.getItem("token")}
-              />
-            </div>
-            <button
-                className={styles.postButton}
-                onClick={sessionStorage.getItem("token") ? createPost : redirectToLogin}
-                disabled={sessionStorage.getItem("token") ? (loading || !newPostContent.trim()) : false}
-            >
-              {!sessionStorage.getItem("token") ? 'Sign in to Post' : (loading ? 'Posting...' : 'Post')}
-            </button>
-          </div>
+        
+          <CommunityPostForm />
         </section>
 
         <section className={styles.section}>
@@ -975,39 +855,14 @@ export const TopicPage = () => {
             <h2 className={styles.title}>Posts</h2>
           </div>
           
-          {loading ? (
-            <p>Loading posts...</p>
-          ) : (
-            <div className={styles.postList}>
-              {posts.length === 0 ? (
-                <p>No posts yet for {formattedTopicName}. Be the first to post!</p>
-              ) : (
-                posts.map((post) => (
-                  <div key={post.id} className={styles.postItem}>
-                    <div className={styles.postHeader}>
-                      <span className={styles.postAuthor}>
-                        {post.author && post.author.attributes && post.author.attributes.additionalProp1 && 
-                         post.author.attributes.additionalProp1.username ? 
-                          post.author.attributes.additionalProp1.username : 
-                          (post.author && post.author.email ? post.author.email : `User ${post.authorID || "unknown"}`)}
-                      </span>
-                      {parseInt(sessionStorage.getItem("user")) === post.authorID && (
-                        <button 
-                          className={styles.deleteButton}
-                          onClick={() => handleDeletePost(post.id)}
-                        >
-                          Delete
-                        </button>
-                      )}
-                    </div>
-                    <div className={styles.postContent}>
-                      {post.content}
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          )}
+        
+          <PostingList
+            posts={posts}
+            error={error}
+            isLoaded={isLoaded}
+            type="postlist"
+            loadPosts={loadPosts}
+          />
         </section>
       </main>
       
@@ -1024,3 +879,5 @@ export const TopicPage = () => {
     </div>
   );
 };
+
+export default TopicPage;
