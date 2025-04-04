@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef} from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import IconButton from "@mui/material/IconButton";
 import { Button, Snackbar, Alert } from "@mui/material";
@@ -12,9 +12,20 @@ import DeleteButton from "./DeleteButton";
 import DeleteCancel from "./DeleteCancel";
 import DeleteConfirm from "./DeleteConfirm";
 import guidestyles from "./styleguide.module.css";
-import defaultProfile from "./images/defaultProfile.jpg"
+import volleyIcon from "./images/volleyball.png";
+import basketIcon from "./images/basketball.png";
+import musicIcon from "./images/music.png";
+import bookIcon from "./images/book.png";
+import movieIcon from "./images/movie.png";
+import defaultProfile from "./images/defaultProfile.jpg";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { socket } from "../App";
 import CloseIcon from '@mui/icons-material/Close';
+
+// Import post components
+import Post from "./Post";
+import PostForm from "./PostForm";
+import PostingList from "./PostingList";
 
 export const TopicPage = () => {
   const { topicName } = useParams();
@@ -30,6 +41,16 @@ export const TopicPage = () => {
   const [isCreator, setIsCreator] = useState(false);
   const [shareModal, setShareModalVis] = useState(false);
   const [image, setImage] = useState(null);
+  const [error, setError] = useState(null);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [errorMessage, setErrorMessage] = useState(false);
+  const [connections, setConnections] = useState([]);
+  const [blockModal, setBlockModal] = useState(false);
+  const [userToBlock, setUserToBlock] = useState("");
+  const [userToBlockID, setUserToBlockID] = useState("");
+  const [connectionID, setConnectionID] = useState("");
+  const [selectedIndex, setSelectedIndex] = useState(null);
+  const [selectedUserID, setSelectedUserID] = useState("");
 
   // Follow feature state
   const [isFollowed, setIsFollowed] = useState(false);
@@ -40,6 +61,13 @@ export const TopicPage = () => {
   const token = sessionStorage.getItem("token");
   const userID = sessionStorage.getItem("user");
   const isLoggedIn = !!token && !!userID;
+  
+  // User refs for friends and blocked users
+  const blockUsers = useRef([]);
+  const friends = useRef([]);
+
+  //Placeholder images for profiles in share.
+  const images = [{src:movieIcon, name:"Movie"},{src:basketIcon, name:"Basket"},{src:musicIcon, name:"Music"},{src:volleyIcon, name:"Volley"},{src:bookIcon, name:"Book"}];
 
   //Format topic name for display
   const formattedTopicName = topicName
@@ -48,8 +76,62 @@ export const TopicPage = () => {
     .join(' ');
     
   const redirectToLogin = () => {
+    // Store the current location to redirect back after login
+    sessionStorage.setItem("loginRedirect", window.location.pathname);
     navigate("/login");
   };
+
+  // Handle showing popup for image size error
+  const showPopup = () => {
+    setErrorMessage(() => true);
+    setTimeout(() => setErrorMessage(() => false), 3000); // Hide after 3 seconds
+  };
+
+  // Handle file input change (when a user selects a file)
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0]; // Get the uploaded file
+    const maxSize = 1 * 1024 * 1024; // 1MB in bytes
+
+    if (file) {
+      if (file.size > maxSize) {
+        setImage(null);
+        showPopup();
+      } else {
+        setImage(URL.createObjectURL(file)); // Create a preview URL
+      }
+    }
+  };
+
+  // Slider settings for friends list
+  const settings = {
+    dots: true,
+    infinite: false,
+    slidesToShow: friends.current.length,
+    responsive: [
+      { breakpoint: 1024, settings: { slidesToShow: 3 } },
+      { breakpoint: 768, settings: { slidesToShow: 2 } },
+      { breakpoint: 480, settings: { slidesToShow: 1 } },
+    ],
+  };
+
+  // variable for userToken to check authorization
+  const userToken = sessionStorage.getItem("token");
+
+  // Load friend list on component mount
+  useEffect(() => {
+    const currentUser = sessionStorage.getItem("user");
+    console.log("Current User ID (on FriendList load):", currentUser);
+    loadFriends();
+  }, []);
+
+  const [blockedUsers, setBlockedUsers] = useState(
+    JSON.parse(localStorage.getItem("blockedUsers")) || []
+  );
+
+  // Log the blocked users list whenever it changes
+  useEffect(() => {
+    console.log("Blocked Users List (updated):", blockedUsers);
+  }, [blockedUsers]); // <-- Runs every time blockedUsers updates
 
   useEffect(() => {
     if (isLoggedIn && communityData) {
@@ -235,7 +317,6 @@ export const TopicPage = () => {
     }
 
     try {
-
       // Determine if we're dealing with a default or custom community
       const isDefaultCommunity = !communityData || !communityData.id || communityData.id.startsWith('default-');
       
@@ -293,25 +374,19 @@ export const TopicPage = () => {
           
         if (!alreadyExists) {
           followedItems.push(communityToStore);
-
         }
         setAlertMessage("Community added");
         setAlertSeverity("success");
       }
 
-      
-    
       localStorage.setItem(`selectedHobbies_${userID}`, JSON.stringify(followedItems));
       sessionStorage.setItem(`selectedHobbies_${userID}`, JSON.stringify(followedItems));
       
-    
       setIsFollowed(!isFollowed);
       setAlertOpen(true);
       
-   
       if (token) {
         try {
-       
           const userResponse = await fetch(`https://webdev.cse.buffalo.edu/hci/api/api/altf4/users/${userID}`, {
             method: "GET",
             headers: {
@@ -322,22 +397,16 @@ export const TopicPage = () => {
 
           if (userResponse.ok) {
             const userData = await userResponse.json();
-
             
-           
             const followedNames = followedItems.map(item => item.name);
             
-           
             const updatedAttributes = {
               ...userData.attributes,
               selectedHobbies: followedNames, 
               selectedHobbiesData: followedItems 
             };
-
             
-       
             const updateResponse = await fetch(`https://webdev.cse.buffalo.edu/hci/api/api/altf4/users/${userID}`, {
-
               method: "PATCH",
               headers: {
                 "Content-Type": "application/json",
@@ -361,14 +430,12 @@ export const TopicPage = () => {
     }
   };
 
-
   const handleEditCommunity = () => {
     if (!isLoggedIn) {
       redirectToLogin();
       return;
     }
 
-    
     if (communityData) {
       navigate("/create-community", { 
         state: { 
@@ -379,8 +446,6 @@ export const TopicPage = () => {
     }
   };
   
-
-
   const handleAlertClose = (event, reason) => {
     if (reason === 'clickaway') {
       return;
@@ -388,28 +453,23 @@ export const TopicPage = () => {
     setAlertOpen(false);
   };
 
-
   useEffect(() => {
     const loadCommunityData = async () => {
       try {
         console.log("Loading community data for:", formattedTopicName);
         
-      
         const communityId = sessionStorage.getItem("currentCommunityId");
         const communityNameFromSession = sessionStorage.getItem("currentCommunityName");
         
         if (communityId) {
           console.log(`Found community ID in session: ${communityId}`);
           
-         
           const communitiesStr = localStorage.getItem("customCommunities");
           if (communitiesStr) {
             const communities = JSON.parse(communitiesStr);
             
-          
             let community = communities.find(c => c.id === communityId);
             
-         
             if (!community && !communityId.startsWith('default-')) {
               community = communities.find(c => 
                 c.name.toLowerCase() === formattedTopicName.toLowerCase());
@@ -424,10 +484,8 @@ export const TopicPage = () => {
 
               return;
             }
-
           }
         } else {
-     
           console.log("No community ID in session, searching by name");
           const communitiesStr = localStorage.getItem("customCommunities");
           if (communitiesStr) {
@@ -442,7 +500,6 @@ export const TopicPage = () => {
                 setCommunityDescription(community.description);
               }
               
-       
               sessionStorage.setItem("currentCommunityId", community.id);
               sessionStorage.setItem("currentCommunityName", community.name);
               
@@ -451,7 +508,6 @@ export const TopicPage = () => {
           }
         }
         
-   
         if (communityId && communityId.startsWith('default-') && communityNameFromSession) {
           const defaultCommunity = {
             id: communityId,
@@ -548,126 +604,7 @@ export const TopicPage = () => {
     }
   }, [formattedTopicName, token]);
 
-
-  const getUsername = (user) => {
-    if (!user) return "Unknown User";
-    
-    if (user.attributes && user.attributes.username) {
-      return user.attributes.username;
-    }
-    
-    return user.username || user.email || `User ${user.id}`;
-  };
-  
-
-  const handleDeletePost = (postId) => {
-    setPostToDelete(postId);
-    setShowDeleteConfirm(true);
-  };
-
-
-  const confirmDeletePost = async () => {
-    if (!postToDelete) return;
-
-    try {
-      setLoading(true);
-      const token = sessionStorage.getItem("token");
-
-      const apiUrl = `https://webdev.cse.buffalo.edu/hci/api/api/altf4/posts/${postToDelete}`;
-      const response = await fetch(apiUrl, {
-        method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + token
-        }
-      });
-
-      if (response.ok) {
-
-        setPosts(posts.filter(post => post.id !== postToDelete));
-        console.log(`Post ${postToDelete} deleted successfully`);
-      } else {
-        console.error(`Failed to delete post ${postToDelete}:`, response.status);
-      }
-    } catch (error) {
-      console.error("Error deleting post:", error);
-    } finally {
-      setLoading(false);
-      setShowDeleteConfirm(false);
-      setPostToDelete(null);
-    }
-  };
-
-  const cancelDeletePost = () => {
-    setShowDeleteConfirm(false);
-    setPostToDelete(null);
-  };
-
-
-  useEffect(() => {
- 
-    setPosts([]);
-
-    if (communityData) {
-      fetchPosts();
-    }
-  }, [topicName, communityData]);
-
-
-  useEffect(() => {
-    if (posts.length > 0) {
-      fetchUsers();
-    }
-  }, [posts]);
-
-
-
-  const fetchUsers = async () => {
-    try {
-      const token = sessionStorage.getItem("token");
-      if (!token) return;
-      
-   
-      const authorIds = [...new Set(posts.map(post => post.authorID))];
-      console.log("Unique author IDs:", authorIds);
-      
-      // Fetch user data for each author
-      for (const authorId of authorIds) {
-    
-        if (users[authorId] || !authorId) continue;
-        
-        const apiUrl = `https://webdev.cse.buffalo.edu/hci/api/api/altf4/users/${authorId}`;
-        console.log("Fetching user data from:", apiUrl);
-        
-        const response = await fetch(apiUrl, {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": "Bearer " + token
-          }
-        });
-        
-        if (response.ok) {
-          const userData = await response.json();
-          console.log(`Raw user data for ID ${authorId}:`, userData);
-          
-          setUsers(prevUsers => ({
-            ...prevUsers,
-            [authorId]: userData
-          }));
-        } else {
-          console.error(`Failed to fetch user ${authorId}:`, response.status);
-        }
-      }
-    } catch (error) {
-      console.error("Error fetching user data:", error);
-    }
-  };
-
-
-  const blockUsers = useRef ([]);
-  const friends = useRef([]);
-
+  // Function to load friends list for sharing
   const loadFriends = () => {
     if (!userToken || !userID) {
       console.error("❌ No token or user ID found. Redirecting to login.");
@@ -688,128 +625,111 @@ export const TopicPage = () => {
         Authorization: "Bearer " + userToken,
       },
     })
-        .then((res) => {
-          console.log("📡 Response status:", res.status);
-          if (res.status === 401) {
-            console.error("❌ Unauthorized (401). Redirecting to login.");
-            alert("Session expired! Please log in again.");
-            navigate("/");
-            return;
-          }
-          if (!res.ok) {
-            throw new Error(`HTTP error! Status: ${res.status}`);
-          }
-          return res.json();
-        })
-        .then(
-            (result) => {
-              console.log("✅ Friends list fetched successfully:", result);
-              setIsLoaded(true);
-              let connections = result[0];
-              for (let i = 0; i < connections.length; i++) {
-                let myConnection = connections[i];
-                if (myConnection.attributes.status === "blocked"){
-                  console.log(myConnection.fromUserID);
-                  console.log(myConnection.toUserID);
-                  if (!(myConnection.fromUserID.toString() === userID.toString())){
-                    blockUsers.current.push(myConnection.fromUserID)
-                  }
-                  else{
-                    blockUsers.current.push(myConnection.toUserID)
-                  }
-                }
-                else if (!(friends.current.some(item => item.id === myConnection.id))){
-                  if (myConnection.fromUserID.toString() === userID.toString()){
-                    friends.current.push({id: myConnection.id, toUserID : myConnection.toUserID, email: myConnection.toUser.email, username: myConnection.toUser.attributes.username})
-                  }
-                  else if (myConnection.toUserID.toString() === userID.toString()){
-                    friends.current.push({id: myConnection.id, toUserID : myConnection.fromUserID, email: myConnection.fromUser.email, username: myConnection.fromUser.attributes.username})
-                  }
-                }
+      .then((res) => {
+        console.log("📡 Response status:", res.status);
+        if (res.status === 401) {
+          console.error("❌ Unauthorized (401). Redirecting to login.");
+          alert("Session expired! Please log in again.");
+          navigate("/");
+          return;
+        }
+        if (!res.ok) {
+          throw new Error(`HTTP error! Status: ${res.status}`);
+        }
+        return res.json();
+      })
+      .then(
+        (result) => {
+          console.log("✅ Friends list fetched successfully:", result);
+          setIsLoaded(true);
+          let connections = result[0];
+          for (let i = 0; i < connections.length; i++) {
+            let myConnection = connections[i];
+            if (myConnection.attributes.status === "blocked"){
+              console.log(myConnection.fromUserID);
+              console.log(myConnection.toUserID);
+              if (!(myConnection.fromUserID.toString() === userID.toString())){
+                blockUsers.current.push(myConnection.fromUserID)
               }
-              setConnections(result[0] || []); // ✅ Ensure it's an array
-              console.log(friends)
-            },
-            (error) => {
-              console.error("❌ Error fetching friends list:", error);
-              setIsLoaded(true);
-              setError(error);
-              alert("Error fetching friends list! Check console for details.");
+              else{
+                blockUsers.current.push(myConnection.toUserID)
+              }
             }
-        );
+            else if (!(friends.current.some(item => item.id === myConnection.id))){
+              if (myConnection.fromUserID.toString() === userID.toString()){
+                friends.current.push({id: myConnection.id, toUserID : myConnection.toUserID, email: myConnection.toUser.email, username: myConnection.toUser.attributes.username})
+              }
+              else if (myConnection.toUserID.toString() === userID.toString()){
+                friends.current.push({id: myConnection.id, toUserID : myConnection.fromUserID, email: myConnection.fromUser.email, username: myConnection.fromUser.attributes.username})
+              }
+            }
+          }
+          setConnections(result[0] || []); // ✅ Ensure it's an array
+          console.log(friends)
+        },
+        (error) => {
+          console.error("❌ Error fetching friends list:", error);
+          setIsLoaded(true);
+          setError(error);
+          alert("Error fetching friends list! Check console for details.");
+        }
+      );
   };
 
-  const fetchPosts = async () => {
+  // Function to handle post deletion
+  const handleDeletePost = (postId) => {
+    setPostToDelete(postId);
+    setShowDeleteConfirm(true);
+  };
+
+  // Function to confirm post deletion
+  const confirmDeletePost = async () => {
+    if (!postToDelete) return;
+
     try {
       setLoading(true);
-      
-    
-      if (!communityData || !communityData.id) {
-        console.log('No community data available, skipping post fetch');
-        setLoading(false);
-        return;
-      }
-      
-      const communityId = communityData.id;
-      console.log(`Fetching posts for community ID: ${communityId}`);
-      
       const token = sessionStorage.getItem("token");
-      const apiUrl = `https://webdev.cse.buffalo.edu/hci/api/api/altf4/posts`;
-      
-      const headers = token ? 
 
-        {
+      const apiUrl = `https://webdev.cse.buffalo.edu/hci/api/api/altf4/posts/${postToDelete}`;
+      const response = await fetch(apiUrl, {
+        method: "DELETE",
+        headers: {
           "Content-Type": "application/json",
           "Authorization": "Bearer " + token
-        } :
-        {
-          "Content-Type": "application/json"
-        };
-
-      const response = await fetch(apiUrl, {
-        method: "GET",
-        headers: headers
+        }
       });
 
       if (response.ok) {
-        const data = await response.json();
-
-        
-        const flatData = Array.isArray(data[0]) ? data[0] : data;
-        
-
-        const topicPosts = flatData.filter(post => {
-          if (post.attributes?.type === "community") {
-            return false;
-          }
-          
-          return post.attributes && 
-                post.attributes.communityId === communityId;
-        });
-        
-
-        console.log(`Found ${topicPosts.length} posts for community ID ${communityId}:`, topicPosts);
-
-        let unblockedPosts = [];
-        for (let index = 0; index < topicPosts.length; index++) {
-          console.log(blockUsers)
-          let post = topicPosts[index];
-          if (!blockUsers.current.includes(post.authorID)){
-            unblockedPosts.push(post);
-          }
-        }
-
-        setPosts(unblockedPosts);
+        setPosts(posts.filter(post => post.id !== postToDelete));
+        console.log(`Post ${postToDelete} deleted successfully`);
+        setAlertMessage("Post deleted successfully");
+        setAlertSeverity("success");
+        setAlertOpen(true);
       } else {
-        console.error('Failed to fetch posts:', response.status, response.statusText);
+        console.error(`Failed to delete post ${postToDelete}:`, response.status);
+        setAlertMessage("Failed to delete post");
+        setAlertSeverity("error");
+        setAlertOpen(true);
       }
     } catch (error) {
-      console.error('Error fetching posts:', error);
+      console.error("Error deleting post:", error);
+      setAlertMessage("Error deleting post");
+      setAlertSeverity("error");
+      setAlertOpen(true);
     } finally {
       setLoading(false);
+      setShowDeleteConfirm(false);
+      setPostToDelete(null);
     }
   };
 
+  // Function to cancel post deletion
+  const cancelDeletePost = () => {
+    setShowDeleteConfirm(false);
+    setPostToDelete(null);
+  };
+
+  // Function to create a post
   const createPost = async () => {
     if (!newPostContent.trim()) return;
 
@@ -828,7 +748,6 @@ export const TopicPage = () => {
       const token = sessionStorage.getItem("token");
       const userID = parseInt(sessionStorage.getItem("user"));
       
-    
       const communityId = communityData ? communityData.id : null;
 
       const postData = {
@@ -836,11 +755,8 @@ export const TopicPage = () => {
         content: newPostContent,
         attributes: {
           topic: topicName,
-
-
-          communityId: communityId, // Include the community ID in the post attributes
+          communityId: communityId,
           image: image
-
         }
       };
 
@@ -863,68 +779,102 @@ export const TopicPage = () => {
 
         setNewPostContent("");
 
-        const newPost = {
-          id: responseData.id,
-          authorID: userID,
-          content: newPostContent,
-          created: new Date().toISOString(),
-          attributes: {
-            topic: topicName,
-            communityId: communityId,
-            image: image
-          }
-        };
-        
-        console.log('Adding new post to local state:', newPost);
-        
-        setPosts(prevPosts => [newPost, ...prevPosts]);
-        
-        setTimeout(() => {
-          console.log('Refreshing posts after creation');
-          fetchPosts();
-        }, 1000);
+        loadPosts();
+        setAlertMessage("Post created successfully");
+        setAlertSeverity("success");
+        setAlertOpen(true);
       } else {
         const errorText = await response.text();
         console.error('Failed to create post:', response.status, errorText);
-        try {
-          const errorJson = JSON.parse(errorText);
-          console.error('Error details:', errorJson);
-        } catch (e) {
-        }
+        setAlertMessage("Failed to create post");
+        setAlertSeverity("error");
+        setAlertOpen(true);
       }
     } catch (error) {
       console.error('Error creating post:', error);
+      setAlertMessage("Error creating post");
+      setAlertSeverity("error");
+      setAlertOpen(true);
     } finally {
       setLoading(false);
     }
   };
 
-  const [errorMessage, setErrorMessage] = useState(false);
-
-  const showPopup = () => {
-    setErrorMessage(() => true);
-    setTimeout(() => setErrorMessage(() => false), 3000); // Hide after 3 seconds
-  };
-
-  // Handle file input change (when a user selects a file)
-  const handleImageUpload = (e) => {
-    const file = e.target.files[0]; // Get the uploaded file
-    const maxSize = 1 * 1024 * 1024; // 1MB in bytes
-
-    if (file) {
-      if (file.size > maxSize) {
-        setImage(null);
-        showPopup();
-      } else {
-        setImage(URL.createObjectURL(file)); // Create a preview URL
+  // Unified loadPosts function with blocking functionality
+  const loadPosts = async () => {
+    try {
+      setLoading(true);
+      
+      if (!communityData || !communityData.id) {
+        console.log('No community data available, skipping post fetch');
+        setLoading(false);
+        return;
       }
+      
+      const communityId = communityData.id;
+      console.log(`Fetching posts for community ID: ${communityId}`);
+      
+      const token = sessionStorage.getItem("token");
+      const apiUrl = `https://webdev.cse.buffalo.edu/hci/api/api/altf4/posts`;
+      
+      const headers = token ? 
+        {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token
+        } :
+        {
+          "Content-Type": "application/json"
+        };
+
+      const response = await fetch(apiUrl, {
+        method: "GET",
+        headers: headers
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        
+        const flatData = Array.isArray(data[0]) ? data[0] : data;
+        
+        const topicPosts = flatData.filter(post => {
+          if (post.attributes?.type === "community") {
+            return false;
+          }
+          
+          return post.attributes && 
+                post.attributes.communityId === communityId;
+        });
+        
+        console.log(`Found ${topicPosts.length} posts for community ID ${communityId}:`, topicPosts);
+
+        let unblockedPosts = [];
+        for (let index = 0; index < topicPosts.length; index++) {
+          console.log(blockUsers);
+          let post = topicPosts[index];
+          if (!blockUsers.current.includes(post.authorID)){
+            unblockedPosts.push(post);
+          }
+        }
+
+        setPosts(unblockedPosts);
+      } else {
+        console.error('Failed to fetch posts:', response.status, response.statusText);
+      }
+    } catch (error) {
+      console.error('Error fetching posts:', error);
+    } finally {
+      setLoading(false);
     }
   };
 
+  // Load posts when component mounts
+  useEffect(() => {
+    if (communityData) {
+      loadPosts();
+    }
+  }, [communityData]);
 
-  const [selectedIndex, setSelectedIndex] = useState(null);
-  const [selectedUserID, setSelectedUserID] = useState("");
-
+  // Handle selection of user for share
   const handleSelect = (index) => {
     setSelectedIndex(() => index);
     if(!(friends.current[index].toUserID === userID)){
@@ -935,56 +885,8 @@ export const TopicPage = () => {
     }
   };
 
-  const [connections, setConnections] = useState([]);
-  const settings = {
-    dots: true,
-    infinite: false,
-    slidesToShow: friends.current.length,
-    responsive: [
-      { breakpoint: 1024, settings: { slidesToShow: 3 } },
-      { breakpoint: 768, settings: { slidesToShow: 2 } },
-      { breakpoint: 480, settings: { slidesToShow: 1 } },
-    ],
-  };
-
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [error, setError] = useState(null);
-
-  // variable for userToken to check authorization
-  const userToken = sessionStorage.getItem("token");
-
-  // useEffect hook, this will run everything inside the callback
-  // function once when the component loads
-  // the dependency array has userToken inside of it, which means the useEffect will
-  // run everything inside of it everytime the userToken variable changes
-  useEffect(() => {
-    console.log(userToken);
-
-    // if the user is not logged in, go back to the default route, which will take them to the login page
-    if (!userToken) {
-      navigate("/");
-    }
-  }, [userToken, navigate]);
-
-
-  useEffect(() => {
-    const currentUser = sessionStorage.getItem("user");
-    console.log("Current User ID (on FriendList load):", currentUser);
-    loadFriends();
-  }, []);
-
-  const [blockedUsers, setBlockedUsers] = useState(
-      JSON.parse(localStorage.getItem("blockedUsers")) || []
-  );
-
-  // Log the blocked users list whenever it changes
-  useEffect(() => {
-    console.log("Blocked Users List (updated):", blockedUsers);
-  }, [blockedUsers]); // <-- Runs every time blockedUsers updates
-
-
+  // Handle sharing with selected friend
   const handleShare = (toUserID, link) => {
-
     const payload = {
       fromUserID: parseInt(sessionStorage.getItem("user")),
       toUserID: selectedUserID,
@@ -997,6 +899,21 @@ export const TopicPage = () => {
     socket.emit("/chat/send", payload);
   };
 
+  // Handle blocking a user
+  const handleBlock = (id) => {
+    for (let i = 0; i < connections.length; i++) {
+      let myConnection = connections[i];
+      console.log(myConnection);
+      if ((myConnection.fromUserID.toString() === id.toString()) && (myConnection.toUserID.toString() === userID.toString())){
+        updateConnection(myConnection.id, "blocked");
+      }
+      else if ((myConnection.fromUserID.toString() === userID.toString()) && (myConnection.toUserID.toString() === id.toString())){
+        updateConnection(myConnection.id, "blocked");
+      }
+    }
+  };
+
+  // Function to update connection status (for blocking/unblocking)
   const updateConnection = (id, status) => {
     console.log(`Updating User ID: ${id}, Status: ${status}`);
 
@@ -1026,65 +943,186 @@ export const TopicPage = () => {
         Authorization: "Bearer " + token,
       },
       body: JSON.stringify({
-        attributes: { status: status, type: "friend" , blocking: userToBlock},
+        attributes: { status: status, type: "friend", blocking: userToBlock},
       }),
     })
-        .then((res) => res.json())
-        .then((data) => {
-          console.log("PATCH response:", data);
-          console.log("Blocked User ID (from response):", data.toUser?.id);
+      .then((res) => res.json())
+      .then((data) => {
+        console.log("PATCH response:", data);
+        console.log("Blocked User ID (from response):", data.toUser?.id);
 
-          //get existing array of blocked users from local storage or make a new empty one - see use state
-          let updatedBlockedUsers = [...blockedUsers];
-          const toUserId = data.toUser?.id; //get the user we are blocking from data
+        //get existing array of blocked users from local storage or make a new empty one - see use state
+        let updatedBlockedUsers = [...blockedUsers];
+        const toUserId = data.toUser?.id; //get the user we are blocking from data
 
-          if (status === "blocked") { //when user gets blocked add to blocked list if not on already
-
-            if (!updatedBlockedUsers.includes(toUserId)) {
-              updatedBlockedUsers.push(toUserId);
-            }
-          } else if (status === "active") { //when user gets unblocked remove from blocked list (create new list without them on it)
-            updatedBlockedUsers = updatedBlockedUsers.filter((userId) => userId !== toUserId);
+        if (status === "blocked") { //when user gets blocked add to blocked list if not on already
+          if (!updatedBlockedUsers.includes(toUserId)) {
+            updatedBlockedUsers.push(toUserId);
           }
-          localStorage.setItem("blockedUsers", JSON.stringify(updatedBlockedUsers));
-          setBlockedUsers(updatedBlockedUsers); //updates state and triggers useEffect log changes
+        } else if (status === "active") { //when user gets unblocked remove from blocked list (create new list without them on it)
+          updatedBlockedUsers = updatedBlockedUsers.filter((userId) => userId !== toUserId);
+        }
+        localStorage.setItem("blockedUsers", JSON.stringify(updatedBlockedUsers));
+        setBlockedUsers(updatedBlockedUsers); //updates state and triggers useEffect log changes
 
-          alert("Friend status updated!");
-          loadFriends();
-        })
-        .catch(() => alert("Error updating friend request!"));
+        alert("Friend status updated!");
+        loadFriends();
+      })
+      .catch(() => alert("Error updating friend request!"));
   };
 
-  const handleBlock = (id) => {
-    for (let i = 0; i < connections.length; i++) {
-      let myConnection = connections[i];
-      console.log(myConnection);
-      if ((myConnection.fromUserID.toString() === id.toString()) && (myConnection.toUserID.toString() === userID.toString())){
-        updateConnection(myConnection.id, "blocked")
+  // Community Post Form Component - for creating new posts
+  const CommunityPostForm = () => {
+    const [postText, setPostText] = useState("");
+    const [image, setImage] = useState(null);
+    const [imageURL, setImageURL] = useState("");
+    
+    const handleImageUpload = (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setImage(file);
+          setImageURL(reader.result);
+        };
+        reader.readAsDataURL(file);
       }
-      else if ((myConnection.fromUserID.toString() === userID.toString()) && (myConnection.toUserID.toString() === id.toString())){
-        updateConnection(myConnection.id, "blocked")
+    };
+    
+    const submitHandler = (e) => {
+      e.preventDefault();
+      
+      // If user is not logged in, redirect to login page
+      if (!sessionStorage.getItem("token")) {
+        redirectToLogin();
+        return;
       }
-    }
+      
+      if (!postText.trim() && !imageURL) return;
+      
+      const communityId = communityData ? communityData.id : null;
+      
+      fetch(process.env.REACT_APP_API_PATH + "/posts", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + sessionStorage.getItem("token"),
+        },
+        body: JSON.stringify({
+          authorID: sessionStorage.getItem("user"),
+          content: postText,
+          attributes: {
+            topic: topicName,
+            communityId: communityId,
+            image: imageURL
+          },
+        }),
+      })
+        .then((res) => res.json())
+        .then(
+          () => {
+            loadPosts();
+            setAlertMessage("Post created successfully");
+            setAlertSeverity("success");
+            setAlertOpen(true);
+            setPostText("");
+            setImage(null);
+            setImageURL("");
+          },
+          (error) => {
+            console.error("Error creating post:", error);
+            setAlertMessage("Failed to create post");
+            setAlertSeverity("error");
+            setAlertOpen(true);
+          }
+        );
+    };
+    
+    return (
+      <div className={styles.postForm}>
+        <div className={styles.postSection}>
+          <Box sx={{display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '2vh'}}>
+            <Typography variant="h6" sx={{marginBottom: '30px'}}>Create Post</Typography>
+  
+            {/* Box to handle the file upload */}
+            <Box
+                sx={{
+                  border: '2px solid #ddd',
+                  padding: '20px',
+                  borderRadius: '8px',
+                  textAlign: 'center',
+                  minWidth: '100%',
+                  cursor: sessionStorage.getItem("token") ? 'pointer' : 'not-allowed',
+                  boxShadow: "0vmin 0.5vmin 1vmin #cccccc",
+                  backgroundColor: "#f8f8f8",
+                  opacity: sessionStorage.getItem("token") ? 1 : 0.7
+                }}
+            >
+              {imageURL && <img src={imageURL} alt="Uploaded preview" style={{maxWidth: '100%', maxHeight: '200px'}}/>}
+
+              <input
+                  type="file"
+                  accept="image/*"
+                  style={{display: 'none'}}
+                  onChange={handleImageUpload}
+                  id="imageUpload"
+                  disabled={!sessionStorage.getItem("token")}
+              />
+              <label htmlFor="imageUpload">
+                <Button 
+                  variant="outlined" 
+                  component="span" 
+                  sx={{
+                    marginBottom: '10px',
+                    pointerEvents: sessionStorage.getItem("token") ? 'auto' : 'none'
+                  }}
+                  disabled={!sessionStorage.getItem("token")}
+                >
+                  Select Image
+                </Button>
+              </label>
+            </Box>
+          </Box>
+  
+          <textarea
+              className={styles.postInput}
+              placeholder={sessionStorage.getItem("token") ?
+                  `Share something about ${formattedTopicName}...` :
+                  `Sign in to post about ${formattedTopicName}...`}
+              value={postText}
+              onChange={(e) => setPostText(e.target.value)}
+              rows={4}
+              disabled={!sessionStorage.getItem("token")}
+          />
+        </div>
+        <button
+            className={styles.postButton}
+            onClick={submitHandler}
+            disabled={sessionStorage.getItem("token") ? (loading || (!postText.trim() && !imageURL)) : false}
+        >
+          {!sessionStorage.getItem("token") ? 'Sign in to Post' : (loading ? 'Posting...' : 'Post')}
+        </button>
+      </div>
+    );
   };
-
-  const [blockModal,setBlockModal] = useState(false);
-  const [userToBlock, setUserToBlock] = useState("");
-  const [userToBlockID, setUserToBlockID] = useState("");
-  const [connectionID, setConnectionID] = useState("");
-
 
   return (
     <div className={styles.content}>
       <header className={styles["top-app-bar"]}>
         <div className={styles["leading-trailing"]}>
           <Link to="/community">
-            <IconButton color="default" size="medium">
-              <div className={styles.container}>
-                <div className={styles["state-layer"]}>
-                
-                </div>
-              </div>
+            <IconButton 
+              color="default" 
+              size="large"
+              sx={{ 
+                color: "white", 
+                margin: "10px",
+                '&:hover': {
+                  backgroundColor: 'rgba(255, 255, 255, 0.1)'
+                }
+              }}
+            >
+              <ArrowBackIcon fontSize="large" />
             </IconButton>
           </Link>
         </div>
@@ -1167,80 +1205,7 @@ export const TopicPage = () => {
         </section>
 
         <section className={styles.section}>
-        <div className={styles.postForm}>
-            <div className={styles.postSection}>
-              <Box sx={{display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '2vh'}}>
-                <Typography variant="h6" sx={{marginBottom: '30px'}}>Create Post</Typography>
-
-                {/* Box to handle the file upload */}
-                <Box
-                    sx={{
-                      border: '2px solid #ddd',
-                      padding: '20px',
-                      borderRadius: '8px',
-                      textAlign: 'center',
-                      minWidth: '100%',
-                      cursor: 'pointer',
-                      boxShadow: "0vmin 0.5vmin 1vmin #cccccc",
-                      backgroundColor: "#f8f8f8"
-                    }}
-                >
-
-                  {image && <img src={image} alt="Uploaded preview" style={{maxWidth: '100%', maxHeight: '200px'}}/>}
-
-                  <input
-                      type="file"
-                      accept="image/*"
-                      style={{display: 'none'}}
-                      onChange={handleImageUpload}
-                      id="imageUpload"
-                  />
-                  <label htmlFor="imageUpload">
-                    <Button variant="outlined" component="span" sx={{marginBottom: '10px'}}>
-                      Select Image
-                    </Button>
-                  </label>
-                </Box>
-              </Box>
-
-              <Fade in={errorMessage} timeout={500}>
-                <Box sx={{
-                  backgroundColor: "#d33737",
-                  fontSize: "2vmin",
-                  display: "inline-block",
-                  padding: "1vmin",
-                  paddingTop: "0.5vmin",
-                  paddingBottom: "0.5vmin",
-                  borderRadius: "10px",
-                  marginTop: "2vh",
-                  position: "relative",
-                  fontFamily: "Fira Code, serif",
-                  transition: "ease-in-out",
-                  boxShadow: "2px 2px 2px dimgrey"
-                }}>
-                  <p style={{color: "white"}}>File size exceeds 1MB. Please upload a smaller image.</p>
-                </Box>
-              </Fade>
-
-              <textarea
-                  className={styles.postInput}
-                  placeholder={sessionStorage.getItem("token") ?
-                      `Share something about ${formattedTopicName}...` :
-                      `Sign in to post about ${formattedTopicName}...`}
-                  value={newPostContent}
-                  onChange={(e) => setNewPostContent(e.target.value)}
-                  rows={4}
-                  disabled={!sessionStorage.getItem("token")}
-              />
-            </div>
-            <button
-                className={styles.postButton}
-                onClick={sessionStorage.getItem("token") ? createPost : redirectToLogin}
-                disabled={sessionStorage.getItem("token") ? (loading || !newPostContent.trim()) : false}
-            >
-              {!sessionStorage.getItem("token") ? 'Sign in to Post' : (loading ? 'Posting...' : 'Post')}
-            </button>
-          </div>
+          <CommunityPostForm />
         </section>
 
         <section className={styles.section}>
@@ -1258,45 +1223,64 @@ export const TopicPage = () => {
                 posts.map((post) => (
                   <div key={post.id} className={styles.postItem}>
                     <div className={styles.postHeader}>
-
-                      {parseInt(sessionStorage.getItem("user")) != post.authorID && (
-                      <span className={styles.postAuthor} onClick={() => {setUserToBlockID(post.authorID);setBlockModal(true); setUserToBlock(post.author && post.author.attributes && post.author.attributes.additionalProp1 &&
-                        post.author.attributes.additionalProp1.username ?
-                        post.author.attributes.additionalProp1.username :
-                        (post.author && post.author.email ? post.author.email : `User ${post.authorID || "unknown"}`))}}>
-                        {post.author && post.author.attributes && post.author.attributes.additionalProp1 && 
-                         post.author.attributes.additionalProp1.username ? 
-                          post.author.attributes.additionalProp1.username : 
-                          (post.author && post.author.email ? post.author.email : `User ${post.authorID || "unknown"}`)}
-                      </span>)}
+                      {parseInt(sessionStorage.getItem("user")) !== post.authorID && (
+                        <span 
+                          className={styles.postAuthor} 
+                          onClick={() => {
+                            setUserToBlockID(post.authorID);
+                            setBlockModal(true); 
+                            setUserToBlock(post.author && post.author.attributes && post.author.attributes.additionalProp1 &&
+                              post.author.attributes.additionalProp1.username ?
+                              post.author.attributes.additionalProp1.username :
+                              (post.author && post.author.email ? post.author.email : `User ${post.authorID || "unknown"}`));
+                          }}
+                        >
+                          {post.author && post.author.attributes && post.author.attributes.additionalProp1 && 
+                          post.author.attributes.additionalProp1.username ? 
+                            post.author.attributes.additionalProp1.username : 
+                            (post.author && post.author.email ? post.author.email : `User ${post.authorID || "unknown"}`)}
+                        </span>
+                      )}
                       {parseInt(sessionStorage.getItem("user")) === post.authorID && (
-                          <span className={styles.postAuthor}>
-                        {post.author && post.author.attributes && post.author.attributes.additionalProp1 &&
-                        post.author.attributes.additionalProp1.username ?
+                        <span className={styles.postAuthor}>
+                          {post.author && post.author.attributes && post.author.attributes.additionalProp1 &&
+                          post.author.attributes.additionalProp1.username ?
                             post.author.attributes.additionalProp1.username :
                             (post.author && post.author.email ? post.author.email : `User ${post.authorID || "unknown"}`)}
-                      </span>)}
+                        </span>
+                      )}
                       <div>
                         <button
-                            className={styles.shareButton}
-                            onClick={() => {setShareModalVis(() => !shareModal); console.log(shareModal); loadFriends();}}
+                          className={styles.shareButton}
+                          onClick={() => {
+                            setShareModalVis(() => !shareModal); 
+                            console.log(shareModal); 
+                            loadFriends();
+                          }}
                         >
                           Share
                         </button>
 
                         {parseInt(sessionStorage.getItem("user")) === post.authorID && (
-                            <button
-                                className={styles.deleteButton}
-                                onClick={() => handleDeletePost(post.id)}
-                            >
-                              Delete
-                            </button>
-                        )}</div>
+                          <button
+                            className={styles.deleteButton}
+                            onClick={() => handleDeletePost(post.id)}
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </div>
                     </div>
                     <div className={styles.postContent}>
                       <Box sx={{display: "flex", flexDirection: "column"}}>
-                        <img src={post.attributes.image} className={styles.renderImages}/>
-                        <Box sx = {{backgroundColor: "#e8e8e8", padding: "10px 20px", borderRadius: "10px", boxShadow: "0vmin 0.5vmin 1vmin #c9c7c7", textAlign: "left"}}>
+                        {post.attributes && post.attributes.image && (
+                          <img 
+                            src={post.attributes.image} 
+                            className={styles.renderImages}
+                            alt="Post content"
+                          />
+                        )}
+                        <Box sx={{backgroundColor: "#e8e8e8", padding: "10px 20px", borderRadius: "10px", boxShadow: "0vmin 0.5vmin 1vmin #c9c7c7", textAlign: "left"}}>
                           {post.content}
                         </Box>
                       </Box>
@@ -1306,7 +1290,6 @@ export const TopicPage = () => {
               )}
             </div>
           )}
-
         </section>
       </main>
       
@@ -1321,80 +1304,95 @@ export const TopicPage = () => {
         </Alert>
       </Snackbar>
 
+      {/* Share Modal */}
       {shareModal && (
-          <Box sx={{top: 0, left: 0,position: "fixed", zIndex: "2000", height: "100%", width: "100%", backgroundColor: "rgba(0, 0, 0, 0.5)"}}>
-            <Box sx={{
-              top: "25%",
-              left: "33%",
-              position: "fixed",
-              zIndex: "2000",
-              height: "50%",
-              width: "50%",
-              backgroundColor: "white",
-              borderRadius: "20px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flexDirection: "column"
-            }}>
-              <CloseIcon sx = {{position: "absolute", left: "20px", top: "20px", cursor: "pointer"}} onClick={(e) => { e.stopPropagation(); setShareModalVis(false); }}></CloseIcon>
-              <div className={styles.modalHeader}>Share</div>
-                <div className={styles.menuContainer}>
-                  {friends.current.map((connect, index) => (
-                      <button
-                          key={index}
-                          className={`${styles.menuItem} ${selectedIndex === index ? styles.menuItemSelected : ""}`}
-                          onClick={() => handleSelect(index)}
-                      >
-                        <p className={styles.iconName}>{connect.email}</p>
-                      </button>
-                  ))}
-                </div>
-              <button
-                  className={styles.shareButton}
-                  style={{marginTop: "20px", marginBottom: "20px", height: "40px", width: "100px", fontSize: "3vmin"}}
-                  onClick={() => {
-                    setShareModalVis(() => !shareModal);
-                    handleShare(selectedIndex, window.location.href);
-                    console.log(selectedUserID);
-                  }}
-              >
-                Send
-              </button>
-            </Box>
+        <Box sx={{top: 0, left: 0, position: "fixed", zIndex: "2000", height: "100%", width: "100%", backgroundColor: "rgba(0, 0, 0, 0.5)"}}>
+          <Box sx={{
+            top: "25%",
+            left: "33%",
+            position: "fixed",
+            zIndex: "2000",
+            height: "50%",
+            width: "50%",
+            backgroundColor: "white",
+            borderRadius: "20px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            flexDirection: "column"
+          }}>
+            <CloseIcon 
+              sx={{position: "absolute", left: "20px", top: "20px", cursor: "pointer"}} 
+              onClick={(e) => { 
+                e.stopPropagation(); 
+                setShareModalVis(false); 
+              }}
+            />
+            <div className={styles.modalHeader}>Share</div>
+            <div className={styles.menuContainer}>
+              {friends.current.map((connect, index) => (
+                <button
+                  key={index}
+                  className={`${styles.menuItem} ${selectedIndex === index ? styles.menuItemSelected : ""}`}
+                  onClick={() => handleSelect(index)}
+                >
+                  <p className={styles.iconName}>{connect.email}</p>
+                </button>
+              ))}
+            </div>
+            <button
+              className={styles.shareButton}
+              style={{marginTop: "20px", marginBottom: "20px", height: "40px", width: "100px", fontSize: "3vmin"}}
+              onClick={() => {
+                setShareModalVis(() => !shareModal);
+                handleShare(selectedIndex, window.location.href);
+                console.log(selectedUserID);
+              }}
+            >
+              Send
+            </button>
           </Box>
+        </Box>
       )}
 
+      {/* Block User Modal */}
       {blockModal && (
-          <Box sx={{top: 0, left: 0,position: "fixed", zIndex: "2000", height: "100%", width: "100%", backgroundColor: "rgba(0, 0, 0, 0.5)"}}>
-            <Box sx={{
-              top: "25%",
-              left: "33%",
-              position: "fixed",
-              zIndex: "2000",
-              height: "50%",
-              width: "50%",
-              backgroundColor: "white",
-              borderRadius: "20px"
-            }}>
-              <CloseIcon sx = {{position: "absolute", left: "20px", top: "20px", cursor: "pointer"}} onClick={(e) => { e.stopPropagation(); setBlockModal(false); }}></CloseIcon>
-              <div className={styles.modalHeader}>Block</div>
-              <p>Are you sure you want to block {userToBlock}?</p>
-              <button
-                  className={styles.shareButton}
-                  style={{marginTop: "50px", height: "40px", width: "100px", fontSize: "3vmin"}}
-                  onClick={() => {
-                    setBlockModal(() => !blockModal);
-                    console.log(selectedUserID);
-                    handleBlock(userToBlockID);
-                  }}
-              >
-                Block
-              </button>
-            </Box>
+        <Box sx={{top: 0, left: 0,position: "fixed", zIndex: "2000", height: "100%", width: "100%", backgroundColor: "rgba(0, 0, 0, 0.5)"}}>
+          <Box sx={{
+            top: "25%",
+            left: "33%",
+            position: "fixed",
+            zIndex: "2000",
+            height: "50%",
+            width: "50%",
+            backgroundColor: "white",
+            borderRadius: "20px"
+          }}>
+            <CloseIcon 
+              sx={{position: "absolute", left: "20px", top: "20px", cursor: "pointer"}} 
+              onClick={(e) => { 
+                e.stopPropagation(); 
+                setBlockModal(false); 
+              }}
+            />
+            <div className={styles.modalHeader}>Block</div>
+            <p>Are you sure you want to block {userToBlock}?</p>
+            <button
+              className={styles.shareButton}
+              style={{marginTop: "50px", height: "40px", width: "100px", fontSize: "3vmin"}}
+              onClick={() => {
+                setBlockModal(() => !blockModal);
+                console.log(selectedUserID);
+                handleBlock(userToBlockID);
+              }}
+            >
+              Block
+            </button>
           </Box>
+        </Box>
       )}
-
     </div>
   );
 };
+
+export default TopicPage;

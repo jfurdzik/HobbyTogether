@@ -36,9 +36,7 @@ const Navbar = ({ toggleModal, logout }) => {
       {/* Sidebar */}
       <div id="sidenav" className={`sidenav ${isSidebarVisible ? "show" : "hide"}`}>
         <ul id="side-menu-items">
-          <li>
-            <Link to="/"><img src={postIcon} className="sidenav-icon" alt="Posts" title="Posts" /></Link> Posts
-          </li>
+          
           <li>
             <Link to="/friends"><img src={friendIcon} className="sidenav-icon" alt="Friends" title="Friends" /></Link> Friends
           </li>
