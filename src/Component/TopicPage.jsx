@@ -6,7 +6,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import styles from "../pages/community_page/community.module.css";
 import {Box, Typography, Fade} from "@mui/material";
 import Slider from "react-slick";
-import "slick-carousel/slick/slick.css";
+import "slick-carousel/slick/slick.css"; 
 import "slick-carousel/slick/slick-theme.css";
 import DeleteButton from "./DeleteButton";
 import DeleteCancel from "./DeleteCancel";
@@ -22,7 +22,7 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { socket } from "../App";
 import CloseIcon from '@mui/icons-material/Close';
 
-// Import post components
+// Import post components from original version
 import Post from "./Post";
 import PostForm from "./PostForm";
 import PostingList from "./PostingList";
@@ -66,17 +66,16 @@ export const TopicPage = () => {
   const blockUsers = useRef([]);
   const friends = useRef([]);
 
-  //Placeholder images for profiles in share.
+  // Placeholder images for profiles in share.
   const images = [{src:movieIcon, name:"Movie"},{src:basketIcon, name:"Basket"},{src:musicIcon, name:"Music"},{src:volleyIcon, name:"Volley"},{src:bookIcon, name:"Book"}];
 
-  //Format topic name for display
+  // Format topic name for display
   const formattedTopicName = topicName
     .split('-')
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
     
   const redirectToLogin = () => {
-    // Store the current location to redirect back after login
     sessionStorage.setItem("loginRedirect", window.location.pathname);
     navigate("/login");
   };
@@ -976,6 +975,7 @@ export const TopicPage = () => {
     const [postText, setPostText] = useState("");
     const [image, setImage] = useState(null);
     const [imageURL, setImageURL] = useState("");
+    const [tags, setTags] = useState([]);
     
     const handleImageUpload = (e) => {
       const file = e.target.files[0];
@@ -992,7 +992,6 @@ export const TopicPage = () => {
     const submitHandler = (e) => {
       e.preventDefault();
       
-      // If user is not logged in, redirect to login page
       if (!sessionStorage.getItem("token")) {
         redirectToLogin();
         return;
@@ -1014,7 +1013,8 @@ export const TopicPage = () => {
           attributes: {
             topic: topicName,
             communityId: communityId,
-            image: imageURL
+            image: imageURL,
+            tags: tags.filter(tag => tag.trim() !== "")
           },
         }),
       })
@@ -1028,6 +1028,7 @@ export const TopicPage = () => {
             setPostText("");
             setImage(null);
             setImageURL("");
+            setTags([]);
           },
           (error) => {
             console.error("Error creating post:", error);
@@ -1044,7 +1045,6 @@ export const TopicPage = () => {
           <Box sx={{display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '2vh'}}>
             <Typography variant="h6" sx={{marginBottom: '30px'}}>Create Post</Typography>
   
-            {/* Box to handle the file upload */}
             <Box
                 sx={{
                   border: '2px solid #ddd',
@@ -1094,6 +1094,18 @@ export const TopicPage = () => {
               rows={4}
               disabled={!sessionStorage.getItem("token")}
           />
+
+          {/* Add tag input */}
+          <div className={styles.tagInputContainer}>
+            <input
+              type="text"
+              placeholder="Add tags (comma separated)"
+              value={tags.join(',')}
+              onChange={(e) => setTags(e.target.value.split(',').map(t => t.trim()))}
+              className={styles.tagInput}
+              disabled={!sessionStorage.getItem("token")}
+            />
+          </div>
         </div>
         <button
             className={styles.postButton}
@@ -1213,83 +1225,24 @@ export const TopicPage = () => {
             <h2 className={styles.title}>Posts</h2>
           </div>
           
-          {loading ? (
-            <p>Loading posts...</p>
-          ) : (
-            <div className={styles.postList}>
-              {posts.length === 0 ? (
-                <p>No posts yet for {formattedTopicName}. Be the first to post!</p>
-              ) : (
-                posts.map((post) => (
-                  <div key={post.id} className={styles.postItem}>
-                    <div className={styles.postHeader}>
-                      {parseInt(sessionStorage.getItem("user")) !== post.authorID && (
-                        <span 
-                          className={styles.postAuthor} 
-                          onClick={() => {
-                            setUserToBlockID(post.authorID);
-                            setBlockModal(true); 
-                            setUserToBlock(post.author && post.author.attributes && post.author.attributes.additionalProp1 &&
-                              post.author.attributes.additionalProp1.username ?
-                              post.author.attributes.additionalProp1.username :
-                              (post.author && post.author.email ? post.author.email : `User ${post.authorID || "unknown"}`));
-                          }}
-                        >
-                          {post.author && post.author.attributes && post.author.attributes.additionalProp1 && 
-                          post.author.attributes.additionalProp1.username ? 
-                            post.author.attributes.additionalProp1.username : 
-                            (post.author && post.author.email ? post.author.email : `User ${post.authorID || "unknown"}`)}
-                        </span>
-                      )}
-                      {parseInt(sessionStorage.getItem("user")) === post.authorID && (
-                        <span className={styles.postAuthor}>
-                          {post.author && post.author.attributes && post.author.attributes.additionalProp1 &&
-                          post.author.attributes.additionalProp1.username ?
-                            post.author.attributes.additionalProp1.username :
-                            (post.author && post.author.email ? post.author.email : `User ${post.authorID || "unknown"}`)}
-                        </span>
-                      )}
-                      <div>
-                        <button
-                          className={styles.shareButton}
-                          onClick={() => {
-                            setShareModalVis(() => !shareModal); 
-                            console.log(shareModal); 
-                            loadFriends();
-                          }}
-                        >
-                          Share
-                        </button>
-
-                        {parseInt(sessionStorage.getItem("user")) === post.authorID && (
-                          <button
-                            className={styles.deleteButton}
-                            onClick={() => handleDeletePost(post.id)}
-                          >
-                            Delete
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                    <div className={styles.postContent}>
-                      <Box sx={{display: "flex", flexDirection: "column"}}>
-                        {post.attributes && post.attributes.image && (
-                          <img 
-                            src={post.attributes.image} 
-                            className={styles.renderImages}
-                            alt="Post content"
-                          />
-                        )}
-                        <Box sx={{backgroundColor: "#e8e8e8", padding: "10px 20px", borderRadius: "10px", boxShadow: "0vmin 0.5vmin 1vmin #c9c7c7", textAlign: "left"}}>
-                          {post.content}
-                        </Box>
-                      </Box>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          )}
+          {/* Use PostingList component but pass all necessary props */}
+          <PostingList
+            posts={posts}
+            error={error}
+            isLoaded={isLoaded}
+            type="postlist"
+            loadPosts={loadPosts}
+            onShare={(post) => {
+              setShareModalVis(true);
+              loadFriends();
+            }}
+            onBlock={(userId, username) => {
+              setUserToBlockID(userId);
+              setUserToBlock(username);
+              setBlockModal(true);
+            }}
+            onDelete={handleDeletePost}
+          />
         </section>
       </main>
       
@@ -1346,7 +1299,6 @@ export const TopicPage = () => {
               onClick={() => {
                 setShareModalVis(() => !shareModal);
                 handleShare(selectedIndex, window.location.href);
-                console.log(selectedUserID);
               }}
             >
               Send
@@ -1357,37 +1309,110 @@ export const TopicPage = () => {
 
       {/* Block User Modal */}
       {blockModal && (
-        <Box sx={{top: 0, left: 0,position: "fixed", zIndex: "2000", height: "100%", width: "100%", backgroundColor: "rgba(0, 0, 0, 0.5)"}}>
+  <Box sx={{
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 2000
+  }}>
+    <Box sx={{
+      backgroundColor: 'white',
+      borderRadius: '12px',
+      width: '400px',
+      maxWidth: '90%',
+      padding: '24px',
+      boxShadow: '0 4px 20px rgba(0,0,0,0.15)'
+    }}>
+      <Box sx={{
+        display: 'flex',
+        justifyContent: 'flex-end',
+        position: 'absolute',
+        right: '16px',
+        top: '16px'
+      }}>
+        <IconButton onClick={() => setBlockModal(false)}>
+          <CloseIcon />
+        </IconButton>
+      </Box>
+      
+      <div className={styles.modalHeader}>Block User</div>
+      
+      <div className={styles.modalContent}>
+        <Typography variant="body1" sx={{ mb: 2 }}>
+          Are you sure you want to block {userToBlock}?
+        </Typography>
+        <Typography variant="body2" color="textSecondary">
+          You won't see their posts and they won't be able to message you.
+        </Typography>
+      </div>
+      
+      <div className={styles.modalActions}>
+        <button 
+          className={styles.cancelButton}
+          onClick={() => setBlockModal(false)}
+        >
+          Cancel
+        </button>
+        <button 
+          className={styles.blockButton}
+          onClick={() => {
+            handleBlock(userToBlockID);
+            setBlockModal(false);
+          }}
+        >
+          Block
+        </button>
+      </div>
+    </Box>
+  </Box>
+)}
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteConfirm && (
+        <Box sx={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100%',
+          backgroundColor: 'rgba(0,0,0,0.5)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 2000
+        }}>
           <Box sx={{
-            top: "25%",
-            left: "33%",
-            position: "fixed",
-            zIndex: "2000",
-            height: "50%",
-            width: "50%",
-            backgroundColor: "white",
-            borderRadius: "20px"
+            backgroundColor: 'white',
+            padding: '20px',
+            borderRadius: '8px',
+            maxWidth: '400px',
+            textAlign: 'center'
           }}>
-            <CloseIcon 
-              sx={{position: "absolute", left: "20px", top: "20px", cursor: "pointer"}} 
-              onClick={(e) => { 
-                e.stopPropagation(); 
-                setBlockModal(false); 
-              }}
-            />
-            <div className={styles.modalHeader}>Block</div>
-            <p>Are you sure you want to block {userToBlock}?</p>
-            <button
-              className={styles.shareButton}
-              style={{marginTop: "50px", height: "40px", width: "100px", fontSize: "3vmin"}}
-              onClick={() => {
-                setBlockModal(() => !blockModal);
-                console.log(selectedUserID);
-                handleBlock(userToBlockID);
-              }}
-            >
-              Block
-            </button>
+            <Typography variant="h6" gutterBottom>Confirm Deletion</Typography>
+            <Typography variant="body1" sx={{mb: 3}}>Are you sure you want to delete this post?</Typography>
+            <Box sx={{display: 'flex', justifyContent: 'center', gap: '20px'}}>
+              <Button 
+                variant="contained" 
+                color="error" 
+                onClick={confirmDeletePost}
+                disabled={loading}
+              >
+                {loading ? 'Deleting...' : 'Delete'}
+              </Button>
+              <Button 
+                variant="outlined" 
+                onClick={cancelDeletePost}
+                disabled={loading}
+              >
+                Cancel
+              </Button>
+            </Box>
           </Box>
         </Box>
       )}
