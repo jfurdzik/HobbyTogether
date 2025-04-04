@@ -55,8 +55,13 @@ function App() {
     sessionStorage.removeItem("token");
     sessionStorage.removeItem("user");
     setLoggedIn(false);
-    // reloads the window, so we get back to the login form
-    window.location.href = "/";
+    
+    const isLocalDevelopment = window.location.hostname === "localhost" 
+    if (isLocalDevelopment) {
+      window.location.href = "/";
+    } else {
+      window.location.href = "/hci/teams/altf4";
+    }
   };
 
   //const login = (e) => {
