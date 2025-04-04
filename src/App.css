@@ -1606,3 +1606,27 @@ button:hover {
   border-radius: 8px;
   box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
 }
+
+/* Only target actual comment text elements */
+.comments.show,
+.comments.show .comment-content,
+.comments.show .post-author,
+.commentlist,
+.commentlist .comment-content,
+.commentlist .post-author {
+  color: #000 !important;
+}
+
+/* Specific paragraphs in comments */
+.comments.show p,
+.commentlist p {
+  color: #000 !important;
+}
+
+/* Recursive comments */
+.postbody.commentlist,
+.postbody.commentlist .comment-content,
+.postbody.commentlist .post-author {
+  color: #000 !important;
+  background: #fff !important;
+}

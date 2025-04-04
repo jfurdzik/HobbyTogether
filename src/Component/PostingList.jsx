@@ -1,13 +1,18 @@
-import React, { useState, useEffect, useRef } from "react";
+import React from "react";
 import Post from "./Post.jsx";
 import guidestyles from "./styleguide.module.css";
 
-
-/*
-  The PostingList is going to load all the posts in the system. This model won't work well if you have a lot of 
-  posts - you would want to find a way to limit the posts shown.
-*/
-const PostingList = ({ refresh, posts, error, isLoaded, type, loadPosts }) => {
+const PostingList = ({ 
+  refresh, 
+  posts, 
+  error, 
+  isLoaded, 
+  type, 
+  loadPosts,
+  onBlock, // Add this prop to handle blocking
+  onShare, // Add this prop to handle sharing
+  onDelete // Add this prop to handle deletion
+}) => {
   if (!sessionStorage.getItem("token")) {
     return <div>Please Log In...</div>;
   } else if (error) {
@@ -18,7 +23,15 @@ const PostingList = ({ refresh, posts, error, isLoaded, type, loadPosts }) => {
     return (
       <div className="posts">
         {posts.map((post) => (
-          <Post key={post.id} post={post} type={type} loadPosts={loadPosts} />
+          <Post 
+            key={post.id} 
+            post={post} 
+            type={type} 
+            loadPosts={loadPosts}
+            onBlock={onBlock} // Pass through to Post component
+            onShare={onShare} // Pass through to Post component
+            onDelete={onDelete} // Pass through to Post component
+          />
         ))}
       </div>
     );

@@ -8,6 +8,7 @@ import defaultProfilePic from "../assets/default-picture.png";
 import styles from "./styleguide.module.css";
 import "../block_posts.css";
 import { socket } from "../App"; 
+import CloseIcon from '@mui/icons-material/Close';
 
 const Post = ({ post, type, loadPosts }) => {
   const [showModal, setShowModal] = useState(false);
@@ -484,29 +485,33 @@ const Post = ({ post, type, loadPosts }) => {
   // Render the post
   return (!isHidden && !isAuthorBlocked) && (
     <div key={post.id} className={[type, "postbody"].join(" ")}>
-      <div className="deletePost">
-        <img
-          src={profilePic}
-          alt="Profile"
-          className="profile-pic" 
-        />
-        {/* NEW: Add click handler for blocking if it's not the current user */}
-        {parseInt(sessionStorage.getItem("user")) !== post.authorID ? (
-          <span 
-            className="post-author" 
-            onClick={() => {
-              setUserToBlockID(post.authorID);
-              setBlockModal(true); 
-              setUserToBlock(username);
-            }}
-          >
-            {username}
-          </span>
-        ) : (
-          <span className="post-author">{username}</span>
-        )}
-        <span className="post-date">({formattedDate})</span> {showDelete()} {showEdit()}
-      </div>
+  <div className="post-header">
+    <div className="profile-pic-container">
+      <img
+        src={profilePic}
+        alt="Profile"
+        className="profile-pic" 
+      />
+    </div>
+    <div className="post-meta">
+      {parseInt(sessionStorage.getItem("user")) !== post.authorID ? (
+        <span 
+          className="post-author" 
+          onClick={() => {
+            setUserToBlockID(post.authorID);
+            setBlockModal(true); 
+            setUserToBlock(username);
+          }}
+        >
+          {username}
+        </span>
+      ) : (
+        <span className="post-author">{username}</span>
+      )}
+      <span className="post-date">({formattedDate})</span>
+      {showDelete()} {showEdit()}
+    </div>
+  </div>
       <br />
       {updateMessage && <p className="update-message success">{updateMessage}</p>}
       {isEditing ? (
@@ -574,28 +579,40 @@ const Post = ({ post, type, loadPosts }) => {
       
       {/* NEW: Block user modal */}
       {blockModal && (
-        <div className="modal-overlay">
-          <div className="modal-content">
-            <button className="close-button" onClick={() => setBlockModal(false)}>
-              ×
-            </button>
-            <h2>Block User</h2>
-            <p>Are you sure you want to block {userToBlock}?</p>
-            <div className="button-group">
+        <div className={styles.modalOverlay}>
+          <div className={styles.blockModalContent}>
+            <div className={styles.modalHeader}>
+              <h3>Block User</h3>
               <button 
-                className="cancel-btn"
+                className={styles.closeButton}
+                onClick={() => setBlockModal(false)}
+              >
+                <CloseIcon fontSize="small" />
+              </button>
+            </div>
+            
+            <div className={styles.modalBody}>
+              <p>Are you sure you want to block {userToBlock}?</p>
+              <p className={styles.modalSubtext}>
+                You won't see their posts and they won't be able to message you.
+              </p>
+            </div>
+            
+            <div className={styles.modalActions}>
+              <button 
+                className={styles.cancelButton}
                 onClick={() => setBlockModal(false)}
               >
                 Cancel
               </button>
               <button 
-                className="confirm-btn"
+                className={styles.blockButton}
                 onClick={() => {
                   handleBlock(userToBlockID);
                   setBlockModal(false);
                 }}
               >
-                Block
+                Block User
               </button>
             </div>
           </div>
