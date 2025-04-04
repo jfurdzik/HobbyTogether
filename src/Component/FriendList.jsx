@@ -1,3 +1,5 @@
+// FriendList.jsx
+
 import React, { useEffect } from "react";
 import blockIcon from "../assets/block_white_216x216.png";
 import unblockIcon from "../assets/thumbsup.png";
@@ -22,7 +24,7 @@ const FriendList = (props) => {
     let confirmMessage;
     switch (status) {
       case "active":
-        confirmMessage = "Do you want to unblock this friend?";
+        confirmMessage = "Do you want to unblock or accept this friend?";
         break;
       case "rejected":
         confirmMessage = "Are you sure you want to reject this request?";
@@ -164,15 +166,20 @@ const FriendList = (props) => {
     }
 
     if (status === "blocked") {
-      return (
-        <img
-          src={unblockIcon}
-          className="icon-btn unblock-icon"
-          alt="Unblock User"
-          title="Unblock User"
-          onClick={() => updateConnection(connection.id, "active")}
-        />
-      );
+      // 🔐 Only allow unblock if current user is the blocker
+      if (connection.fromUser?.id === currentUserID) {
+        return (
+          <img
+            src={unblockIcon}
+            className="icon-btn unblock-icon"
+            alt="Unblock User"
+            title="Unblock User"
+            onClick={() => updateConnection(connection.id, "active")}
+          />
+        );
+      } else {
+        return null; // Blocked users cannot unblock themselves
+      }
     }
 
     return null;
@@ -208,7 +215,6 @@ const FriendList = (props) => {
         (c.toUser?.id === otherUserID || c.fromUser?.id === otherUserID)
     );
 
-    // Prefer incoming request if it's pending
     const isReceiver = connection.toUser?.id === currentUserID;
     const isPending = connection.attributes?.status === "pending";
 
@@ -279,7 +285,7 @@ const FriendList = (props) => {
             return (
               <div key={connection.id} className="friend-card">
                 <div className="friend-info">
-                  {friendName} - {" "}
+                  {friendName} -{" "}
                   <span className={`status ${displayStatus}`}>
                     {displayStatus}
                   </span>
