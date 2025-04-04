@@ -1377,6 +1377,7 @@ export const TopicPage = () => {
               backgroundColor: "white",
               borderRadius: "20px"
             }}>
+              <CloseIcon sx = {{position: "absolute", left: "20px", top: "20px", cursor: "pointer"}} onClick={(e) => { e.stopPropagation(); setBlockModal(false); }}></CloseIcon>
               <div className={styles.modalHeader}>Block</div>
               <p>Are you sure you want to block {userToBlock}?</p>
               <button
