@@ -399,7 +399,11 @@ const showEdit = () => {
         <p>{post.content}</p>
       )}
       {commentDisplay()}
-      <button className={styles.badButton} id="block-post" onClick={handleClickBlock}>Block Post</button>
+      {post.authorID !== parseInt(sessionStorage.getItem("user")) && ( //conditionally render button if not authored by logged in user
+        <button className={styles.badButton} id="block-post" onClick={handleClickBlock}>
+          Block Post
+        </button>
+      )}
     </div>
       );
 }
