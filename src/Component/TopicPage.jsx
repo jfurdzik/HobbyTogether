@@ -1259,11 +1259,13 @@ export const TopicPage = () => {
                   <div key={post.id} className={styles.postItem}>
                     <div className={styles.postHeader}>
 
-                      {parseInt(sessionStorage.getItem("user")) != post.authorID && (
-                      <span className={styles.postAuthor} onClick={() => {setUserToBlockID(post.authorID);setBlockModal(true); setUserToBlock(post.author && post.author.attributes && post.author.attributes.additionalProp1 &&
+                      {/*onClick={() => {setUserToBlockID(post.authorID);setBlockModal(true); setUserToBlock(post.author && post.author.attributes && post.author.attributes.additionalProp1 &&
                       post.author.attributes.additionalProp1.username ?
                           post.author.attributes.additionalProp1.username :
-                          (post.author && post.author.email ? post.author.email : `User ${post.authorID || "unknown"}`))}}>
+                          (post.author && post.author.email ? post.author.email : `User ${post.authorID || "unknown"}`))}}*/}
+
+                      {parseInt(sessionStorage.getItem("user")) != post.authorID && (
+                      <span className={styles.postAuthor}>
                         {post.author && post.author.attributes && post.author.attributes.additionalProp1 && 
                          post.author.attributes.additionalProp1.username ? 
                           post.author.attributes.additionalProp1.username : 
