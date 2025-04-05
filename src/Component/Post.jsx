@@ -5,29 +5,48 @@ import helpIcon from "../assets/delete.png";
 import commentIcon from "../assets/comment.svg";
 import likeIcon from "../assets/thumbsup.png";
 import defaultProfilePic from "../assets/default-picture.png";
-import styles from "./styleguide.module.css";
+import styles from "../pages/community_page/community.module.css";
 import "../block_posts.css";
+import { socket } from "../App"; 
+import CloseIcon from '@mui/icons-material/Close';
+import {Box, Fade} from "@mui/material"
 
-/* This will render a single post, with all of the options like comments, delete, tags, etc. 
-  
-    This component takes in a post, a type, and a loadPosts props
-    post: the current post to load/display
-    type: - postlist if the post itself is the main post (doesn't have a parentId)
-          - commentlist if the post is a comment on another post/comment (has a parentId)
-    loadPosts: a function passed into the component which is used to load the posts/comments 
-              depending on if it is a comment or an original post
-*/
 const Post = ({ post, type, loadPosts }) => {
   const [showModal, setShowModal] = useState(false);
   const [showTags, setShowTags] = useState(post.reactions.length > 0);
   const [comments, setComments] = useState(parseInt(post._count.children));
-  const [updateMessage, setUpdateMessage] = useState(""); // ✅ Confirmation Message
+  const [updateMessage, setUpdateMessage] = useState(""); 
   const [isLoaded, setIsLoaded] = useState(false);
   const [postComments, setPostComments] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
   const [editedContent, setEditedContent] = useState(post.content);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isAuthorBlocked, setIsAuthorBlocked] = useState(false);
   
+  // New state for share/block functionality
+  const [shareModal, setShareModalVis] = useState(false);
+  const [blockModal, setBlockModal] = useState(false);
+  const [userToBlock, setUserToBlock] = useState("");
+  const [userToBlockID, setUserToBlockID] = useState("");
+  const [connections, setConnections] = useState([]);
+  const [blockedUsers, setBlockedUsers] = useState(
+    JSON.parse(localStorage.getItem("blockedUsers")) || []
+  );
+  
+  // User refs for friends
+  const friends = useRef([]);
+  
+  // Get user ID and token
+  const token = sessionStorage.getItem("token");
+  const userID = sessionStorage.getItem("user");
+  
+  useEffect(() => {
+    if (blockedUsers.includes(post.authorID.toString())) {
+      setIsAuthorBlocked(true);
+      console.log(post.authorID, "is blocked, hiding post...");
+    }
+  }, [blockedUsers, post.authorID]);
+
   // Define the maximum length before truncation
   const MAX_CONTENT_LENGTH = 300;
   
@@ -42,99 +61,103 @@ const Post = ({ post, type, loadPosts }) => {
     return post.content.substring(0, MAX_CONTENT_LENGTH) + "...";
   };
 
-// Function to edit a post
-const editPost = () => {
-  const apiUrl = `${process.env.REACT_APP_API_PATH}/posts/${post.id}`;
+  // Function to edit a post
+  const editPost = () => {
+    const apiUrl = `${process.env.REACT_APP_API_PATH}/posts/${post.id}`;
 
-  fetch(apiUrl, {
-    method: "PATCH",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: "Bearer " + sessionStorage.getItem("token"),
-    },
-    body: JSON.stringify({
-      authorID: parseInt(sessionStorage.getItem("user")), // Get current user ID
-      content: editedContent,
-      attributes: post.attributes || {}, // Keep existing attributes
-    }),
-  })
-    .then((res) => {
-      if (!res.ok) {
-        return res.text().then((text) => {
-          throw new Error(`HTTP error! Status: ${res.status}, Response: ${text}`);
-        });
-      }
-      return res.json();
+    fetch(apiUrl, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + sessionStorage.getItem("token"),
+      },
+      body: JSON.stringify({
+        authorID: parseInt(sessionStorage.getItem("user")),
+        content: editedContent,
+        attributes: post.attributes || {},
+      }),
     })
-    .then(() => {
-      setIsEditing(false);
-      setUpdateMessage("Post updated successfully! ✅");
-
-      // ✅ Ensure the element exists before accessing classList
-      setTimeout(() => {
-        const messageElement = document.querySelector(".update-message");
-        if (messageElement) {
-          messageElement.classList.add("success", "show");
-          setTimeout(() => {
-            messageElement.classList.remove("show");
-            setUpdateMessage("");
-          }, 3000);
+      .then((res) => {
+        if (!res.ok) {
+          return res.text().then((text) => {
+            throw new Error(`HTTP error! Status: ${res.status}, Response: ${text}`);
+          });
         }
-      }, 100);
+        return res.json();
+      })
+      .then(() => {
+        setIsEditing(false);
+        setUpdateMessage("Post updated successfully! ✅");
 
-      loadPosts(); // Refresh posts after update
-    })
-    .catch((error) => {
-      setUpdateMessage("Error updating post ❌");
-      console.error("Error:", error);
+        setTimeout(() => {
+          const messageElement = document.querySelector(".update-message");
+          if (messageElement) {
+            messageElement.classList.add("success", "show");
+            setTimeout(() => {
+              messageElement.classList.remove("show");
+              setUpdateMessage("");
+            }, 3000);
+          }
+        }, 100);
 
-      setTimeout(() => {
-        const messageElement = document.querySelector(".update-message");
-        if (messageElement) {
-          messageElement.classList.add("error", "show");
-          setTimeout(() => {
-            messageElement.classList.remove("show");
-            setUpdateMessage("");
-          }, 3000);
-        }
-      }, 100);
-    });
-};
+        loadPosts();
+      })
+      .catch((error) => {
+        setUpdateMessage("Error updating post ❌");
+        console.error("Error:", error);
 
+        setTimeout(() => {
+          const messageElement = document.querySelector(".update-message");
+          if (messageElement) {
+            messageElement.classList.add("error", "show");
+            setTimeout(() => {
+              messageElement.classList.remove("show");
+              setUpdateMessage("");
+            }, 3000);
+          }
+        }, 100);
+      });
+  };
 
-const getUserInfo = (author) => {
-  if (author.attributes) {
-    return {
-      username: author.attributes.username || "Unknown User",
-      profilePic: author.attributes.picture || defaultProfilePic, // Provide a default image
-    };
-  }
-  return { username: "Unknown User", profilePic: "default-profile.png" };
-};
+  const getUserInfo = (author) => {
+    if (author.attributes) {
+      return {
+        username: author.attributes.username || "Unknown User",
+        profilePic: author.attributes.picture || defaultProfilePic,
+      };
+    }
+    return { username: "Unknown User", profilePic: "default-profile.png" };
+  };
 
-// Function to show the edit button for the author
-const showEdit = () => {
-  if (post.authorID === parseInt(sessionStorage.getItem("user"))) {
-    return (
-      <button className="edit-btn" onClick={() => setIsEditing(true)}>
-        Edit
-      </button>
-    );
-  }
-  return null;
-};
+  // Function to show the edit button for the author
+  const showEdit = () => {
+    const currentUserID = sessionStorage.getItem("user");
+    if (!currentUserID) return null;
+    
+    if (post.authorID.toString() === currentUserID.toString()) {
+      return (
+        <button className="edit-btn" onClick={() => setIsEditing(true)}>
+          Edit
+        </button>
+      );
+    }
+    return null;
+  };
+  
   const tagPost = (tag, thisPostID) => {
-    //find the appropriate reaction to delete - namely, the one from the current user
+    const currentUserID = sessionStorage.getItem("user");
+    if (!currentUserID) return;
+    
+    // Find the appropriate reaction to delete - namely, the one from the current user
     let userReaction = -1;
     post.reactions.forEach((reaction) => {
-      if (reaction.reactorID === parseInt(sessionStorage.getItem("user"))) {
+      if (reaction.reactorID.toString() === currentUserID.toString()) {
         userReaction = reaction.id;
       }
     });
 
-    // if there is one, delete it.
+    // If there is one, delete it.
     if (userReaction >= 0) {
-      //make the api call to post
       fetch(
         process.env.REACT_APP_API_PATH + "/post-reactions/" + userReaction,
         {
@@ -153,7 +176,6 @@ const showEdit = () => {
         }
       );
     } else {
-      //make the api call to post
       fetch(process.env.REACT_APP_API_PATH + "/post-reactions", {
         method: "POST",
         headers: {
@@ -161,7 +183,7 @@ const showEdit = () => {
           Authorization: "Bearer " + sessionStorage.getItem("token"),
         },
         body: JSON.stringify({
-          reactorID: sessionStorage.getItem("user"),
+          reactorID: currentUserID,
           postID: thisPostID,
           name: "like",
         }),
@@ -176,18 +198,17 @@ const showEdit = () => {
     }
   };
 
-  // function used to update the classname of the comments on a post
-  // if the showModal state is true, show the comments, otherwise hide the comments
+  // Function used to update the classname of the comments on a post
   const showHideComments = () => {
     return showModal ? "comments show" : "comments hide";
   };
 
-  // function used to update the classname of the tags on a post
+  // Function used to update the classname of the tags on a post
   const showHideTags = () => {
     if (showTags) {
       if (post.reactions.length > 0) {
         for (let i = 0; i < post.reactions.length; i++) {
-          if (post.reactions[i].reactorID === sessionStorage.getItem("user")) {
+          if (post.reactions[i].reactorID.toString() === sessionStorage.getItem("user").toString()) {
             return "tags show tag-active";
           }
         }
@@ -197,12 +218,11 @@ const showEdit = () => {
     return "tags hide";
   };
 
-
-  // Function used to delete a post given a postID in the parameter
-  // if the post successfully is deleted, call lostPosts to reload the posts
-  // to show all the posts without the deleted post
-
+  // Function to delete a post
   const deletePost = (postID) => {
+    const currentUserID = sessionStorage.getItem("user");
+    if (!currentUserID) return;
+    
     fetch(`${process.env.REACT_APP_API_PATH}/posts/${postID}`, {
       method: "DELETE",
       headers: {
@@ -215,14 +235,14 @@ const showEdit = () => {
           throw new Error("Failed to delete post");
         }
         alert("Post deleted successfully!");
-        loadPosts(); // Refresh the post list
+        loadPosts();
       })
       .catch((error) => {
         alert("Error deleting post: " + error.message);
       });
   };
   
-  // function used to load the comments of a post given the post id from the props
+  // Function to load the comments of a post
   const loadComments = () => {
     if (sessionStorage.getItem("token")) {
       let url = process.env.REACT_APP_API_PATH + "/posts?parentID=" + post.id;
@@ -244,21 +264,182 @@ const showEdit = () => {
         })
         .catch((err) => {
           setIsLoaded(true);
-         
           console.log("ERROR loading posts");
         });
     }
   };
 
-  // load the comments of the specific post clicked on
-  // loadComments will run when showModal get turned to true when the user clicks on the comment icon
+  // Load comments when showing the modal
   useEffect(() => {
     if (showModal) {
       loadComments();
     }
   }, [showModal]);
+  
+  // Function to load friends for sharing
+  const loadFriends = () => {
+    if (!token || !userID) {
+      console.error("No token or user ID found");
+      return;
+    }
 
-  // Function to handle the display of comments and related functionality
+    const apiUrl = `${process.env.REACT_APP_API_PATH}/connections?anyUserID=${userID}`;
+
+    fetch(apiUrl, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token,
+      },
+    })
+      .then((res) => {
+        if (res.status === 401) {
+          console.error("Unauthorized (401)");
+          return;
+        }
+        if (!res.ok) {
+          throw new Error(`HTTP error! Status: ${res.status}`);
+        }
+        return res.json();
+      })
+      .then((result) => {
+        setIsLoaded(true);
+        let connections = result[0];
+        friends.current = [];
+        setConnections(connections);
+        
+        for (let i = 0; i < connections.length; i++) {
+          let myConnection = connections[i];
+          if (myConnection.attributes.status !== "blocked") {
+            if (!(friends.current.some(item => item.id === myConnection.id))) {
+              if (myConnection.fromUserID.toString() === userID.toString()) {
+                friends.current.push({
+                  id: myConnection.id, 
+                  toUserID: myConnection.toUserID, 
+                  email: myConnection.toUser.email, 
+                  username: myConnection.toUser.attributes.username
+                });
+              } else if (myConnection.toUserID.toString() === userID.toString()) {
+                friends.current.push({
+                  id: myConnection.id, 
+                  toUserID: myConnection.fromUserID, 
+                  email: myConnection.fromUser.email, 
+                  username: myConnection.fromUser.attributes.username
+                });
+              }
+            }
+          }
+        }
+      })
+      .catch((error) => {
+        console.error("Error fetching friends list:", error);
+      });
+  };
+
+  const [errorMessage, setErrorMessage] = useState(false);
+
+  const showPopup = () => {
+    setErrorMessage(() => true);
+    setTimeout(() => setErrorMessage(() => false), 3000); // Hide after 3 seconds
+  };
+  
+  // Function to handle sharing a post with a friend
+  const handleShare = (toUserID, link) => {
+    const currentUserID = sessionStorage.getItem("user");
+    if (!currentUserID) return;
+    
+    const payload = {
+      fromUserID: parseInt(currentUserID),
+      toUserID: toUserID,
+      message: link,
+    };
+
+    if (typeof socket !== 'undefined') {
+      showPopup();
+      socket.emit("/chat/send", payload);
+    } else {
+      console.error("Socket not available for sharing");
+    }
+  };
+  
+  // Function to handle blocking a user
+  const handleBlock = (id) => {
+    for (let i = 0; i < connections.length; i++) {
+      let myConnection = connections[i];
+      if ((myConnection.fromUserID.toString() === id.toString()) && 
+          (myConnection.toUserID.toString() === userID.toString())) {
+        updateConnection(myConnection.id, "blocked");
+      }
+      else if ((myConnection.fromUserID.toString() === userID.toString()) && 
+               (myConnection.toUserID.toString() === id.toString())) {
+        updateConnection(myConnection.id, "blocked");
+      }
+    }
+  };
+
+  // Function to update connection status
+  const updateConnection = (id, status) => {
+    console.log(`Updating Connection ID: ${id}, Status: ${status}`);
+
+    if (!window.confirm("Are you sure you want to block this user?")) {
+      return;
+    }
+
+    fetch(process.env.REACT_APP_API_PATH + "/connections/" + id, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token,
+      },
+      body: JSON.stringify({
+        attributes: { 
+          status: status, 
+          type: "friend", 
+          blocking: userToBlock 
+        },
+      }),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        console.log("PATCH response:", data);
+        
+        // Update blocked users list in localStorage
+        let updatedBlockedUsers = [...blockedUsers];
+        const toUserId = data.toUser?.id;
+        
+        if (status === "blocked") {
+          if (!updatedBlockedUsers.includes(toUserId)) {
+            updatedBlockedUsers.push(toUserId);
+          }
+        }
+        
+        localStorage.setItem("blockedUsers", JSON.stringify(updatedBlockedUsers));
+        setBlockedUsers(updatedBlockedUsers);
+        alert("User blocked successfully!");
+        loadPosts(); // Refresh posts to hide the blocked user's content
+      })
+      .catch(() => alert("Error blocking user!"));
+  };
+
+  const renderBlockButton = () => {
+    const currentUserID = sessionStorage.getItem("user");
+    if (!currentUserID) return null;
+    
+    if (currentUserID.toString() !== post.authorID.toString()) {
+      return (
+        <button 
+          className={styles.badButton} 
+          id="block-post" 
+          onClick={handleClickBlock}
+        >
+          Block Post
+        </button>
+      );
+    }
+    return null;
+  };
+
+  // Function to handle displaying comments and related functionality
   const commentDisplay = () => {
     return (
       <div className="comment-block">
@@ -281,14 +462,13 @@ const showEdit = () => {
         </div>
         {/* Display the number of reactions for a given post */}
         <p>({post.reactions.length})</p>
-         {/* Comment indicator and icon */}
+        {/* Comment indicator and icon */}
         <div className="comment-indicator">
           <div className="comment-indicator-text">{comments} Comments</div>
           <img
             src={commentIcon}
             className="comment-icon"
             onClick={(e) => {
-              // Toggle the showModal state to show/hide comments
               setShowModal((prev) => !prev);
             }}
             alt="View Comments"
@@ -305,26 +485,38 @@ const showEdit = () => {
           {/* Display existing comments using the same Post component recursively */}
           <div className="posts">
             <div>
-              {/* Check if there are comments before mapping through them */}
               {postComments.length > 0 &&
                 postComments.map((comment) => (
                   <Post
                     key={comment.id}
-                    post={comment} // pass in the comment as the post to recursively get all the comments (comments of a comment)
-                    type="commentlist" // Indicate that this is a comment of a post
-                    loadPosts={loadComments} // Function to reload comments for this post
+                    post={comment}
+                    type="commentlist"
+                    loadPosts={loadComments}
                   />
                 ))}
             </div>
           </div>
         </div>
+        {/* Share button */}
+        <button
+          className="share-btn"
+          onClick={() => {
+            setShareModalVis(true);
+            loadFriends();
+          }}
+        >
+          Share
+        </button>
       </div>
     );
   };
 
   // Function to display the delete icon if the user is the author of post
   const showDelete = () => {
-    if (post.authorID === parseInt(sessionStorage.getItem("user"))) {
+    const currentUserID = sessionStorage.getItem("user");
+    if (!currentUserID) return null;
+    
+    if (post.authorID.toString() === currentUserID.toString()) {
       return (
         <img
           src={helpIcon}
@@ -354,7 +546,8 @@ const showEdit = () => {
   // Retrieve hidden posts from sessionStorage
   useEffect(() => {
     const hiddenPosts = JSON.parse(sessionStorage.getItem("hiddenPosts")) || {};
-    if (hiddenPosts[sessionStorage.getItem("user")]?.includes(post.id)) {
+    const currentUserID = sessionStorage.getItem("user");
+    if (currentUserID && hiddenPosts[currentUserID]?.includes(post.id)) {
       setIsHidden(true);
     }
   }, []);
@@ -364,6 +557,7 @@ const showEdit = () => {
 
     // Get the current user ID
     const userId = sessionStorage.getItem("user");
+    if (!userId) return;
 
     // Get the hidden posts for the current user or initialize an empty list
     const hiddenPosts = JSON.parse(sessionStorage.getItem("hiddenPosts")) || {};
@@ -380,18 +574,38 @@ const showEdit = () => {
 
     // Save back to sessionStorage
     sessionStorage.setItem("hiddenPosts", JSON.stringify(hiddenPosts));
-  }
+  };
 
-  // Render the main post body with author information, delete icon (if applicable),
-  // post content, and the comment display section including tags, reactions, and comments.
-  return !isHidden && (
+  // Render the post
+  return (!isHidden && !isAuthorBlocked) && (
     <div key={post.id} className={[type, "postbody"].join(" ")}>
-      <div className="deletePost">
-        <img
-          src={profilePic}
-          alt="Profile"
-          className="profile-pic" />
-        <span className="post-author">{username}</span> <span className="post-date">({formattedDate})</span> {showDelete()} {showEdit()}
+      <div className="post-header">
+        <div className="profile-pic-container">
+          <img
+            src={profilePic}
+            alt="Profile"
+            className="profile-pic" 
+          />
+        </div>
+        <div className="post-meta">
+          {sessionStorage.getItem("user") && 
+           sessionStorage.getItem("user").toString() !== post.authorID.toString() ? (
+            <span 
+              className="post-author" 
+              onClick={() => {
+                setUserToBlockID(post.authorID);
+                setBlockModal(true); 
+                setUserToBlock(username);
+              }}
+            >
+              {username}
+            </span>
+          ) : (
+            <span className="post-author">{username}</span>
+          )}
+          <span className="post-date">({formattedDate})</span>
+          {showDelete()} {showEdit()}
+        </div>
       </div>
       <br />
       {updateMessage && <p className="update-message success">{updateMessage}</p>}
@@ -401,11 +615,12 @@ const showEdit = () => {
             value={editedContent}
             onChange={(e) => setEditedContent(e.target.value)}
             rows="3"
-            className="edit-textarea" />
+            className="edit-textarea" 
+          />
           <button
             onClick={editPost}
             className="save-btn"
-            disabled={editedContent === post.content} // Disable if no changes
+            disabled={editedContent === post.content}
           >
             Save
           </button>
@@ -414,6 +629,11 @@ const showEdit = () => {
         </div>
       ) : (
         <div>
+          {post.attributes && post.attributes.image && (
+            <div className="post-image-container">
+              <img src={post.attributes.image} alt="Post content" className="post-image" />
+            </div>
+          )}
           <p>{getTruncatedContent()}</p>
           {isLongContent && (
             <button 
@@ -426,8 +646,95 @@ const showEdit = () => {
         </div>
       )}
       {commentDisplay()}
-      <button className={styles.badButton} id="block-post" onClick={handleClickBlock}>Block Post</button>
+      {renderBlockButton()}
+      
+      {/* Share modal */}
+      {shareModal && (
+        <Box sx = {{backgroundColor: "white", width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", borderRadius:"10px", margin: "10px"}}>
+            <button className="close-button" style = {{width: "50px", marginTop: "20px"}} onClick={() => setShareModalVis(false)}>
+              ×
+            </button>
+
+            <h2 style = {{color : "black"}}>Share with Friends</h2>
+            <div className="friends-list">
+              <div className={styles.menuContainer}>
+                {friends.current.map((friend, index) => (
+                    <button
+                        key={friend.id}
+                        className="friend-item"
+                        onClick={() => handleShare(friend.toUserID, window.location.href)}
+                    >
+                      {friend.username || friend.email}
+                    </button>
+                ))}
+              </div>
+            </div>
+          <Fade in={errorMessage} timeout={500}>
+            <Box sx={{
+              backgroundColor: "#0a8616",
+              fontSize: "2vmin",
+              display: "inline-block",
+              padding: "1vmin",
+              paddingTop: "0.5vmin",
+              paddingBottom: "0.5vmin",
+              borderRadius: "10px",
+              marginTop: "2vh",
+              position: "relative",
+              fontFamily: "Fira Code, serif",
+              transition: "ease-in-out",
+              boxShadow: "2px 2px 2px dimgrey",
+              width: "20%",
+              textAlign: "center"
+            }}>
+              <p style={{color: "white"}}>Sent!</p>
+            </Box>
+          </Fade>
+        </Box>
+      )}
+      
+      {/* Block user modal */}
+      {blockModal && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.blockModalContent}>
+            <div className={styles.modalHeader}>
+              <h3>Block User</h3>
+              <button 
+                className={styles.closeButton}
+                onClick={() => setBlockModal(false)}
+              >
+                <CloseIcon fontSize="small" />
+              </button>
+            </div>
+            
+            <div className={styles.modalBody}>
+              <p>Are you sure you want to block {userToBlock}?</p>
+              <p className={styles.modalSubtext}>
+                You won't see their posts and they won't be able to message you.
+              </p>
+            </div>
+            
+            <div className={styles.modalActions}>
+              <button 
+                className={styles.cancelButton}
+                onClick={() => setBlockModal(false)}
+              >
+                Cancel
+              </button>
+              <button 
+                className={styles.blockButton}
+                onClick={() => {
+                  handleBlock(userToBlockID);
+                  setBlockModal(false);
+                }}
+              >
+                Block User
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
-      );
-}
+  );
+};
+
 export default Post;

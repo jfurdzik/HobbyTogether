@@ -2,26 +2,24 @@ import React, { useEffect } from "react";
 import blockIcon from "../assets/block_white_216x216.png";
 import unblockIcon from "../assets/thumbsup.png";
 import messageIcon from "../assets/comment.svg";
-import unfriendIcon from "../assets/unfriend.png"; // Unfriend icon
+import unfriendIcon from "../assets/unfriend.png";
 import { useNavigate } from "react-router-dom";
 import { socket } from "../App";
-import "./friend.css"; // Ensure correct CSS import
+import "./friend.css";
 
 const FriendList = (props) => {
   const navigate = useNavigate();
+  const currentUserID = Number(sessionStorage.getItem("user"));
 
   useEffect(() => {
-    console.log("Current User ID (on FriendList load):", sessionStorage.getItem("user"));
     props.loadFriends();
   }, []);
 
-  const updateConnection = (id, status) => {
-    console.log(`Updating User ID: ${id}, Status: ${status}`);
-
+  const updateConnection = async (connection, status) => {
     let confirmMessage;
     switch (status) {
       case "active":
-        confirmMessage = "Do you want to unblock this friend?";
+        confirmMessage = "Do you want to unblock or accept this friend?";
         break;
       case "rejected":
         confirmMessage = "Are you sure you want to reject this request?";
@@ -33,11 +31,47 @@ const FriendList = (props) => {
         confirmMessage = "Confirm action?";
     }
 
-    if (!window.confirm(confirmMessage)) {
-      return;
+    if (!window.confirm(confirmMessage)) return;
+
+    const isFromUser = connection.fromUser?.id === currentUserID;
+
+    // If trying to block and current user is NOT fromUser, recreate the connection
+    if (status === "blocked" && !isFromUser) {
+      try {
+        // Delete the old connection
+        await fetch(process.env.REACT_APP_API_PATH + "/connections/" + connection.id, {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + sessionStorage.getItem("token"),
+          },
+        });
+
+        // Create a new blocked connection from currentUser
+        await fetch(process.env.REACT_APP_API_PATH + "/connections", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + sessionStorage.getItem("token"),
+          },
+          body: JSON.stringify({
+            fromUserID: currentUserID,
+            toUserID: connection.fromUser?.id === currentUserID ? connection.toUser?.id : connection.fromUser?.id,
+            attributes: { status: "blocked", type: "friend" },
+          }),
+        });
+
+        alert("User successfully blocked.");
+        props.loadFriends();
+        return;
+      } catch (err) {
+        alert("Failed to block user.");
+        return;
+      }
     }
 
-    fetch(process.env.REACT_APP_API_PATH + "/connections/" + id, {
+    // Normal patch flow
+    fetch(process.env.REACT_APP_API_PATH + "/connections/" + connection.id, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
@@ -48,12 +82,28 @@ const FriendList = (props) => {
       }),
     })
       .then((res) => res.json())
-      .then((data) => {
-        console.log("PATCH response:", data);
+      .then(() => {
         alert("Friend status updated!");
         props.loadFriends();
       })
       .catch(() => alert("Error updating friend request!"));
+  };
+
+  const removeFriendRequest = (connectionId) => {
+    if (!window.confirm("Are you sure you want to cancel this friend request?")) return;
+
+    fetch(process.env.REACT_APP_API_PATH + "/connections/" + connectionId, {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + sessionStorage.getItem("token"),
+      },
+    })
+      .then(() => {
+        alert("Friend request cancelled.");
+        props.loadFriends();
+      })
+      .catch(() => alert("Error cancelling friend request!"));
   };
 
   const removeFriendCompletely = (friendId) => {
@@ -67,8 +117,6 @@ const FriendList = (props) => {
       alert("No connections found for this user.");
       return;
     }
-
-    console.log(`Removing ${connectionsToRemove.length} connections for Friend ID: ${friendId}`);
 
     const deleteRequests = connectionsToRemove.map((conn) =>
       fetch(process.env.REACT_APP_API_PATH + "/connections/" + conn.id, {
@@ -89,25 +137,31 @@ const FriendList = (props) => {
   };
 
   const conditionalAction = (status, connection) => {
-    const currentUserID = Number(sessionStorage.getItem("user"));
+    const isBlocker = connection.fromUser?.id === currentUserID && connection.attributes?.status === "blocked";
 
-    if (status === "pending" && currentUserID !== connection.fromUser?.id) {
-      return (
-        <div>
-          <button
-            className="accept-btn"
-            onClick={() => updateConnection(connection.id, "active")}
-          >
-            ✅ Accept
+    if (status === "pending") {
+      const isReceiver = currentUserID === connection.toUser?.id;
+      const isSender = currentUserID === connection.fromUser?.id;
+
+      if (isReceiver) {
+        return (
+          <div>
+            <button className="accept-btn" onClick={() => updateConnection(connection, "active")}>
+              ✅ Accept
+            </button>
+            <button className="reject-btn" onClick={() => updateConnection(connection, "rejected")}>
+              ❌ Reject
+            </button>
+          </div>
+        );
+      }
+      if (isSender) {
+        return (
+          <button className="reject-btn" onClick={() => removeFriendRequest(connection.id)}>
+            ❌ Cancel Request
           </button>
-          <button
-            className="reject-btn"
-            onClick={() => updateConnection(connection.id, "rejected")}
-          >
-            ❌ Reject
-          </button>
-        </div>
-      );
+        );
+      }
     }
 
     if (status === "active") {
@@ -118,86 +172,91 @@ const FriendList = (props) => {
             className="icon-btn unfriend-icon"
             alt="Unfriend"
             title="Unfriend"
-            onClick={() => removeFriendCompletely(connection.toUser?.id)}
+            onClick={() =>
+              removeFriendCompletely(
+                currentUserID === connection.fromUser?.id ? connection.toUser?.id : connection.fromUser?.id
+              )
+            }
           />
           <img
             src={blockIcon}
             className="icon-btn block-icon"
             alt="Block User"
             title="Block User"
-            onClick={() => updateConnection(connection.id, "blocked")}
+            onClick={() => updateConnection(connection, "blocked")}
           />
         </div>
       );
     }
 
     if (status === "blocked") {
-      return (
-        <img
-          src={unblockIcon}
-          className="icon-btn unblock-icon"
-          alt="Unblock User"
-          title="Unblock User"
-          onClick={() => updateConnection(connection.id, "active")}
-        />
-      );
+      if (isBlocker) {
+        return (
+          <img
+            src={unblockIcon}
+            className="icon-btn unblock-icon"
+            alt="Unblock User"
+            title="Unblock User"
+            onClick={() => updateConnection(connection, "active")}
+          />
+        );
+      }
     }
 
     return null;
   };
 
-  useEffect(() => {
-    const handleCreateRoom = (data) => {
-      console.log("Received data on /room-created event:", data);
-      if (data && data.roomID) {
-        console.log("Navigating to room:", data.roomID);
-        navigate(`/messages/${data.roomID}`);
-        sessionStorage.setItem("toUserID", props.userId);
-      }
-    };
-
-    socket.on("/room-created", handleCreateRoom);
-
-    return () => {
-      socket.off("/room-created", handleCreateRoom);
-    };
-  }, [navigate, props.userId]);
-
   const uniqueConnections = props.connections.reduce((acc, connection) => {
-    if (
-      connection?.toUser?.id &&
-      connection?.toUser?.attributes &&
-      connection?.fromUser?.attributes &&
-      !acc.some((c) => c.toUser?.id === connection.toUser?.id)
-    ) {
+    const otherUserID = currentUserID === connection.fromUser?.id ? connection.toUser?.id : connection.fromUser?.id;
+
+    const existingIndex = acc.findIndex(
+      (c) => c.toUser?.id === otherUserID || c.fromUser?.id === otherUserID
+    );
+
+    const isPending = connection.attributes?.status === "pending";
+    const isReceiver = connection.toUser?.id === currentUserID;
+    const isBlocker = connection.fromUser?.id === currentUserID && connection.attributes?.status === "blocked";
+
+    if (existingIndex === -1) {
       acc.push(connection);
+    } else {
+      const existing = acc[existingIndex];
+      const existingIsBlocker = existing.fromUser?.id === currentUserID && existing.attributes?.status === "blocked";
+
+      const preferNew = (isBlocker && !existingIsBlocker) || (isReceiver && isPending);
+
+      if (preferNew) {
+        acc.splice(existingIndex, 1);
+        acc.push(connection);
+      }
     }
+
     return acc;
   }, []);
 
-  const handleMessageClick = (connectionUser) => {
-    console.log("Attempting to message user with ID:", connectionUser.id);
+  const handleMessageClick = (connection) => {
+    const otherUser = currentUserID === connection.fromUser?.id ? connection.toUser : connection.fromUser;
 
     socket.emit("/chat/join-room", {
-      fromUserID: sessionStorage.getItem("user"),
-      toUserID: connectionUser.id,
+      fromUserID: currentUserID,
+      toUserID: otherUser.id,
     });
 
     socket.once("/room-created", (data) => {
-      if (data && data.roomID) {
-        sessionStorage.setItem("toUserID", connectionUser.id);
+      if (data?.roomID) {
+        sessionStorage.setItem("toUserID", otherUser.id);
         sessionStorage.setItem("roomID", data.roomID);
         navigate(`/messages/${data.roomID}`);
       } else {
-        console.error("Room creation failed, no roomID received.");
+        console.error("Room creation failed.");
       }
     });
   };
 
   if (props.error) {
-    return <div className="error-message"> Error: {props.error.message} </div>;
+    return <div className="error-message">Error: {props.error.message}</div>;
   } else if (!props.isLoaded) {
-    return <div className="loading-message"> Loading... </div>;
+    return <div className="loading-message">Loading...</div>;
   } else {
     return (
       <div className="friend-list">
@@ -209,19 +268,13 @@ const FriendList = (props) => {
               !connection.toUser?.attributes ||
               !connection.fromUser?.attributes
             ) {
-              console.warn("Skipping invalid connection:", connection);
               return null;
             }
 
-            const currentUserID = Number(sessionStorage.getItem("user"));
-
-            let friendName = "Unknown";
-
-            if (currentUserID === connection.fromUser?.id) {
-              friendName = connection.toUser?.attributes?.username || "Unknown";
-            } else {
-              friendName = connection.fromUser?.attributes?.username || "Unknown";
-            }
+            const isSender = currentUserID === connection.fromUser?.id;
+            const friendName = isSender
+              ? connection.toUser?.attributes?.username || "Unknown"
+              : connection.fromUser?.attributes?.username || "Unknown";
 
             const displayStatus =
               connection.attributes.status === "unblocked"
@@ -231,10 +284,7 @@ const FriendList = (props) => {
             return (
               <div key={connection.id} className="friend-card">
                 <div className="friend-info">
-                  {friendName} -{" "}
-                  <span className={`status ${displayStatus}`}>
-                    {displayStatus}
-                  </span>
+                  {friendName} - <span className={`status ${displayStatus}`}>{displayStatus}</span>
                 </div>
                 <div className="friend-actions">
                   <img
@@ -242,7 +292,7 @@ const FriendList = (props) => {
                     className="icon-btn message-icon"
                     alt="Message User"
                     title="Message User"
-                    onClick={() => handleMessageClick(connection.toUser)}
+                    onClick={() => handleMessageClick(connection)}
                   />
                   {conditionalAction(displayStatus, connection)}
                 </div>

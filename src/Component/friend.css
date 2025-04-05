@@ -212,3 +212,22 @@
 body {
     overflow-x: hidden;
 }
+.accept-btn,
+.reject-btn {
+    padding: 6px 12px;
+    font-size: 0.9rem;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    background-color: #89b4fa;
+    color: #1e1e2e;
+    transition: background-color 0.3s ease;
+}
+
+.accept-btn:hover {
+    background-color: #a6e3a1;
+}
+
+.reject-btn:hover {
+    background-color: #f38ba8;
+}

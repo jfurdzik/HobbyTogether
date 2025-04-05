@@ -421,20 +421,20 @@
 }
 
 .message__recipient {
-  background-color: #894cdd;
+  background-color: #b5b5b5;
   width: 300px;
   padding: 8px;
   font-size: 15px;
   text-align: start;
-  color: #fff;
+  color: black;
   border-radius: 10px;
   box-shadow: 0px 2px 3px #aaaaaa;
   width: fit-content;
 }
 
 .message__sender {
-  background-color: #b5b5b5;
-  color: black;
+  background-color: #894cdd;
+  color: white;
   border-radius: 10px;
   box-shadow: 0px 2px 3px #aaaaaa;
   max-width: 400px;
@@ -488,3 +488,4 @@
     height: 8vh; /* Increase height more on very small screens */
   }
 }
+
