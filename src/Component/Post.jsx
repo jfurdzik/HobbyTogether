@@ -5,10 +5,11 @@ import helpIcon from "../assets/delete.png";
 import commentIcon from "../assets/comment.svg";
 import likeIcon from "../assets/thumbsup.png";
 import defaultProfilePic from "../assets/default-picture.png";
-import styles from "./styleguide.module.css";
+import styles from "../pages/community_page/community.module.css";
 import "../block_posts.css";
 import { socket } from "../App"; 
 import CloseIcon from '@mui/icons-material/Close';
+import {Box, Fade} from "@mui/material"
 
 const Post = ({ post, type, loadPosts }) => {
   const [showModal, setShowModal] = useState(false);
@@ -323,6 +324,13 @@ const Post = ({ post, type, loadPosts }) => {
         console.error("Error fetching friends list:", error);
       });
   };
+
+  const [errorMessage, setErrorMessage] = useState(false);
+
+  const showPopup = () => {
+    setErrorMessage(() => true);
+    setTimeout(() => setErrorMessage(() => false), 3000); // Hide after 3 seconds
+  };
   
   // NEW function: Handle sharing a post with a friend
   const handleShare = (toUserID, link) => {
@@ -334,6 +342,7 @@ const Post = ({ post, type, loadPosts }) => {
 
     // This requires importing the socket from App.js
     if (typeof socket !== 'undefined') {
+      showPopup();
       socket.emit("/chat/send", payload);
     } else {
       console.error("Socket not available for sharing");
@@ -561,25 +570,46 @@ const Post = ({ post, type, loadPosts }) => {
       
       {/* NEW: Share modal */}
       {shareModal && (
-        <div className="modal-overlay">
-          <div className="modal-content">
-            <button className="close-button" onClick={() => setShareModalVis(false)}>
+        <Box sx = {{backgroundColor: "white", width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", borderRadius:"10px", margin: "10px"}}>
+            <button className="close-button" style = {{width: "50px", marginTop: "20px"}} onClick={() => setShareModalVis(false)}>
               ×
             </button>
-            <h2>Share with Friends</h2>
+
+            <h2 style = {{color : "black"}}>Share with Friends</h2>
             <div className="friends-list">
-              {friends.current.map((friend, index) => (
-                <div 
-                  key={friend.id}
-                  className="friend-item"
-                  onClick={() => handleShare(friend.toUserID, window.location.href)}
-                >
-                  {friend.username || friend.email}
-                </div>
-              ))}
+              <div className={styles.menuContainer}>
+                {friends.current.map((friend, index) => (
+                    <button
+                        key={friend.id}
+                        className="friend-item"
+                        onClick={() => handleShare(friend.toUserID, window.location.href)}
+                    >
+                      {friend.username || friend.email}
+                    </button>
+                ))}
+              </div>
             </div>
-          </div>
-        </div>
+          <Fade in={errorMessage} timeout={500}>
+            <Box sx={{
+              backgroundColor: "#0a8616",
+              fontSize: "2vmin",
+              display: "inline-block",
+              padding: "1vmin",
+              paddingTop: "0.5vmin",
+              paddingBottom: "0.5vmin",
+              borderRadius: "10px",
+              marginTop: "2vh",
+              position: "relative",
+              fontFamily: "Fira Code, serif",
+              transition: "ease-in-out",
+              boxShadow: "2px 2px 2px dimgrey",
+              width: "20%",
+              textAlign: "center"
+            }}>
+              <p style={{color: "white"}}>Sent!</p>
+            </Box>
+          </Fade>
+        </Box>
       )}
       
       {/* NEW: Block user modal */}

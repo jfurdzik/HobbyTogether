@@ -976,16 +976,26 @@ export const TopicPage = () => {
     const [image, setImage] = useState(null);
     const [imageURL, setImageURL] = useState("");
     const [tags, setTags] = useState([]);
-    
+
+    const [errorMessage, setErrorMessage] = useState(false);
+
+    const showPopup = () => {
+      setErrorMessage(() => true);
+      setTimeout(() => setErrorMessage(() => false), 3000); // Hide after 3 seconds
+    };
+
+    // Handle file input change (when a user selects a file)
     const handleImageUpload = (e) => {
-      const file = e.target.files[0];
+      const file = e.target.files[0]; // Get the uploaded file
+      const maxSize = 1 * 1024 * 1024; // 1MB in bytes
+
       if (file) {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          setImage(file);
-          setImageURL(reader.result);
-        };
-        reader.readAsDataURL(file);
+        if (file.size > maxSize) {
+          setImage(null);
+          showPopup();
+        } else {
+          setImage(URL.createObjectURL(file)); // Create a preview URL
+        }
       }
     };
     
@@ -1083,7 +1093,27 @@ export const TopicPage = () => {
               </label>
             </Box>
           </Box>
-  
+
+          <Fade in={errorMessage} timeout={500}>
+            <Box sx={{
+              backgroundColor: "#d33737",
+              fontSize: "2vmin",
+              display: "inline-block",
+              padding: "1vmin",
+              paddingTop: "0.5vmin",
+              paddingBottom: "0.5vmin",
+              borderRadius: "10px",
+              marginTop: "2vh",
+              position: "relative",
+              fontFamily: "Fira Code, serif",
+              transition: "ease-in-out",
+              boxShadow: "2px 2px 2px dimgrey"
+            }}>
+              <p style={{color: "white"}}>File size exceeds 1MB. Please upload a smaller image.</p>
+            </Box>
+          </Fade>
+
+
           <textarea
               className={styles.postInput}
               placeholder={sessionStorage.getItem("token") ?
