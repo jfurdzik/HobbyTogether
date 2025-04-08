@@ -10,10 +10,10 @@ import groupIcon from "../assets/group.png";
 import styleIcon from "../assets/style.svg";
 import { FaChevronRight, FaChevronLeft } from "react-icons/fa"; // Import arrow icons
 
-const Navbar = ({ toggleModal, logout }) => {
+const Navbar = ({ logout }) => {
   const [isSidebarVisible, setSidebarVisible] = useState(true);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 469);
-
+  
   // Update mobile state on resize
   useEffect(() => {
     const handleResize = () => {
@@ -23,7 +23,7 @@ const Navbar = ({ toggleModal, logout }) => {
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
-
+  
   return (
     <div>
       {/* Toggle Button */}
@@ -32,11 +32,10 @@ const Navbar = ({ toggleModal, logout }) => {
           {isSidebarVisible ? <FaChevronLeft /> : <FaChevronRight />}
         </button>
       )}
-
+      
       {/* Sidebar */}
       <div id="sidenav" className={`sidenav ${isSidebarVisible ? "show" : "hide"}`}>
         <ul id="side-menu-items">
-          
           <li>
             <Link to="/friends"><img src={friendIcon} className="sidenav-icon" alt="Friends" title="Friends" /></Link> Friends
           </li>
@@ -44,9 +43,9 @@ const Navbar = ({ toggleModal, logout }) => {
             <Link to="/settings"><img src={settingsIcon} className="sidenav-icon" alt="Settings" title="Settings" /></Link> Profile
           </li>
           <li>
-            <button className="link-button" onClick={toggleModal}>
+            <Link to="/help">
               <img src={helpIcon} className="sidenav-icon" alt="Help" title="Help" />
-            </button> Help
+            </Link> Help
           </li>
           <li>
             <button className="link-button" onClick={logout}>
