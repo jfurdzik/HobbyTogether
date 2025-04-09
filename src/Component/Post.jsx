@@ -812,7 +812,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
               </button>
             </div>
           </div>
-      )}</div>
+      )}</div> 
       ))}
     
 
