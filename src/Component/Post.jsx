@@ -529,12 +529,15 @@ const Post = ({ post, type, loadPosts }) => {
 
   // Render the post
   return (
+    !isAuthorBlocked && (
     <div key={post.id} className={[type, "postbody"].join(" ")} style={{ position: "relative" }}>
-    {(isHidden || isAuthorBlocked) && ( //if post or author is blocked render the overlay
+
+    {/*conditionally render overlay for blocking posts */}
+    {isHidden  && ( //if post only is blocked render the overlay + unblock button
       <div className="hiddenPostOverlay" style={greyedOutPostStyle}>
-        <button className={styles.accentButton} style={unBlockButton} onClick={unblockHandler}>
-          Unblock Post
-        </button>
+          <button className={styles.accentButton} style={unBlockButton} onClick={unblockHandler}>
+            Unblock Post
+          </button>
       </div>
     )}
   <div className="post-header">
@@ -673,8 +676,9 @@ const Post = ({ post, type, loadPosts }) => {
           </div>
         </div>
       )}
-      
+    
     </div>
+  )
   );
 };
 
