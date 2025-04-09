@@ -5,7 +5,7 @@ import helpIcon from "../assets/delete.png";
 import commentIcon from "../assets/comment.svg";
 import likeIcon from "../assets/thumbsup.png";
 import defaultProfilePic from "../assets/default-picture.png";
-import styles from "../pages/community_page/community.module.css";
+import styles from "../Component/styleguide.module.css"
 import "../block_posts.css";
 import { socket } from "../App"; 
 import CloseIcon from '@mui/icons-material/Close';
@@ -459,6 +459,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
     if (!currentUserID) return null;
     
     if (currentUserID.toString() !== post.authorID.toString()) {
+      console.log("style", styles.badbutton);
       return (
         <button 
           className={styles.badButton} 
