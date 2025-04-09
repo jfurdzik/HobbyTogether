@@ -9,6 +9,7 @@ import styles from "./styleguide.module.css";
 import "../block_posts.css";
 import { socket } from "../App"; 
 import CloseIcon from '@mui/icons-material/Close';
+import zIndex from "@mui/material/styles/zIndex.js";
 
 const Post = ({ post, type, loadPosts }) => {
   const [showModal, setShowModal] = useState(false);
@@ -460,6 +461,7 @@ const Post = ({ post, type, loadPosts }) => {
   }, []);
 
   const handleClickBlock = () => {
+    console.log("handle click block function entered");
     setIsHidden(true);
 
     // Get the current user ID
@@ -480,11 +482,23 @@ const Post = ({ post, type, loadPosts }) => {
 
     // Save back to sessionStorage
     sessionStorage.setItem("hiddenPosts", JSON.stringify(hiddenPosts));
+
+    console.log("Hidden posts:", JSON.stringify(hiddenPosts[userId]));
   };
 
+  const greyedOutPostStyle = {
+    position: "absolute",
+    inset: 0,
+    backgroundColor: "rgba(229, 231, 235, 0.7)",
+    zIndex: 7
+  }
+
   // Render the post
-  return (!isHidden && !isAuthorBlocked) && (
-    <div key={post.id} className={[type, "postbody"].join(" ")}>
+  return (
+    <div key={post.id} className={[type, "postbody"].join(" ")} style={{ position: "relative" }}>
+    {!isHidden && (
+      <div className="hiddenPostOverlay" style={greyedOutPostStyle}></div>
+    )}
   <div className="post-header">
     <div className="profile-pic-container">
       <img
@@ -618,6 +632,7 @@ const Post = ({ post, type, loadPosts }) => {
           </div>
         </div>
       )}
+      
     </div>
   );
 };
