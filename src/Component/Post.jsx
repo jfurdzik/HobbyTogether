@@ -384,7 +384,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
       }
 
     }
-    if(blocked == 1){
+    if(blocked != 1){
       fetch(process.env.REACT_APP_API_PATH + "/connections/", {
         method: "POST",
         headers: {
