@@ -498,8 +498,29 @@ const Post = ({ post, type, loadPosts }) => {
   }
 
   const unBlockButton = {
-    zIndex: 15, //greater than 10
+    zIndex: 15, //greater than 10 (comm)
     pointerEvents: "all"
+  }
+
+  const unblockHandler = () => {
+    setIsHidden(false); //toggle isHidden to false
+    console.log("unblocking post with id", post.id);
+    setIsHidden(true);
+
+    // Get the current user ID
+    const userId = sessionStorage.getItem("user");
+
+    // Get the hidden posts for the current user or initialize an empty list
+    const hiddenPosts = JSON.parse(sessionStorage.getItem("hiddenPosts")) || {};
+
+    // If the user has hidden posts, remove this one
+    if (hiddenPosts[userId]) {
+      hiddenPosts[userId] = hiddenPosts[userId].filter(id => id !== post.id);
+    }
+
+    // Save back to sessionStorage and log updates
+    sessionStorage.setItem("hiddenPosts", JSON.stringify(hiddenPosts));
+    console.log("Updated hidden posts:", JSON.stringify(hiddenPosts[userId]));
   }
 
   // Render the post
@@ -507,7 +528,7 @@ const Post = ({ post, type, loadPosts }) => {
     <div key={post.id} className={[type, "postbody"].join(" ")} style={{ position: "relative" }}>
     {(isHidden || isAuthorBlocked) && ( //if post or author is blocked render the overlay
       <div className="hiddenPostOverlay" style={greyedOutPostStyle}>
-        <button className={styles.accentButton} style={unBlockButton}>
+        <button className={styles.accentButton} style={unBlockButton} onClick={unblockHandler}>
           Unblock Post
         </button>
       </div>
