@@ -2,7 +2,8 @@ import React from "react";
 import Post from "./Post.jsx";
 import guidestyles from "./styleguide.module.css";
 
-const PostingList = ({ 
+const PostingList = ({
+    connections,
   refresh, 
   posts, 
   error, 
@@ -23,7 +24,8 @@ const PostingList = ({
     return (
       <div className="posts">
         {posts.map((post) => (
-          <Post 
+          <Post
+              connections={connections}
             key={post.id} 
             post={post} 
             type={type} 

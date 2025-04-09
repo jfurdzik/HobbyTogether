@@ -12,11 +12,6 @@ import DeleteButton from "./DeleteButton";
 import DeleteCancel from "./DeleteCancel";
 import DeleteConfirm from "./DeleteConfirm";
 import guidestyles from "./styleguide.module.css";
-import volleyIcon from "./images/volleyball.png";
-import basketIcon from "./images/basketball.png";
-import musicIcon from "./images/music.png";
-import bookIcon from "./images/book.png";
-import movieIcon from "./images/movie.png";
 import defaultProfile from "./images/defaultProfile.jpg";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { socket } from "../App";
@@ -65,9 +60,6 @@ export const TopicPage = () => {
   // User refs for friends and blocked users
   const blockUsers = useRef([]);
   const friends = useRef([]);
-
-  // Placeholder images for profiles in share.
-  const images = [{src:movieIcon, name:"Movie"},{src:basketIcon, name:"Basket"},{src:musicIcon, name:"Music"},{src:volleyIcon, name:"Volley"},{src:bookIcon, name:"Book"}];
 
   // Format topic name for display
   const formattedTopicName = topicName
@@ -664,7 +656,6 @@ export const TopicPage = () => {
             }
           }
           setConnections(result[0] || []); // ✅ Ensure it's an array
-          console.log(friends)
         },
         (error) => {
           console.error("❌ Error fetching friends list:", error);
@@ -1257,6 +1248,7 @@ export const TopicPage = () => {
           
           {/* Use PostingList component but pass all necessary props */}
           <PostingList
+              connections={connections}
             posts={posts}
             error={error}
             isLoaded={isLoaded}
@@ -1287,121 +1279,6 @@ export const TopicPage = () => {
         </Alert>
       </Snackbar>
 
-      {/* Share Modal */}
-      {shareModal && (
-        <Box sx={{top: 0, left: 0, position: "fixed", zIndex: "2000", height: "100%", width: "100%", backgroundColor: "rgba(0, 0, 0, 0.5)"}}>
-          <Box sx={{
-            top: "25%",
-            left: "33%",
-            position: "fixed",
-            zIndex: "2000",
-            height: "50%",
-            width: "50%",
-            backgroundColor: "white",
-            borderRadius: "20px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            flexDirection: "column"
-          }}>
-            <CloseIcon 
-              sx={{position: "absolute", left: "20px", top: "20px", cursor: "pointer"}} 
-              onClick={(e) => { 
-                e.stopPropagation(); 
-                setShareModalVis(false); 
-              }}
-            />
-            <div className={styles.modalHeader}>Share</div>
-            <div className={styles.menuContainer}>
-              {friends.current.map((connect, index) => (
-                <button
-                  key={index}
-                  className={`${styles.menuItem} ${selectedIndex === index ? styles.menuItemSelected : ""}`}
-                  onClick={() => handleSelect(index)}
-                >
-                  <p className={styles.iconName}>{connect.email}</p>
-                </button>
-              ))}
-            </div>
-            <button
-              className={styles.shareButton}
-              style={{marginTop: "20px", marginBottom: "20px", height: "40px", width: "100px", fontSize: "3vmin"}}
-              onClick={() => {
-                setShareModalVis(() => !shareModal);
-                handleShare(selectedIndex, window.location.href);
-              }}
-            >
-              Send
-            </button>
-          </Box>
-        </Box>
-      )}
-
-      {/* Block User Modal */}
-      {blockModal && (
-  <Box sx={{
-    position: 'fixed',
-    top: 0,
-    left: 0,
-    width: '100%',
-    height: '100%',
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    zIndex: 2000
-  }}>
-    <Box sx={{
-      backgroundColor: 'white',
-      borderRadius: '12px',
-      width: '400px',
-      maxWidth: '90%',
-      padding: '24px',
-      boxShadow: '0 4px 20px rgba(0,0,0,0.15)'
-    }}>
-      <Box sx={{
-        display: 'flex',
-        justifyContent: 'flex-end',
-        position: 'absolute',
-        right: '16px',
-        top: '16px'
-      }}>
-        <IconButton onClick={() => setBlockModal(false)}>
-          <CloseIcon />
-        </IconButton>
-      </Box>
-      
-      <div className={styles.modalHeader}>Block User</div>
-      
-      <div className={styles.modalContent}>
-        <Typography variant="body1" sx={{ mb: 2 }}>
-          Are you sure you want to block {userToBlock}?
-        </Typography>
-        <Typography variant="body2" color="textSecondary">
-          You won't see their posts and they won't be able to message you.
-        </Typography>
-      </div>
-      
-      <div className={styles.modalActions}>
-        <button 
-          className={styles.cancelButton}
-          onClick={() => setBlockModal(false)}
-        >
-          Cancel
-        </button>
-        <button 
-          className={styles.blockButton}
-          onClick={() => {
-            handleBlock(userToBlockID);
-            setBlockModal(false);
-          }}
-        >
-          Block
-        </button>
-      </div>
-    </Box>
-  </Box>
-)}
 
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && (
@@ -1427,16 +1304,16 @@ export const TopicPage = () => {
             <Typography variant="h6" gutterBottom>Confirm Deletion</Typography>
             <Typography variant="body1" sx={{mb: 3}}>Are you sure you want to delete this post?</Typography>
             <Box sx={{display: 'flex', justifyContent: 'center', gap: '20px'}}>
-              <Button 
-                variant="contained" 
-                color="error" 
+              <Button
+                variant="contained"
+                color="error"
                 onClick={confirmDeletePost}
                 disabled={loading}
               >
                 {loading ? 'Deleting...' : 'Delete'}
               </Button>
-              <Button 
-                variant="outlined" 
+              <Button
+                variant="outlined"
                 onClick={cancelDeletePost}
                 disabled={loading}
               >

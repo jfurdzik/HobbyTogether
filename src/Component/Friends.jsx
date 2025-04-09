@@ -63,7 +63,7 @@ const Friends = () => {
         (result) => {
           console.log("✅ Friends list fetched successfully:", result);
           setIsLoaded(true);
-          setConnections(result[0] || []); // ✅ Ensure it's an array
+          setConnections(() => (result[0] || [])); // ✅ Ensure it's an array
         },
         (error) => {
           console.error("❌ Error fetching friends list:", error);
