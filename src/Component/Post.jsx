@@ -677,7 +677,7 @@ const Post = ({ post, type, loadPosts }) => {
         </div>
       )}
     
-    </div>
+    </div> 
   )
   );
 };
