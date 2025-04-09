@@ -41,6 +41,7 @@ const Post = ({ post, type, loadPosts }) => {
     if (blockedUsers.includes(post.authorID)) {
       setIsAuthorBlocked(true);
       console.log(post.authorID, "is blocked, hiding post...");
+      console.log("blocked post id:", post.id);
     }
   }, []);
   
@@ -460,6 +461,7 @@ const Post = ({ post, type, loadPosts }) => {
     }
   }, []);
 
+  //when user clicks block button add to list and hide post
   const handleClickBlock = () => {
     console.log("blocking post with id", post.id);
     setIsHidden(true);
@@ -486,6 +488,7 @@ const Post = ({ post, type, loadPosts }) => {
     console.log("Hidden posts:", JSON.stringify(hiddenPosts[userId]));
   };
 
+  //css for the grey overlay
   const greyedOutPostStyle = {
     position: "absolute",
     inset: 0,
@@ -497,15 +500,16 @@ const Post = ({ post, type, loadPosts }) => {
     alignItems: "center"
   }
 
+  //additional css for unblock button
   const unBlockButton = {
     zIndex: 15, //greater than 10 (comm)
     pointerEvents: "all"
   }
 
+  //when user unblocks add to list
   const unblockHandler = () => {
-    setIsHidden(false); //toggle isHidden to false
     console.log("unblocking post with id", post.id);
-    setIsHidden(true);
+    setIsHidden(false); //toggle isHidden to false
 
     // Get the current user ID
     const userId = sessionStorage.getItem("user");
