@@ -493,11 +493,13 @@ const Post = ({ post, type, loadPosts }) => {
     zIndex: 7, //less than 10 (community page header)
     pointerEvents: "none",
     display: "flex",
-    
+    justifyContent: "center",
+    alignItems: "center"
   }
 
   const unBlockButton = {
-    zIndex: 15 //greater than 10
+    zIndex: 15, //greater than 10
+    pointerEvents: "all"
   }
 
   // Render the post
