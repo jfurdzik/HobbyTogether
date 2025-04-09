@@ -461,7 +461,7 @@ const Post = ({ post, type, loadPosts }) => {
   }, []);
 
   const handleClickBlock = () => {
-    console.log("handle click block function entered");
+    console.log("blocking post with id", post.id);
     setIsHidden(true);
 
     // Get the current user ID
@@ -489,15 +489,26 @@ const Post = ({ post, type, loadPosts }) => {
   const greyedOutPostStyle = {
     position: "absolute",
     inset: 0,
-    backgroundColor: "rgba(229, 231, 235, 0.7)",
-    zIndex: 7
+    backgroundColor: "rgba(229, 231, 235)",
+    zIndex: 7, //less than 10 (community page header)
+    pointerEvents: "none",
+    display: "flex",
+    
+  }
+
+  const unBlockButton = {
+    zIndex: 15 //greater than 10
   }
 
   // Render the post
   return (
     <div key={post.id} className={[type, "postbody"].join(" ")} style={{ position: "relative" }}>
-    {!isHidden && (
-      <div className="hiddenPostOverlay" style={greyedOutPostStyle}></div>
+    {(isHidden || isAuthorBlocked) && ( //if post or author is blocked render the overlay
+      <div className="hiddenPostOverlay" style={greyedOutPostStyle}>
+        <button className={styles.accentButton} style={unBlockButton}>
+          Unblock Post
+        </button>
+      </div>
     )}
   <div className="post-header">
     <div className="profile-pic-container">
@@ -566,7 +577,10 @@ const Post = ({ post, type, loadPosts }) => {
         </div>
       )}
       {commentDisplay()}
-      <button className={styles.badButton} id="block-post" onClick={handleClickBlock}>Block Post</button>
+
+      <button className={styles.badButton} id="block-post" onClick={handleClickBlock}>
+        Block Post
+      </button>
       
       {/* NEW: Share modal */}
       {shareModal && (
