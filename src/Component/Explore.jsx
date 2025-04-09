@@ -332,11 +332,11 @@ export const Explore = () => {
       sx={{
         position: "relative",
         backgroundColor: "white",
-        minHeight: "100vh",
+        height: "100%",
         width: isMobile ? "100%" : "92%",
         left: isMobile ? 0 : "120px",
         alignItems: "center",
-        justifyContent: "space-around",
+        justifyContent: "center",
         display: "flex",
         overflowY: "auto",
         padding: isMobile ? "0" : 0,
@@ -346,9 +346,9 @@ export const Explore = () => {
         sx={{
           position: "absolute",
           backgroundColor: "#f5f5f5",
-          minHeight: isMobile ? "95vh" : "110vh",
+          height: isMobile ? "90vh" : "85vh",
           width: isMobile ? "100%" : "80%",
-          margin: isMobile ? "0" : "20px",
+          margin: isMobile ? "20px" : "20px",
           boxShadow: isMobile ? "none" : "4px 4px 4px #d4d4d4",
           borderRadius: isMobile ? "0" : "10px",
           display: "flex",
@@ -356,7 +356,8 @@ export const Explore = () => {
           justifyContent: "flex-start",
           alignItems: "center",
           top: isMobile ? "0" : "20px",
-          paddingBottom: isMobile ? "20px" : 0,
+          paddingBottom: isMobile ? "20px" : "20px",
+          overflowY: "auto"
         }}
       >
         <h1 style={{ 
@@ -383,16 +384,16 @@ export const Explore = () => {
           <Box
             sx={{
               backgroundColor: "#dfdede",
-              height: isMobile ? "auto" : "65%",
+              maxHeight: isMobile ? "auto" : "80%",
               width: "95%",
               boxShadow: "4px 4px 4px #d4d4d4",
               borderRadius: "10px",
-              position: isMobile ? "relative" : "absolute",
-              bottom: isMobile ? "auto" : "145px",
+              position: isMobile ? "relative" : "relative",
+              bottom: isMobile ? "auto" : "",
               marginTop: isMobile ? "20px" : 0,
+              marginBottom: isMobile ? "20px" : "30px",
               padding: isMobile ? "10px 0" : 0,
-              maxHeight: isMobile ? "65vh" : "auto",
-              overflowY: isMobile ? "auto" : "visible",
+              overflowY: isMobile ? "auto" : "scroll",
             }}
           >
             <Grid
@@ -403,6 +404,7 @@ export const Explore = () => {
                 width: "100%",
                 justifyContent: "center",
                 padding: isMobile ? "5px" : 0,
+                overflowY: "scroll"
               }}
             >
               {allCommunityData.map((community, index) => (
@@ -460,16 +462,16 @@ export const Explore = () => {
         )}
 
         {!loading && (
-          <>
+            <>
             <Box
               sx={{
                 display: "flex",
                 flexDirection: isMobile ? "column" : "row",
                 justifyContent: "space-between",
                 width: "90%",
-                position: isMobile ? "relative" : "absolute",
-                bottom: isMobile ? "auto" : "110px",
-                marginTop: isMobile ? "20px" : 0,
+                position: isMobile ? "relative" : "relative",
+                bottom: isMobile ? "auto" : "auto",
+                marginTop: isMobile ? "20px" : "",
               }}
             >
               <Button
@@ -516,10 +518,10 @@ export const Explore = () => {
               onClick={handleNextClick}
               disabled={saving}
               sx={{
-                position: isMobile ? "relative" : "absolute", 
+                position: isMobile ? "relative" : "relative",
                 boxSizing: "border-box",
-                bottom: isMobile ? "auto" : "60px",
-                marginTop: isMobile ? "20px" : 0,
+                bottom: isMobile ? "auto" : "",
+                marginTop: isMobile ? "20px" : "30px",
                 backgroundColor: "#4CAF50",
                 padding: isMobile ? "12px 20px" : "15px 30px",
                 borderRadius: "20px",

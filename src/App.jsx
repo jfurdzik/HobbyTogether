@@ -35,7 +35,7 @@ import { CreateCommunity } from "./Component/CreateCommunity";
 const socket = io(process.env.REACT_APP_API_PATH_SOCKET, {
   path: '/hci/api/realtime-socket/socket.io',
   query: {
-    tenantID: "example"
+    tenantID: "altf4"
   }
 })
 export { socket }
