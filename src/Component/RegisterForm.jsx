@@ -28,17 +28,21 @@ const RegisterForm = ({ setLoggedIn }) => {
 };
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [username, setUsername] = useState("");
+
   // You can assign the user extra attributes for when they register an account.
   // As you can see on swagger, attributes is optional where its an object and you
   // can store extra attributes like profile picture, favorite color, etc.
   // to fill out when the user creates an account.
+
   const [attributes, setAttributes] = useState({
     additionalProp1: {},
   });
+
   const navigate = useNavigate();
 
   const [text, setText] = useState('');
-  const [validUsername, setValidUsername] = useState("Bad");
+  const [validUsername, setValidUsername] = useState("Default");
   const [validEmail, setValidEmail] = useState("Default");
   const [validPass, setValidPass] = useState("Default");
 
@@ -57,9 +61,48 @@ const RegisterForm = ({ setLoggedIn }) => {
   const [validReg, setValidReg] = React.useState(false);
   const [enterPass, setEnterPass] = React.useState(false);
 
+  const [takenUsernames, setTakenUsernames] = useState([]);
+
+    useEffect(() => {
+        let url = process.env.REACT_APP_API_PATH + "/users";
+        console.log(url)
+
+        // make an api request to fetch all the posts which are original posts (not comments/don't have a parentId)
+        fetch(url, {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+            },
+        })
+            .then((res) => res.json())
+            .then((result) => {
+                if (result) {
+                    let listUsers = result[0];
+                    for (let element in listUsers){
+                        if (listUsers[element]["attributes"] !== null){
+                            let foundUsername = listUsers[element]["attributes"]["username"] ?? "";
+                            if (foundUsername !== "")
+                            {
+                                setTakenUsernames((prev) => [...prev, foundUsername]);
+                            }
+                        }
+                    }
+                }
+            })
+            .catch((err) => {
+                console.log("ERROR loading users");
+            });
+    }, []);
+
+
   const handleChangeUser = (event) => {
-      if(event.target.value.length > 2){
-      setValidUsername('Good');}
+      if((event.target.value.length > 2) && (!takenUsernames.includes(event.target.value.toString()))){
+      setValidUsername('Good');
+      attributes.username = event.target.value;
+      }
+      else{
+          setValidUsername('Bad');
+      }
   }
     const handleChangeEmail = (event) => {
     setText(event.target.value);
@@ -161,6 +204,7 @@ const RegisterForm = ({ setLoggedIn }) => {
       body: JSON.stringify({
         email,
         password,
+          attributes,
       }),
     })
       .then((res) => res.json())
@@ -200,6 +244,19 @@ const RegisterForm = ({ setLoggedIn }) => {
                   </label>
                   <label id='validateEmail' className={styles.verifyButton}>{validUsername}</label>
                   <br/>*/}
+
+                  <label>
+                      <input
+                          className={`${validUsername === "Good" ? styles.successTextField : validUsername === "Bad" ? styles.failTextField : styles.textField}`}
+                          type="username"
+                          // event.target refers to the DOM that is triggered from an event, such as onChange, onClick, etc.
+                          // event.target.value holds the value that is passed in to the input field from the onChange
+                          placeholder={"Username"}
+                          onChange={(event) => handleChangeUser(event)}
+                      />
+                  </label>
+                  <br/>
+
                   <label>
                       <input
                           className={`${validEmail === "Good" ? styles.successTextField : validEmail === "Bad" ? styles.failTextField : styles.textField}`}
