@@ -9,6 +9,7 @@ import styles from "../pages/community_page/community.module.css";
 import "../block_posts.css";
 import { socket } from "../App"; 
 import CloseIcon from '@mui/icons-material/Close';
+import zIndex from "@mui/material/styles/zIndex.js";
 import {Box, Fade} from "@mui/material"
 
 const Post = ({ post, type, loadPosts, connections}) => {
@@ -43,6 +44,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
     if (blockedUsers.includes(post.authorID.toString())) {
       setIsAuthorBlocked(true);
       console.log(post.authorID, "is blocked, hiding post...");
+      console.log("blocked post id:", post.id);
     }
   }, [blockedUsers, post.authorID]);
 
@@ -583,7 +585,9 @@ const Post = ({ post, type, loadPosts, connections}) => {
     }
   }, []);
 
+  //when user clicks block button add to list and hide post
   const handleClickBlock = () => {
+    console.log("blocking post with id", post.id);
     setIsHidden(true);
 
     // Get the current user ID
@@ -605,20 +609,70 @@ const Post = ({ post, type, loadPosts, connections}) => {
 
     // Save back to sessionStorage
     sessionStorage.setItem("hiddenPosts", JSON.stringify(hiddenPosts));
+
+    console.log("Hidden posts:", JSON.stringify(hiddenPosts[userId]));
   };
 
-  // Render the post
-  return(!isHidden && !isAuthorBlocked) && (
-    <div key={post.id} className={[type, "postbody"].join(" ")}>
-      <div className="post-header">
-        <div className="profile-pic-container">
-          <img
-            src={profilePic}
-            alt="Profile"
-            className="profile-pic" 
-          />
-        </div>
-        <div className="post-meta">
+  //css for the grey overlay
+  const greyedOutPostStyle = {
+    position: "absolute",
+    inset: 0,
+    backgroundColor: "rgba(229, 231, 235)",
+    zIndex: 7, //less than 10 (community page header)
+    pointerEvents: "none",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center"
+  }
+
+  //additional css for unblock button
+  const unBlockButton = {
+    zIndex: 15, //greater than 10 (comm)
+    pointerEvents: "all"
+  }
+
+  //when user unblocks add to list
+  const unblockHandler = () => {
+    console.log("unblocking post with id", post.id);
+    setIsHidden(false); //toggle isHidden to false
+
+    // Get the current user ID
+    const userId = sessionStorage.getItem("user");
+
+    // Get the hidden posts for the current user or initialize an empty list
+    const hiddenPosts = JSON.parse(sessionStorage.getItem("hiddenPosts")) || {};
+
+    // If the user has hidden posts, remove this one
+    if (hiddenPosts[userId]) {
+      hiddenPosts[userId] = hiddenPosts[userId].filter(id => id !== post.id);
+    }
+
+    // Save back to sessionStorage and log updates
+    sessionStorage.setItem("hiddenPosts", JSON.stringify(hiddenPosts));
+    console.log("Updated hidden posts:", JSON.stringify(hiddenPosts[userId]));
+  }
+
+  return (
+    !isAuthorBlocked && (
+    <div key={post.id} className={[type, "postbody"].join(" ")} style={{ position: "relative" }}>
+
+    {/*conditionally render overlay for blocking posts */}
+    {isHidden  && ( //if post only is blocked render the overlay + unblock button
+      <div className="hiddenPostOverlay" style={greyedOutPostStyle}>
+          <button className={styles.accentButton} style={unBlockButton} onClick={unblockHandler}>
+            Unblock Post
+          </button>
+      </div>
+    )}
+  <div className="post-header">
+    <div className="profile-pic-container">
+      <img
+        src={profilePic}
+        alt="Profile"
+        className="profile-pic" 
+      />
+    </div>
+    <div className="post-meta">
           {sessionStorage.getItem("user") && 
            sessionStorage.getItem("user").toString() !== post.authorID.toString() ? (
             <span 
@@ -629,15 +683,16 @@ const Post = ({ post, type, loadPosts, connections}) => {
                 setUserToBlock(username);
               }}
             >
-              {username}
-            </span>
-          ) : (
-            <span className="post-author">{username}</span>
-          )}
-          <span className="post-date">({formattedDate})</span>
-          {showDelete()} {showEdit()}
-        </div>
-      </div>
+          {username}
+        </span>
+      ) : (
+        <span className="post-author">{username}</span>
+      )}
+      <span className="post-date">({formattedDate})</span>
+      {showDelete()} {showEdit()}
+    </div>
+  </div>
+
       <br />
       {updateMessage && <p className="update-message success">{updateMessage}</p>}
       {isEditing ? (
@@ -677,6 +732,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
         </div>
       )}
       {commentDisplay()}
+
       {renderBlockButton()}
       
       {/* Share modal */}
@@ -756,8 +812,10 @@ const Post = ({ post, type, loadPosts, connections}) => {
               </button>
             </div>
           </div>
-    )}
+        </div>
+      )}
     </div>
+  )
   );
 };
 
