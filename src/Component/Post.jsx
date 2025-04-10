@@ -5,13 +5,14 @@ import helpIcon from "../assets/delete.png";
 import commentIcon from "../assets/comment.svg";
 import likeIcon from "../assets/thumbsup.png";
 import defaultProfilePic from "../assets/default-picture.png";
-import styles from "../pages/community_page/community.module.css";
+import styles from "../Component/styleguide.module.css"
 import "../block_posts.css";
 import { socket } from "../App"; 
 import CloseIcon from '@mui/icons-material/Close';
+import zIndex from "@mui/material/styles/zIndex.js";
 import {Box, Fade} from "@mui/material"
 
-const Post = ({ post, type, loadPosts }) => {
+const Post = ({ post, type, loadPosts, connections}) => {
   const [showModal, setShowModal] = useState(false);
   const [showTags, setShowTags] = useState(post.reactions.length > 0);
   const [comments, setComments] = useState(parseInt(post._count.children));
@@ -28,7 +29,6 @@ const Post = ({ post, type, loadPosts }) => {
   const [blockModal, setBlockModal] = useState(false);
   const [userToBlock, setUserToBlock] = useState("");
   const [userToBlockID, setUserToBlockID] = useState("");
-  const [connections, setConnections] = useState([]);
   const [blockedUsers, setBlockedUsers] = useState(
     JSON.parse(localStorage.getItem("blockedUsers")) || []
   );
@@ -44,6 +44,7 @@ const Post = ({ post, type, loadPosts }) => {
     if (blockedUsers.includes(post.authorID.toString())) {
       setIsAuthorBlocked(true);
       console.log(post.authorID, "is blocked, hiding post...");
+      console.log("blocked post id:", post.id);
     }
   }, [blockedUsers, post.authorID]);
 
@@ -304,30 +305,17 @@ const Post = ({ post, type, loadPosts }) => {
       })
       .then((result) => {
         setIsLoaded(true);
-        let connections = result[0];
         friends.current = [];
-        setConnections(connections);
         
         for (let i = 0; i < connections.length; i++) {
           let myConnection = connections[i];
-          if (myConnection.attributes.status !== "blocked") {
-            if (!(friends.current.some(item => item.id === myConnection.id))) {
-              if (myConnection.fromUserID.toString() === userID.toString()) {
-                friends.current.push({
-                  id: myConnection.id, 
-                  toUserID: myConnection.toUserID, 
-                  email: myConnection.toUser.email, 
-                  username: myConnection.toUser.attributes.username
-                });
-              } else if (myConnection.toUserID.toString() === userID.toString()) {
-                friends.current.push({
-                  id: myConnection.id, 
-                  toUserID: myConnection.fromUserID, 
-                  email: myConnection.fromUser.email, 
-                  username: myConnection.fromUser.attributes.username
-                });
-              }
-            }
+          let fromUser = myConnection.fromUserID.toString();
+          let toUser = myConnection.toUserID.toString();
+          if(!(fromUser === userID)){
+            friends.current.push(myConnection.fromUser);
+          }
+          else{
+            friends.current.push(myConnection.toUser)
           }
         }
       })
@@ -350,11 +338,12 @@ const Post = ({ post, type, loadPosts }) => {
     
     const payload = {
       fromUserID: parseInt(currentUserID),
-      toUserID: toUserID,
+      toUserID: parseInt(toUserID),
       message: link,
     };
 
     if (typeof socket !== 'undefined') {
+      console.log(payload)
       showPopup();
       socket.emit("/chat/send", payload);
     } else {
@@ -364,16 +353,60 @@ const Post = ({ post, type, loadPosts }) => {
   
   // Function to handle blocking a user
   const handleBlock = (id) => {
-    for (let i = 0; i < connections.length; i++) {
-      let myConnection = connections[i];
-      if ((myConnection.fromUserID.toString() === id.toString()) && 
-          (myConnection.toUserID.toString() === userID.toString())) {
-        updateConnection(myConnection.id, "blocked");
+    console.log(id);
+    //console.log(connections);
+    let blocked = 0;
+
+    for(let element in connections){
+      console.log(connections[element])
+      let fromUser = connections[element].fromUserID.toString();
+      let toUser = connections[element].toUserID.toString();
+      if(((fromUser === userID) && (toUser === id.toString())) || ((toUser === userID) && (fromUser === id.toString()))){
+        fetch(process.env.REACT_APP_API_PATH + "/connections/" + connections[element].id, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + token,
+          },
+          body: JSON.stringify({
+            fromUserID: parseInt(userID),
+            toUserID: parseInt(id),
+            attributes: {
+              type: "friend",
+              status: "blocked"
+            },
+          }),
+        })
+            .then((res) => res.json())
+            .then((data) => {
+              console.log("PATCH response:", data);
+              blocked = 1;
+            })
+            .catch(() => alert("Error blocking user!"));
       }
-      else if ((myConnection.fromUserID.toString() === userID.toString()) && 
-               (myConnection.toUserID.toString() === id.toString())) {
-        updateConnection(myConnection.id, "blocked");
-      }
+
+    }
+    if(blocked != 1){
+      fetch(process.env.REACT_APP_API_PATH + "/connections/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + token,
+        },
+        body: JSON.stringify({
+          fromUserID: parseInt(userID),
+          toUserID: parseInt(id),
+          attributes: {
+            type: "friend",
+            status: "blocked"
+          },
+        }),
+      })
+          .then((res) => res.json())
+          .then((data) => {
+            console.log("PATCH response:", data);
+          })
+          .catch(() => alert("Error blocking user!"));
     }
   };
 
@@ -426,6 +459,7 @@ const Post = ({ post, type, loadPosts }) => {
     if (!currentUserID) return null;
     
     if (currentUserID.toString() !== post.authorID.toString()) {
+      console.log("style", styles.badbutton);
       return (
         <button 
           className={styles.badButton} 
@@ -552,7 +586,9 @@ const Post = ({ post, type, loadPosts }) => {
     }
   }, []);
 
+  //when user clicks block button add to list and hide post
   const handleClickBlock = () => {
+    console.log("blocking post with id", post.id);
     setIsHidden(true);
 
     // Get the current user ID
@@ -574,20 +610,70 @@ const Post = ({ post, type, loadPosts }) => {
 
     // Save back to sessionStorage
     sessionStorage.setItem("hiddenPosts", JSON.stringify(hiddenPosts));
+
+    console.log("Hidden posts:", JSON.stringify(hiddenPosts[userId]));
   };
 
-  // Render the post
-  return (!isHidden && !isAuthorBlocked) && (
-    <div key={post.id} className={[type, "postbody"].join(" ")}>
-      <div className="post-header">
-        <div className="profile-pic-container">
-          <img
-            src={profilePic}
-            alt="Profile"
-            className="profile-pic" 
-          />
-        </div>
-        <div className="post-meta">
+  //css for the grey overlay
+  const greyedOutPostStyle = {
+    position: "absolute",
+    inset: 0,
+    backgroundColor: "rgba(229, 231, 235)",
+    zIndex: 7, //less than 10 (community page header)
+    pointerEvents: "none",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center"
+  }
+
+  //additional css for unblock button
+  const unBlockButton = {
+    zIndex: 15, //greater than 10 (comm)
+    pointerEvents: "all"
+  }
+
+  //when user unblocks add to list
+  const unblockHandler = () => {
+    console.log("unblocking post with id", post.id);
+    setIsHidden(false); //toggle isHidden to false
+
+    // Get the current user ID
+    const userId = sessionStorage.getItem("user");
+
+    // Get the hidden posts for the current user or initialize an empty list
+    const hiddenPosts = JSON.parse(sessionStorage.getItem("hiddenPosts")) || {};
+
+    // If the user has hidden posts, remove this one
+    if (hiddenPosts[userId]) {
+      hiddenPosts[userId] = hiddenPosts[userId].filter(id => id !== post.id);
+    }
+
+    // Save back to sessionStorage and log updates
+    sessionStorage.setItem("hiddenPosts", JSON.stringify(hiddenPosts));
+    console.log("Updated hidden posts:", JSON.stringify(hiddenPosts[userId]));
+  }
+
+  return (
+    !isAuthorBlocked && (
+    <div key={post.id} className={[type, "postbody"].join(" ")} style={{ position: "relative" }}>
+
+    {/*conditionally render overlay for blocking posts */}
+    {isHidden  && ( //if post only is blocked render the overlay + unblock button
+      <div className="hiddenPostOverlay" style={greyedOutPostStyle}>
+          <button className={styles.accentButton} style={unBlockButton} onClick={unblockHandler}>
+            Unblock Post
+          </button>
+      </div>
+    )}
+  <div className="post-header">
+    <div className="profile-pic-container">
+      <img
+        src={profilePic}
+        alt="Profile"
+        className="profile-pic" 
+      />
+    </div>
+    <div className="post-meta">
           {sessionStorage.getItem("user") && 
            sessionStorage.getItem("user").toString() !== post.authorID.toString() ? (
             <span 
@@ -598,15 +684,16 @@ const Post = ({ post, type, loadPosts }) => {
                 setUserToBlock(username);
               }}
             >
-              {username}
-            </span>
-          ) : (
-            <span className="post-author">{username}</span>
-          )}
-          <span className="post-date">({formattedDate})</span>
-          {showDelete()} {showEdit()}
-        </div>
-      </div>
+          {username}
+        </span>
+      ) : (
+        <span className="post-author">{username}</span>
+      )}
+      <span className="post-date">({formattedDate})</span>
+      {showDelete()} {showEdit()}
+    </div>
+  </div>
+
       <br />
       {updateMessage && <p className="update-message success">{updateMessage}</p>}
       {isEditing ? (
@@ -646,6 +733,7 @@ const Post = ({ post, type, loadPosts }) => {
         </div>
       )}
       {commentDisplay()}
+
       {renderBlockButton()}
       
       {/* Share modal */}
@@ -660,11 +748,11 @@ const Post = ({ post, type, loadPosts }) => {
               <div className={styles.menuContainer}>
                 {friends.current.map((friend, index) => (
                     <button
-                        key={friend.id}
+                        key={friend.attributes.username}
                         className="friend-item"
-                        onClick={() => handleShare(friend.toUserID, window.location.href)}
+                        onClick={() => handleShare(friend.id, window.location.href)}
                     >
-                      {friend.username || friend.email}
+                      {friend.attributes.username || friend.email}
                     </button>
                 ))}
               </div>
@@ -694,47 +782,40 @@ const Post = ({ post, type, loadPosts }) => {
       
       {/* Block user modal */}
       {blockModal && (
-        <div className={styles.modalOverlay}>
           <div className={styles.blockModalContent}>
             <div className={styles.modalHeader}>
               <h3>Block User</h3>
-              <button 
-                className={styles.closeButton}
-                onClick={() => setBlockModal(false)}
+              <button
+                  className={styles.closeButton}
+                  onClick={() => setBlockModal(false)}
               >
                 <CloseIcon fontSize="small" />
               </button>
             </div>
-            
-            <div className={styles.modalBody}>
-              <p>Are you sure you want to block {userToBlock}?</p>
-              <p className={styles.modalSubtext}>
-                You won't see their posts and they won't be able to message you.
-              </p>
-            </div>
-            
+
+            <div style = {{fontSize: "2vw", margin: "20px"}}>Are you sure you want to block {username}?</div>
+
             <div className={styles.modalActions}>
-              <button 
-                className={styles.cancelButton}
-                onClick={() => setBlockModal(false)}
+              <button
+                  className={styles.cancelButton}
+                  onClick={() => setBlockModal(false)}
               >
                 Cancel
               </button>
-              <button 
-                className={styles.blockButton}
-                onClick={() => {
-                  handleBlock(userToBlockID);
-                  setBlockModal(false);
-                }}
+              <button
+                  className={styles.blockButton}
+                  onClick={() => {
+                    handleBlock(userToBlockID);
+                    setBlockModal(false);
+                  }}
               >
                 Block User
               </button>
             </div>
           </div>
-        </div>
-      )}
-    </div>
-  );
-};
+      )}</div> 
+      ))}
+    
+
 
 export default Post;

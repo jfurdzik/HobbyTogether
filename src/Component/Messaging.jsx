@@ -13,6 +13,7 @@ const Messaging = () => {
   const [otherUserData, setOtherUserData] = useState({});
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState([]);
+  const [toUsername, setToUsername] = useState("");
   const navigate = useNavigate();
   const userToken = sessionStorage.getItem("token");
   // The useParams hook from react-router-dom returns an object.
@@ -59,11 +60,14 @@ const Messaging = () => {
       .then((res) => res.json())
       .then((data) => {
         setOtherUserData(data);
+        setToUsername(() => data.attributes.username)
+        console.log(data)
       })
       .catch((err) => {
         console.log(err);
       });
   }, []);
+
 
   useEffect(() => {
     // Function to handle the event when a message is received
@@ -85,7 +89,7 @@ const Messaging = () => {
     // Fetch the chat history when the component mounts
     const fetchChatHistory = () => {
       if (!roomID) return;
-      const apiUrl = "https://webdev.cse.buffalo.edu/hci/api/api/example";
+      const apiUrl = "https://webdev.cse.buffalo.edu/hci/api/api/altf4";
 
       fetch(
         apiUrl + `/chat-history/history/${roomID}`,
@@ -185,7 +189,7 @@ const Messaging = () => {
     <div className="chat">
       <div className="chat__main">
         <div>
-          <p>{otherUserData.email}</p>
+          <p>@ {toUsername}</p>
         </div>
 
         {/*This shows messages sent from you*/}
@@ -196,14 +200,14 @@ const Messaging = () => {
                   {msg.fromUserID === userData.id ? (
                       <>
                         {/* Display messages from yourself */}
-                        <p className="sender__name">{userData.email}</p>
+                        <p className="sender__name">Me</p>
                         {/*<TimeAgo date={msg.date} sx = {{textAlign: "right"}}/>*/}
                         <p className="message__sender">{msg.message}</p>
                       </>
                   ) : (
                       <>
                         {/* Display messages from the other user */}
-                        <p className="recipient__name">{otherUserData.email}</p>
+                        <p className="recipient__name">{otherUserData.attributes.username}</p>
                         <p className="message__recipient">{msg.message}</p>
                       </>
 

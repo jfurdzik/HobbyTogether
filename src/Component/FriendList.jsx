@@ -13,6 +13,8 @@ const FriendList = (props) => {
 
   useEffect(() => {
     props.loadFriends();
+    console.log("hi")
+    console.log(props.connections)
   }, []);
 
   const updateConnection = async (connection, status) => {
