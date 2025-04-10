@@ -648,10 +648,10 @@ export const TopicPage = () => {
             }
             else if (!(friends.current.some(item => item.id === myConnection.id))){
               if (myConnection.fromUserID.toString() === userID.toString()){
-                friends.current.push({id: myConnection.id, toUserID : myConnection.toUserID, email: myConnection.toUser.email, username: myConnection.toUser.attributes?.username || "Unknown User"})
+                friends.current.push({id: myConnection.id, toUserID : myConnection.toUserID, email: myConnection.toUser.email, username: myConnection.toUser.attributes.username || "Unknown User"})
               }
               else if (myConnection.toUserID.toString() === userID.toString()){
-                friends.current.push({id: myConnection.id, toUserID : myConnection.fromUserID, email: myConnection.fromUser.email, username: myConnection.fromUser.attributes?.username || "Unknown User"})
+                friends.current.push({id: myConnection.id, toUserID : myConnection.fromUserID, email: myConnection.fromUser.email, username: myConnection.fromUser.attributes.username || "Unknown User"})
               }
             }
           }

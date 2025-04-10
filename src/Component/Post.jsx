@@ -123,7 +123,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
   const getUserInfo = (author) => {
     if (author.attributes) {
       return {
-        username: author.attributes?.username || "Unknown User",
+        username: author.attributes.username || "Unknown User",
         profilePic: author.attributes.picture || defaultProfilePic,
       };
     }
