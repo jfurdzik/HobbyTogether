@@ -5,12 +5,12 @@ import helpIcon from "../assets/delete.png";
 import commentIcon from "../assets/comment.svg";
 import likeIcon from "../assets/thumbsup.png";
 import defaultProfilePic from "../assets/default-picture.png";
-import styles from "../Component/styleguide.module.css"
+import styles from "../pages/community_page/community.module.css";
 import "../block_posts.css";
 import { socket } from "../App"; 
 import CloseIcon from '@mui/icons-material/Close';
 import zIndex from "@mui/material/styles/zIndex.js";
-import {Box, Fade} from "@mui/material"
+import {Box, Fade} from "@mui/material";
 
 const Post = ({ post, type, loadPosts, connections}) => {
   const [showModal, setShowModal] = useState(false);
@@ -123,7 +123,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
   const getUserInfo = (author) => {
     if (author.attributes) {
       return {
-        username: author.attributes.username || "Unknown User",
+        username: author.attributes?.username || "Unknown User",
         profilePic: author.attributes.picture || defaultProfilePic,
       };
     }
@@ -343,27 +343,63 @@ const Post = ({ post, type, loadPosts, connections}) => {
     };
 
     if (typeof socket !== 'undefined') {
-      console.log(payload)
+      //console.log(payload)
       showPopup();
       socket.emit("/chat/send", payload);
     } else {
       console.error("Socket not available for sharing");
     }
   };
+
   
   // Function to handle blocking a user
-  const handleBlock = (id) => {
-    console.log(id);
-    //console.log(connections);
-    let blocked = 0;
+  const handleBlock = async (id) => {
+    //console.log(id);
+    let blocked = false;
 
-    for(let element in connections){
-      console.log(connections[element])
-      let fromUser = connections[element].fromUserID.toString();
-      let toUser = connections[element].toUserID.toString();
-      if(((fromUser === userID) && (toUser === id.toString())) || ((toUser === userID) && (fromUser === id.toString()))){
-        fetch(process.env.REACT_APP_API_PATH + "/connections/" + connections[element].id, {
-          method: "PATCH",
+    for (let element of connections) {
+      const fromUser = element.fromUserID.toString();
+      const toUser = element.toUserID.toString();
+
+      if (
+          (fromUser === userID && toUser === id.toString()) ||
+          (toUser === userID && fromUser === id.toString())
+      ) {
+        try {
+          const res = await fetch(
+              `${process.env.REACT_APP_API_PATH}/connections/${element.id}`,
+              {
+                method: "PATCH",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: "Bearer " + token,
+                },
+                body: JSON.stringify({
+                  fromUserID: parseInt(userID),
+                  toUserID: parseInt(id),
+                  attributes: {
+                    type: "friend",
+                    status: "blocked",
+                  },
+                }),
+              }
+          );
+          const data = await res.json();
+          alert(element.toUser.attributes?.username + " has been blocked.");
+          window.location.reload();
+          blocked = true;
+          break; // Exit loop early after blocking
+        } catch (error) {
+          alert("Error blocking friend!");
+          return; // exit if failed
+        }
+      }
+    }
+
+    if (!blocked) {
+      try {
+        const res = await fetch(`${process.env.REACT_APP_API_PATH}/connections/`, {
+          method: "POST",
           headers: {
             "Content-Type": "application/json",
             Authorization: "Bearer " + token,
@@ -373,42 +409,19 @@ const Post = ({ post, type, loadPosts, connections}) => {
             toUserID: parseInt(id),
             attributes: {
               type: "friend",
-              status: "blocked"
+              status: "blocked",
             },
           }),
-        })
-            .then((res) => res.json())
-            .then((data) => {
-              console.log("PATCH response:", data);
-              blocked = 1;
-            })
-            .catch(() => alert("Error blocking user!"));
+        });
+        const data = await res.json();
+        alert("User has been blocked.");
+        window.location.reload();
+      } catch (error) {
+        alert("Error blocking user!");
       }
-
-    }
-    if(blocked != 1){
-      fetch(process.env.REACT_APP_API_PATH + "/connections/", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + token,
-        },
-        body: JSON.stringify({
-          fromUserID: parseInt(userID),
-          toUserID: parseInt(id),
-          attributes: {
-            type: "friend",
-            status: "blocked"
-          },
-        }),
-      })
-          .then((res) => res.json())
-          .then((data) => {
-            console.log("PATCH response:", data);
-          })
-          .catch(() => alert("Error blocking user!"));
     }
   };
+
 
   // Function to update connection status
   const updateConnection = (id, status) => {
@@ -434,7 +447,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
     })
       .then((res) => res.json())
       .then((data) => {
-        console.log("PATCH response:", data);
+        //console.log("PATCH response:", data);
         
         // Update blocked users list in localStorage
         let updatedBlockedUsers = [...blockedUsers];
@@ -459,7 +472,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
     if (!currentUserID) return null;
     
     if (currentUserID.toString() !== post.authorID.toString()) {
-      console.log("style", styles.badbutton);
+      //console.log("style", styles.badbutton);
       return (
         <button 
           className={styles.badButton} 
@@ -813,7 +826,9 @@ const Post = ({ post, type, loadPosts, connections}) => {
               </button>
             </div>
           </div>
-      )}</div> 
+      )}
+
+    </div>
       ))}
     
 

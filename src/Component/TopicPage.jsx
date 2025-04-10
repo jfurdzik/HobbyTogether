@@ -637,8 +637,8 @@ export const TopicPage = () => {
           for (let i = 0; i < connections.length; i++) {
             let myConnection = connections[i];
             if (myConnection.attributes.status === "blocked"){
-              console.log(myConnection.fromUserID);
-              console.log(myConnection.toUserID);
+              //console.log(myConnection.fromUserID);
+              //console.log(myConnection.toUserID);
               if (!(myConnection.fromUserID.toString() === userID.toString())){
                 blockUsers.current.push(myConnection.fromUserID)
               }
@@ -648,10 +648,10 @@ export const TopicPage = () => {
             }
             else if (!(friends.current.some(item => item.id === myConnection.id))){
               if (myConnection.fromUserID.toString() === userID.toString()){
-                friends.current.push({id: myConnection.id, toUserID : myConnection.toUserID, email: myConnection.toUser.email, username: myConnection.toUser.attributes.username})
+                friends.current.push({id: myConnection.id, toUserID : myConnection.toUserID, email: myConnection.toUser.email, username: myConnection.toUser.attributes?.username || "Unknown User"})
               }
               else if (myConnection.toUserID.toString() === userID.toString()){
-                friends.current.push({id: myConnection.id, toUserID : myConnection.fromUserID, email: myConnection.fromUser.email, username: myConnection.fromUser.attributes.username})
+                friends.current.push({id: myConnection.id, toUserID : myConnection.fromUserID, email: myConnection.fromUser.email, username: myConnection.fromUser.attributes?.username || "Unknown User"})
               }
             }
           }
@@ -839,7 +839,7 @@ export const TopicPage = () => {
 
         let unblockedPosts = [];
         for (let index = 0; index < topicPosts.length; index++) {
-          console.log(blockUsers);
+          //console.log(blockUsers);
           let post = topicPosts[index];
           if (!blockUsers.current.includes(post.authorID)){
             unblockedPosts.push(post);
@@ -883,7 +883,7 @@ export const TopicPage = () => {
       message: link,
     };
 
-    console.log(payload);
+    //console.log(payload);
     // socket.emit is used to send events from the client to the server.
     // it's used to send a message to the server when a user wants to send a chat message.
     socket.emit("/chat/send", payload);
@@ -893,7 +893,7 @@ export const TopicPage = () => {
   const handleBlock = (id) => {
     for (let i = 0; i < connections.length; i++) {
       let myConnection = connections[i];
-      console.log(myConnection);
+      //console.log(myConnection);
       if ((myConnection.fromUserID.toString() === id.toString()) && (myConnection.toUserID.toString() === userID.toString())){
         updateConnection(myConnection.id, "blocked");
       }
