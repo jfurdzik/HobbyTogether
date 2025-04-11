@@ -50,10 +50,17 @@ const Autocomplete = ({ suggestions, selectAutocomplete }) => {
   const onKeyDown = (e) => {
     // User pressed the enter key, update the input and close the suggestions
     if (e.keyCode === 13) {
-      setActiveSuggestion(0);
-      setShowSuggestions(false);
-      setUserInput(filteredSuggestions[activeSuggestion]);
+      const selected = filteredSuggestions[activeSuggestion];
+      if (selected) {
+        setUserInput(selected.attributes.username); // show username in box
+        setActiveSuggestion(0);
+        setFilteredSuggestions([]);
+        setShowSuggestions(false);
+        selectAutocomplete(selected.id); // call parent handler with ID
+        console.log("Friend selected is " + selected.id);
+      }
     }
+    
     // User pressed the arrow up key, so decrement the index
     else if (e.keyCode === 38) {
       if (activeSuggestion === 0) {

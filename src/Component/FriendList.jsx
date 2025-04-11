@@ -151,9 +151,12 @@ const FriendList = (props) => {
             <button className="accept-btn" onClick={() => updateConnection(connection, "active")}>
               ✅ Accept
             </button>
-            <button className="reject-btn" onClick={() => updateConnection(connection, "rejected")}>
-              ❌ Reject
-            </button>
+            <button className="reject-btn"
+            onClick={() => removeFriendRequest(connection.id)}
+>
+  ❌ Reject
+</button>
+
           </div>
         );
       }
@@ -204,6 +207,17 @@ const FriendList = (props) => {
         );
       }
     }
+    if (status === "rejected") {
+      return (
+        <button
+          className="accept-btn"
+          onClick={() => updateConnection(connection, "active")}
+        >
+          🔄 Re-add Friend
+        </button>
+      );
+    }
+    
 
     return null;
   };
