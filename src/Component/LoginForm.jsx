@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import "../App.css";
 import guidestyles from "./styleguide.module.css";
 import HomeLeftContent from "./HomeLeftContent";
+import styles from "./register.module.css"; //so that we can style the headers the same
 
 
 const LoginForm = ({ setLoggedIn }) => {
@@ -72,7 +73,7 @@ const LoginForm = ({ setLoggedIn }) => {
       <HomeLeftContent/>
       <div className="login-wrapper">
         <div className="login-section">
-          <h1 className="login-title">Sign In</h1>
+          <h1 className={styles.registerHeading}>Sign In</h1>
           {error && <p className="error-message">{error}</p>}
           <form className="login-form" onSubmit={submitHandler}>
             <div className="input-container">

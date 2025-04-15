@@ -234,7 +234,7 @@ const RegisterForm = ({ setLoggedIn }) => {
     <div className="registrationPageFull" style={pageStyle}>
       <HomeLeftContent/>
       {/*Create a container to hold page content next to the side navigation bar. */}
-      <Box sx = {{display: "flex", flexDirection: "column", position:"relative", height: "100%", width: "85%", justifyContent: "center", alignItems: "center", margin: "0px"}}>
+      <Box sx = {{display: "flex", flexDirection: "column", position:"relative", height: "100%", width: "50%", justifyContent: "center", alignItems: "center", marginLeft: "0"}}>
           <div className={styles.formContainer}>
               <h1 className={styles.registerHeading}>Register</h1>
               <form onSubmit={submitHandler}>
