@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../App.css";
 import guidestyles from "./styleguide.module.css";
+import HomeLeftContent from "./HomeLeftContent";
 
 
 const LoginForm = ({ setLoggedIn }) => {
@@ -68,6 +69,7 @@ const LoginForm = ({ setLoggedIn }) => {
 
   return (
     <div className="login-container">
+      <HomeLeftContent/>
       <div className="login-wrapper">
         <div className="login-section">
           <h1 className="login-title">Sign In</h1>
@@ -98,7 +100,7 @@ const LoginForm = ({ setLoggedIn }) => {
             <p className="forgot-password">
               <Link to="/reset_password">Forgot Password?</Link>
             </p>
-            <button className="login-button" type="submit" disabled={loading}>{loading ? "Logging in..." : "Submit"}</button>
+            <button className="login-button" type="submit" disabled={loading}>{loading ? "Logging in..." : "Log In"}</button>
           </form>
 
           <br/>
