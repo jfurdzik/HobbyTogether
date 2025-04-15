@@ -230,12 +230,23 @@ const RegisterForm = ({ setLoggedIn }) => {
     justifyContent: "space-around",
     gap: "0px"
   };
+
+  const registerBoxStyle = {
+    display: "flex",
+    flexDirection: "column",
+    position: "relative",
+    height: "100%",
+    width: "30vw",
+    justifyContent: "center",
+    alignItems: "center"
+  }
   return (
     <div className="registrationPageFull" style={pageStyle}>
       <HomeLeftContent/>
       {/*Create a container to hold page content next to the side navigation bar. */}
-      <Box sx = {{display: "flex", flexDirection: "column", position:"relative", height: "100%", width: "50%", justifyContent: "center", alignItems: "center", marginLeft: "0"}}>
-          <div className={styles.formContainer}>
+      {/* <Box sx = {{display: "flex", flexDirection: "column", position:"relative", height: "100%", width: "50%", justifyContent: "center", alignItems: "center", marginLeft: "0"}}> */}
+      <div className="login-wrapper" style={registerBoxStyle}>  
+          {/* <div className={styles.formContainer}> */}
               <h1 className={styles.registerHeading}>Register</h1>
               <form onSubmit={submitHandler}>
 
@@ -252,7 +263,7 @@ const RegisterForm = ({ setLoggedIn }) => {
                   <label id='validateEmail' className={styles.verifyButton}>{validUsername}</label>
                   <br/>*/}
 
-                  <label>
+                  <label className="input-label">Username</label> <br/>
                       <input
                           className={`${validUsername === "Good" ? styles.successTextField : validUsername === "Bad" ? styles.failTextField : styles.textField}`}
                           type="username"
@@ -261,10 +272,10 @@ const RegisterForm = ({ setLoggedIn }) => {
                           placeholder={"Username"}
                           onChange={(event) => handleChangeUser(event)}
                       />
-                  </label>
+                  
                   <br/>
 
-                  <label>
+                  <label className="input-label">Email Address</label> <br/>
                       <input
                           className={`${validEmail === "Good" ? styles.successTextField : validEmail === "Bad" ? styles.failTextField : styles.textField}`}
                           type="email"
@@ -273,16 +284,16 @@ const RegisterForm = ({ setLoggedIn }) => {
                           placeholder={"Email-Address"}
                           onChange={(event) => handleChangeEmail(event)}
                       />
-                  </label>
+                  
                   <br/>
-                  <label>
+                  <label className="input-label">Password</label> <br/>
                       <input
                           className={`${validPass === "Good" ? styles.successTextField : validPass === "Bad" ? styles.failTextField : styles.textField}`}
                           type="password"
                           placeholder={"Password"}
                           onChange={(event) => handleChangePass(event)}
                       />
-                  </label>
+                  
                   <br/>
                   {isTyping &&
                       <div className={styles.passBox}>
@@ -306,7 +317,7 @@ const RegisterForm = ({ setLoggedIn }) => {
                   />
               </form>
               <br/>
-              <div style={{alignSelf: 'flex-end', marginTop: "100px"}}>
+              <div style={{alignSelf: 'flex-end', marginTop: "50px", width: "30vw", margin: "auto"}}>
                       <Link to="/login">
                           <button
                               className={`${styles.signUpButton} ${enterLogin ? styles.signupButton : styles.signUpButton}`}
@@ -319,22 +330,10 @@ const RegisterForm = ({ setLoggedIn }) => {
                           }}>Already have an account?
                           </button>
                       </Link>
-                      {/* <br/>
-                      <Link to="/reset-password">
-                          <button
-                              className={`${styles.signUpButton} ${enterAlrdy ? styles.signupButton : styles.signUpButton}`}
-                              style={{ marginBottom: '0px', marginTop: "2vh" }}
-                              onMouseEnter={() => {
-                                  if (!enterAlrdy) setEnterAlrdy(true);
-                              }} onMouseLeave={() => {
-                              if (enterAlrdy) setEnterAlrdy(false);
-                          }}>Forgot Password?
-                          </button>
-                      </Link> */}
               </div>
           </div>
-      </Box>
       </div>
+    //   </div>
   );
 };
 

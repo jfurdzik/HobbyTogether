@@ -1096,6 +1096,7 @@
 
 .login-section,
 .signup-section {
+  /* width: 100%; */
   flex: 1;
   text-align: center;
   display: flex;
@@ -1125,7 +1126,7 @@
 }
 
 .login-input {
-  width: 100%;
+  width: 25vw;
   padding: 12px;
   margin-top: 5px;
   border: 2px solid #ccc;
@@ -1594,4 +1595,8 @@ button:hover {
 .postbody.commentlist .post-author {
   color: #000 !important;
   background: #fff !important;
+}
+
+* {
+  font-family: "Fira Code", serif;
 }
