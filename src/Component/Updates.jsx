@@ -4,6 +4,7 @@ import PostForm from "./PostForm";
 import PostingList from "./PostingList";
 import "./posts.css"
 import guidestyles from "./styleguide.module.css";
+import styles from "./updates.module.css";
 
 
 export const Updates = ({ doRefreshPosts, appRefresh }) => {
@@ -208,8 +209,11 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
       console.log("Hobby Posts", communityPosts)
   }, [allFriendPosts])
 
+    const [friendsActive, setFriendsActive] = useState(true);
+    const [communitiesActive, setCommunitiesActive] = useState(false);
+
   return (
-    <div>
+    <div className={styles.page}>
 
       {/* {showPopup && (
         <div className={'popup'}>
@@ -217,13 +221,18 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
         </div>
       )} */}
 
+        <div className={styles.header}>Updates</div>
+
       <p>Updates: Hub for seeing all friend posts [Changed from seeing all followed communities]</p>
         <p>Post format will be changed when we overhaul.</p>
-        <button onClick={() => {setCommunities(false); setFriends(true);}}>Friends</button>
-        <button onClick={() => {setCommunities(true); setFriends(false);}}>Communities</button>
+        <div className={styles.buttonContainer}>
+        <button className={`${styles.defaultButton} ${friendsActive ? styles.selectedButton : styles.defaultButton}`} onClick={() => {setCommunities(false); setFriends(true); setFriendsActive(true); setCommunitiesActive(false)}}>Friends</button>
+        <button className={`${styles.defaultButton} ${communitiesActive ? styles.selectedButton : styles.defaultButton}`} onClick={() => {setCommunities(true); setFriends(false); setCommunitiesActive(true); setFriendsActive(false)}}>Communities</button>
+    </div>
 
-
+        <div>
         {friends && (
+            <div className={styles.postBox}>
       <PostingList
         refresh={appRefresh}
         posts={allFriendPosts}
@@ -232,9 +241,12 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
         type="postlist"
         loadPosts={loadPosts}
       />
+                <div className={styles.discussionBox}>hello</div>
+            </div>
         )}
 
         {communities && (
+            <div className={styles.postBox}>
             <PostingList
                 refresh={appRefresh}
                 posts={communityPosts}
@@ -243,7 +255,11 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
                 type="postlist"
                 loadPosts={loadPosts}
             />
+                <div className={styles.discussionBox}>hello</div>
+            </div>
         )}
+
+        </div>
     </div>
   );
 };

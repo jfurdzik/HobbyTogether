@@ -4,10 +4,8 @@
   align-items: center;
   justify-content: center;
   background-color: #ffffff;
-  border-radius: 28px;
   width: calc(100% - 100px); 
   min-height: 100vh;
-  margin-left: 100px;
   box-sizing: border-box;
 }
 

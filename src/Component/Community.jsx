@@ -21,9 +21,7 @@ import defaultCommunityImage from "./images/defaultCommunity.png";
 
 const desktopStyles = {
   content: {
-    width: "calc(100% - 120px)",
-    marginLeft: "120px",
-    padding: "20px",
+    width: "100%",
     overflow: "hidden",
     boxSizing: "border-box",
     minHeight: "100vh"
