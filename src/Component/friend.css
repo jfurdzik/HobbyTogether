@@ -328,4 +328,57 @@ body {
     margin: 0;
     list-style: none;
   }
-  
+  /* === Top Tab Navigation (Sticky) === */
+.top-tab-nav {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background-color: #4a4a61;
+  padding: 12px 0;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.top-tab-nav button {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1rem;
+  font-weight: bold;
+  padding: 8px 12px;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: border-bottom 0.2s ease, color 0.2s ease;
+}
+
+.top-tab-nav button.active {
+  border-bottom: 3px solid #89b4fa;
+  color: #f5c2e7;
+}
+
+/* === Bottom Navigation Bar === */
+.bottom-nav-bar {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  background-color: #4a4a61;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 8px 0;
+  z-index: 999;
+}
+
+.bottom-nav-bar .nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.75rem;
+  color: white;
+}
+
+.bottom-nav-bar .nav-item i {
+  font-size: 1.2rem;
+  margin-bottom: 4px;
+}
