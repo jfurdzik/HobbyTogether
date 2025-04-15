@@ -317,7 +317,7 @@ const RegisterForm = ({ setLoggedIn }) => {
                   />
               </form>
               <br/>
-              <div style={{alignSelf: 'flex-end', marginTop: "100px"}}>
+              <div style={{alignSelf: 'flex-end', marginTop: "50px", width: "30vw", margin: "auto"}}>
                       <Link to="/login">
                           <button
                               className={`${styles.signUpButton} ${enterLogin ? styles.signupButton : styles.signUpButton}`}
