@@ -12,7 +12,9 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    
+    border-radius: 15px;
+    box-shadow: 0.5vmin 0.5vmin 2vmin #cccccc;
+    background-color: #D0C6DB;
   }
   
   .loginSection,
@@ -21,9 +23,6 @@
     max-width: 800px;
     margin: auto;
     padding: 30px;
-    border-radius: 15px;
-    box-shadow: 0.5vmin 0.5vmin 2vmin #cccccc;
-    background-color: #D0C6DB;
     flex: 1;
     text-align: center;
     display: flex;
