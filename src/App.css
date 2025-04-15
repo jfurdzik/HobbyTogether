@@ -11,6 +11,7 @@
 .App-header {
   background-color: #ffffff;
   min-height: 100vh;
+  width: 100vw;
   display: flex;
   flex-direction: row;
   align-items: flex-center;
@@ -451,7 +452,7 @@
 .profile-form textarea:focus {
   border-color: #007bff; /* Highlight border on focus */
   background-color: #9d9dae;
-  outline: none; /* Remove default outline */
+  outline: none; /*i Remove default outline */
   box-shadow: 0 0 5px rgba(0, 123, 255, 0.2); /* Add a subtle shadow on focus */
 }
 .profile-form input[type="text"]::placeholder,
@@ -849,7 +850,7 @@
   top: 0;
   height: 100%;
   width: 120px; /* Default width for larger screens */
-  overflow: scroll;
+  overflow: visible;
   display: flex;
   z-index: 100;
   flex-direction: column;
@@ -857,7 +858,6 @@
   justify-content: flex-start;
   background-color: #4A4E69;
   transition: width 0.3s ease-in-out;
-  padding-top: 40px; /* Adds space for top menu */
 }
 
 /* Side Navigation list styling */
@@ -902,37 +902,6 @@
   width: 100%;
 }
 
-@media (max-width: 500px) {
-  .sidenav {
-    width: 120px;
-    display: none; /* Default hidden */
-  }
-  .sidenav.show {
-    display: flex; /* Show when toggled */
-  }
-  .sidenav.hide {
-    display: none;
-  }
-
-  /* Toggle Button */
-  .toggle-btn {
-    position: fixed;
-    top: 20px;
-    left: 10px;
-    background-color: #4A4E69;
-    color: white;
-    border: none;
-    cursor: pointer;
-    padding: 10px;
-    border-radius: 5px;
-    z-index: 200;
-    transition: all 0.3s ease;
-  }
-
-  .toggle-btn:hover {
-    background-color: #3A3E59;
-  }
-}
 
 
 .comment-indicator{

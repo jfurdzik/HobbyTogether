@@ -158,7 +158,7 @@ function App() {
               <Route path="/styleguide" element = {<StyleGuide />}/>
               <Route path="/explore" element = {<Explore />}/>
               <Route path="/create-community" element = {<CreateCommunity />}/>
-              <Route path="/timeline" element = {<Updates />}/>
+              <Route path="/updates" element = {<Updates />}/>
             </Routes>
           </div>
         </header>
