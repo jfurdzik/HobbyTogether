@@ -6,7 +6,7 @@ const Autocomplete = ({
   suggestions,
   selectAutocomplete,
   currentUserId,
-  existingFriendIds
+  existingFriendIds = [] // ✅ default to empty array
 }) => {
   const [activeSuggestion, setActiveSuggestion] = useState(0);
   const [filteredSuggestions, setFilteredSuggestions] = useState([]);
@@ -39,7 +39,7 @@ const Autocomplete = ({
       return;
     }
 
-    if (existingFriendIds.includes(selected.id)) {
+    if (Array.isArray(existingFriendIds) && existingFriendIds.includes(selected.id)) {
       alert("⚠️ You already sent a friend request or you're already friends.");
       return;
     }
@@ -126,11 +126,12 @@ Autocomplete.propTypes = {
   suggestions: PropTypes.instanceOf(Array),
   selectAutocomplete: PropTypes.func.isRequired,
   currentUserId: PropTypes.string.isRequired,
-  existingFriendIds: PropTypes.arrayOf(PropTypes.string).isRequired,
+  existingFriendIds: PropTypes.arrayOf(PropTypes.string)
 };
 
 Autocomplete.defaultProps = {
   suggestions: [],
+  existingFriendIds: [] // ✅ safe default
 };
 
 export default Autocomplete;
