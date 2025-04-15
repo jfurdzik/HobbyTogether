@@ -73,6 +73,7 @@ const LoginForm = ({ setLoggedIn }) => {
     <div className={loginstyles.loginContainer}>
       <HomeLeftContent/>
       <div className={loginstyles.loginWrapper}>
+      
         <div className={loginstyles.loginSection}>
           <h1 className={styles.registerHeading}>Sign In</h1>
           {error && <p className={loginstyles.errorMessage}>{error}</p>}
@@ -89,7 +90,7 @@ const LoginForm = ({ setLoggedIn }) => {
               />
             </div>
             <div className="input-container">
-              <label className="input-label">Password</label>
+              <label className="input-label">Password</label> <br/>
               <input
                 className={loginstyles.loginInput}
                 type="password"
@@ -106,10 +107,10 @@ const LoginForm = ({ setLoggedIn }) => {
           </form>
 
           <br/>
-          <div className={loginstyles.signupSection} style={signUpStyle}>
+          {/* <div className={loginstyles.signupSection} style={signUpStyle}> */}
           <h1 className={loginstyles.newUserTitle}>New to Hobby Together?</h1>
           <Link to="/register" className={loginstyles.signupButton} style={{textDecoration: 'none'}}>Create account</Link>
-          </div>
+          {/* </div> */}
         </div>
       </div>
     </div>
