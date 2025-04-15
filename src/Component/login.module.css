@@ -6,7 +6,6 @@
     min-height: 100vh;
     height: auto;
     padding: 20px;
-    flex-direction: column;
   }
   
   .loginWrapper {
