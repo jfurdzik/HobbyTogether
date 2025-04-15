@@ -5,6 +5,7 @@ import {height} from "@mui/system";
 import guidestyles from "./styleguide.module.css";
 import {Box} from "@mui/material";
 import HomeLeftContent from "./HomeLeftContent";
+import loginstyles from "./login.module.css";
 
 
 function countMatchingElements(stringList, targetString) {
@@ -245,7 +246,7 @@ const RegisterForm = ({ setLoggedIn }) => {
       <HomeLeftContent/>
       {/*Create a container to hold page content next to the side navigation bar. */}
       {/* <Box sx = {{display: "flex", flexDirection: "column", position:"relative", height: "100%", width: "50%", justifyContent: "center", alignItems: "center", marginLeft: "0"}}> */}
-      <div className="login-wrapper" style={registerBoxStyle}>  
+      <div className={loginstyles.loginWrapper} style={registerBoxStyle}>  
           {/* <div className={styles.formContainer}> */}
               <h1 className={styles.registerHeading}>Register</h1>
               <form onSubmit={submitHandler}>
