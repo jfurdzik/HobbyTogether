@@ -8,8 +8,16 @@
     padding: 20px;
   }
   
+  /*used to style box for both login + registration*/
   .loginWrapper {
+    width: 100%;
+    max-width: 600px;
     display: flex;
+    flex-direction: column;
+    gap: 15px; /* spacing between inputs */
+    margin: auto;
+    padding: 10px;
+
     justify-content: space-between;
     align-items: center;
     border-radius: 15px;
@@ -55,7 +63,7 @@
     width: 25vw;
     padding: 12px;
     margin-top: 5px;
-    border: 2px solid #ccc;
+    border: 2px solid black;
     border-radius: 10px;
     font-size: 16px;
     background-color: rgba(74,78,105, 0.5);
@@ -95,13 +103,6 @@
         width: 90vw;
         margin-left: 0;
       }
-    /* .loginWrapper {
-      flex-direction: column;
-      padding: 20px;
-      margin-left: 90px;
-      width: 90vw;
-      margin-left: 0;
-    } */
 
     .loginSection,
     .signupSection {

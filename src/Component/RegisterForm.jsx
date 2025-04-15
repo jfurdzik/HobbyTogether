@@ -237,12 +237,14 @@ const RegisterForm = ({ setLoggedIn }) => {
     flexDirection: "column",
     position: "relative",
     height: "100%",
-    width: "30vw",
     justifyContent: "center",
-    alignItems: "center"
+    alignItems: "center",
+    width:" 100%",
+    maxWidth: "400px",
+    margin: "auto"
   }
   return (
-    <div className="registrationPageFull" style={pageStyle}>
+    <div className={styles.registrationPageFull} style={pageStyle}>
       <HomeLeftContent/>
       {/*Create a container to hold page content next to the side navigation bar. */}
       {/* <Box sx = {{display: "flex", flexDirection: "column", position:"relative", height: "100%", width: "50%", justifyContent: "center", alignItems: "center", marginLeft: "0"}}> */}
@@ -318,7 +320,7 @@ const RegisterForm = ({ setLoggedIn }) => {
                   />
               </form>
               <br/>
-              <div style={{alignSelf: 'flex-end', marginTop: "50px", width: "30vw", margin: "auto"}}>
+              <div style={{alignSelf: 'flex-end', marginTop: "50px", margin: "auto"}}>
                       <Link to="/login">
                           <button
                               className={`${styles.signUpButton} ${enterLogin ? styles.signupButton : styles.signUpButton}`}
