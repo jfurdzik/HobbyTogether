@@ -1,35 +1,53 @@
-/* Responsive Wrapper */
-.responsive-wrapper {
-    padding: 0 10px;
-}
-
-/* General Form Styling */
-.profileform {
+/* === Base Layout === */
+body {
+    overflow-x: hidden;
+    max-width: 100vw;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  
+  .responsive-wrapper {
+    padding: 0 16px;
+    max-width: 100%;
+    overflow-x: hidden;
+    box-sizing: border-box;
+  }
+  
+  /* === Nav Toggle Support === */
+  .hide-nav .sidebar,
+  .hide-nav .nav {
+    display: none;
+  }
+  
+  .hide-nav .maincontent {
+    width: 100%;
+    margin-left: 0;
+  }
+  
+  /* === Form === */
+  .profileform {
     background-color: #1e1e2e;
     border-radius: 8px;
     padding: 20px;
     width: 100%;
     max-width: 300px;
     margin: 20px auto;
-    height: auto;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-}
-
-/* Label Styling */
-.profileform label {
+    box-sizing: border-box;
+  }
+  
+  .profileform label {
     font-size: 1.2rem;
     font-weight: bold;
     color: #cdd6f4;
     margin-bottom: 10px;
-    display: block;
     text-align: center;
-}
-
-/* Input Fields */
-.profileform input[type="text"] {
+  }
+  
+  .profileform input[type="text"] {
     width: 90%;
     padding: 8px;
     border: 1px solid #585b70;
@@ -38,10 +56,10 @@
     background-color: #313244;
     color: #cdd6f4;
     margin-bottom: 10px;
-}
-
-/* Submit Button */
-.submit-btn {
+    box-sizing: border-box;
+  }
+  
+  .submit-btn {
     width: 90%;
     padding: 8px;
     font-size: 1rem;
@@ -49,50 +67,50 @@
     color: #1e1e2e;
     border: none;
     cursor: pointer;
-    transition: 0.3s ease-in-out;
     border-radius: 5px;
-}
-
-.submit-btn:hover {
+    transition: 0.3s ease-in-out;
+  }
+  
+  .submit-btn:hover {
     background-color: #cba6f7;
-}
-
-/* Success & Error Messages */
-.profileform p {
+  }
+  
+  .profileform p {
     margin-top: 10px;
     padding: 10px;
     border-radius: 5px;
     font-size: 1rem;
     text-align: center;
-}
-
-.success {
+  }
+  
+  .success {
     background-color: #a6e3a1;
     color: #1e1e2e;
     border: 1px solid #89b4fa;
-}
-
-.error {
+  }
+  
+  .error {
     background-color: #f38ba8;
     color: #1e1e2e;
     border: 1px solid #f5c6cb;
-}
-
-/* Friend List Container */
-.friend-list {
+  }
+  
+  /* === Friend List === */
+  .friend-list {
     display: flex;
     flex-direction: column;
-    width: 100%;
+    width: calc(100% - 32px);
     max-width: 500px;
     margin: 20px auto;
     background: #1e1e2e;
     border-radius: 10px;
     padding: 20px;
-    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
-}
-
-/* Friend Card */
-.friend-card {
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    overflow-x: hidden;
+    box-sizing: border-box;
+  }
+  
+  .friend-card {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -101,119 +119,76 @@
     border-radius: 8px;
     margin-bottom: 10px;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
-    transition: 0.3s;
-}
-
-.friend-card:hover {
+    transition: transform 0.3s;
+    width: 100%;
+    overflow-wrap: break-word;
+    box-sizing: border-box;
+  }
+  
+  .friend-card:hover {
     transform: scale(1.02);
-}
-
-/* Friend Info */
-.friend-info {
+  }
+  
+  .friend-info {
     font-size: 1rem;
     font-weight: bold;
     color: #cdd6f4;
     word-break: break-word;
-    overflow-wrap: break-word;
     max-width: 180px;
-}
-
-/* Status Label */
-.status {
+  }
+  
+  .friend-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  
+  /* === Status Label === */
+  .status {
     padding: 5px 10px;
     border-radius: 5px;
     font-size: 0.9rem;
     font-weight: bold;
-}
-
-.status.active {
+  }
+  
+  .status.active {
     background-color: #a6e3a1;
     color: #1e1e2e;
-}
-
-.status.blocked {
+  }
+  
+  .status.blocked {
     background-color: #f38ba8;
     color: #1e1e2e;
-}
-
-/* Action Buttons */
-.friend-actions {
-    display: flex;
-    gap: 10px;
-}
-
-/* Button Icons */
-.icon-btn {
+  }
+  
+  /* === Icons === */
+  .icon-btn {
     width: 32px;
     height: 32px;
     cursor: pointer;
     transition: transform 0.2s ease-in-out;
-}
-
-.icon-btn:hover {
+  }
+  
+  .icon-btn:hover {
     transform: scale(1.1);
-}
-
-/* Message Icon */
-.message-icon {
+  }
+  
+  .message-icon {
     filter: brightness(0) saturate(100%) invert(85%) sepia(20%) saturate(200%) hue-rotate(220deg);
-}
-
-/* Block/Unblock Icons */
-.block-icon {
+  }
+  
+  .block-icon {
     filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(349deg);
-}
-
-.unblock-icon {
+  }
+  
+  .unblock-icon {
     filter: invert(60%) sepia(90%) saturate(150%) hue-rotate(120deg);
-}
-
-/* Loading and Error Messages */
-.loading-message,
-.error-message {
-    text-align: center;
-    font-size: 1rem;
-    font-weight: bold;
-    margin-top: 20px;
-}
-
-.error-message {
-    color: #f38ba8;
-}
-
-.loading-message {
-    color: #89b4fa;
-}
-
-/* Responsive Adjustments */
-@media (max-width: 480px) {
-    .profileform,
-    .friend-list {
-        padding: 10px;
-    }
-
-    .friend-card {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
-    }
-
-    .friend-actions {
-        justify-content: flex-start;
-    }
-
-    .friend-info {
-        font-size: 0.9rem;
-        max-width: 100%;
-    }
-}
-
-/* Prevent horizontal scroll */
-body {
-    overflow-x: hidden;
-}
-.accept-btn,
-.reject-btn {
+  }
+  
+  /* === Action Buttons === */
+  .accept-btn,
+  .reject-btn {
     padding: 6px 12px;
     font-size: 0.9rem;
     border-radius: 5px;
@@ -222,12 +197,188 @@ body {
     background-color: #89b4fa;
     color: #1e1e2e;
     transition: background-color 0.3s ease;
-}
-
-.accept-btn:hover {
+  }
+  
+  .accept-btn:hover {
     background-color: #a6e3a1;
+  }
+  
+  .reject-btn:hover {
+    background-color: #f38ba8;
+  }
+  
+  /* === Tabs === */
+  .tab-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 20px auto;
+    padding: 8px 12px;
+    background-color: #313244;
+    border-radius: 8px;
+    gap: 10px;
+    overflow-x: auto;
+    width: calc(100% - 32px);
+    box-sizing: border-box;
+  }
+  
+  .tab-header button {
+    flex: 1;
+    background-color: transparent;
+    border: none;
+    font-size: 1rem;
+    font-weight: bold;
+    color: #cdd6f4;
+    padding: 8px 0;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: 0.3s;
+    white-space: nowrap;
+  }
+  
+  .tab-header button:hover {
+    color: #89b4fa;
+  }
+  
+  .tab-header .active-tab {
+    border-bottom: 2px solid #cba6f7;
+    color: #f5c2e7;
+  }
+  
+  /* === Feedback Messages === */
+  .loading-message,
+  .error-message {
+    text-align: center;
+    font-size: 1rem;
+    font-weight: bold;
+    margin-top: 20px;
+  }
+  
+  .loading-message {
+    color: #89b4fa;
+  }
+  
+  .error-message {
+    color: #f38ba8;
+  }
+  
+  /* === Mobile Responsive === */
+  @media (max-width: 768px) {
+    .profileform,
+    .friend-list {
+      padding: 16px;
+      max-width: 100%;
+      border-radius: 0;
+      box-shadow: none;
+      box-sizing: border-box;
+      margin: 0 auto 20px;
+    }
+  
+    .friend-card {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+      width: 100%;
+    }
+  
+    .friend-info {
+      font-size: 0.95rem;
+      max-width: 100%;
+    }
+  
+    .friend-actions {
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 8px;
+    }
+  
+    .tab-header {
+      flex-direction: row;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      width: calc(100% - 32px);
+      padding: 10px;
+      gap: 0;
+      box-sizing: border-box;
+      margin: 0 auto 20px;
+    }
+  
+    .tab-header button {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      font-size: 0.95rem;
+      border-bottom: 1px solid #45475a;
+    }
+  
+    .submit-btn,
+    .accept-btn,
+    .reject-btn {
+      width: 100%;
+      text-align: center;
+    }
+  
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+    }
+  }
+  .friend-list ul {
+    padding-inline-start: 0;
+    margin: 0;
+    list-style: none;
+  }
+  /* === Top Tab Navigation (Sticky) === */
+.top-tab-nav {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background-color: #4a4a61;
+  padding: 12px 0;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
 }
 
-.reject-btn:hover {
-    background-color: #f38ba8;
+.top-tab-nav button {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1rem;
+  font-weight: bold;
+  padding: 8px 12px;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: border-bottom 0.2s ease, color 0.2s ease;
+}
+
+.top-tab-nav button.active {
+  border-bottom: 3px solid #89b4fa;
+  color: #f5c2e7;
+}
+
+/* === Bottom Navigation Bar === */
+.bottom-nav-bar {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  background-color: #4a4a61;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 8px 0;
+  z-index: 999;
+}
+
+.bottom-nav-bar .nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.75rem;
+  color: white;
+}
+
+.bottom-nav-bar .nav-item i {
+  font-size: 1.2rem;
+  margin-bottom: 4px;
 }
