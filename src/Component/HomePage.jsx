@@ -15,13 +15,17 @@ const HomePage = ({ isLoggedIn, setLoggedIn, doRefreshPosts, appRefresh }) => {
   }, []);
 
   // if the user is not logged in, show the login form.  Otherwise, show the post form
+  const homeContentStyle = {
+    display: "flex",
+    justifyContent: "center",
+  };
   return (
     <div>
       {!userToken ? (
-        <>
+        <div className="HomeContent" style={homeContentStyle}>
           <HomeLeftContent/>
           <LoginForm setLoggedIn={setLoggedIn} />
-        </>
+        </div>
       ) : (
         <Posts doRefreshPosts={doRefreshPosts} appRefresh={appRefresh} />
       )}
