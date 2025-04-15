@@ -1122,7 +1122,7 @@
   border-radius: 15px;
   box-shadow: 0.5vmin 0.5vmin 2vmin #cccccc;
   background-color: #e8e8e8;
-  width: 100%;
+  width: 30vw;
 }
 
 .login-section,
@@ -1132,10 +1132,6 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-}
-
-.signup-section {
-  margin-left: 50px; /* Moves 'New to ALT-F4?' further to the right */
 }
 
 .login-title, .new-user-title {

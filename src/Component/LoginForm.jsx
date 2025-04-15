@@ -61,6 +61,11 @@ const LoginForm = ({ setLoggedIn }) => {
     }
   };
 
+  const signUpStyle = {
+    display: "flex",
+    justifyContent: "center",
+  };
+
   return (
     <div className="login-container">
       <div className="login-wrapper">
@@ -95,10 +100,12 @@ const LoginForm = ({ setLoggedIn }) => {
             </p>
             <button className="login-button" type="submit" disabled={loading}>{loading ? "Logging in..." : "Submit"}</button>
           </form>
-        </div>
-        <div className="signup-section">
-          <h1 className="new-user-title">New to ALT-F4?</h1>
+
+          <br/>
+          <div className="signup-section" style={signUpStyle}>
+          <h1 className="new-user-title">New to Hobby Together?</h1>
           <Link to="/register" className="signup-button" style={{textDecoration: 'none'}}>Create account</Link>
+          </div>
         </div>
       </div>
     </div>
