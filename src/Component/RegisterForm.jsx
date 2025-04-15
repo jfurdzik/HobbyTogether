@@ -4,6 +4,7 @@ import styles from "./register.module.css";
 import {height} from "@mui/system";
 import guidestyles from "./styleguide.module.css";
 import {Box} from "@mui/material";
+import HomeLeftContent from "./HomeLeftContent";
 
 
 function countMatchingElements(stringList, targetString) {
@@ -224,10 +225,16 @@ const RegisterForm = ({ setLoggedIn }) => {
   };
 
 
-
+  const pageStyle = {
+    display: "flex",
+    justifyContent: "space-around",
+    gap: "0px"
+  };
   return (
-      //Create a container to hold page content next to the side navigation bar.
-      <Box sx = {{display: "flex", flexDirection: "column", position:"relative", height: "100%", width: "85%", justifyContent: "center", alignItems: "center"}}>
+    <div className="registrationPageFull" style={pageStyle}>
+      <HomeLeftContent/>
+      {/*Create a container to hold page content next to the side navigation bar. */}
+      <Box sx = {{display: "flex", flexDirection: "column", position:"relative", height: "100%", width: "50%", justifyContent: "center", alignItems: "center", marginLeft: "0"}}>
           <div className={styles.formContainer}>
               <h1 className={styles.registerHeading}>Register</h1>
               <form onSubmit={submitHandler}>
@@ -327,6 +334,7 @@ const RegisterForm = ({ setLoggedIn }) => {
               </div>
           </div>
       </Box>
+      </div>
   );
 };
 

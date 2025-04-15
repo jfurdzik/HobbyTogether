@@ -1,7 +1,7 @@
 .registerHeading {
   font-family: "Fira Code", serif;
   font-style: normal;
-  font-size:8vmin;
+  font-size:6vmin;
   position: relative;
 }
 
@@ -14,7 +14,7 @@
   border-radius: 5px;
   padding: 5vmin;
   box-shadow: 0.5vmin 0.5vmin 2vmin #cccccc;
-  background-color: #e8e8e8;
+  background-color: #D0C6DB;
   min-height: 80%;
 }
 

@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../App.css";
 import guidestyles from "./styleguide.module.css";
+import HomeLeftContent from "./HomeLeftContent";
+import styles from "./register.module.css"; //so that we can style the headers the same
 
 
 const LoginForm = ({ setLoggedIn }) => {
@@ -61,11 +63,17 @@ const LoginForm = ({ setLoggedIn }) => {
     }
   };
 
+  const signUpStyle = {
+    display: "flex",
+    justifyContent: "center",
+  };
+
   return (
     <div className="login-container">
+      <HomeLeftContent/>
       <div className="login-wrapper">
         <div className="login-section">
-          <h1 className="login-title">Sign In</h1>
+          <h1 className={styles.registerHeading}>Sign In</h1>
           {error && <p className="error-message">{error}</p>}
           <form className="login-form" onSubmit={submitHandler}>
             <div className="input-container">
@@ -93,12 +101,14 @@ const LoginForm = ({ setLoggedIn }) => {
             <p className="forgot-password">
               <Link to="/reset_password">Forgot Password?</Link>
             </p>
-            <button className="login-button" type="submit" disabled={loading}>{loading ? "Logging in..." : "Submit"}</button>
+            <button className="login-button" type="submit" disabled={loading}>{loading ? "Logging in..." : "Log In"}</button>
           </form>
-        </div>
-        <div className="signup-section">
-          <h1 className="new-user-title">New to ALT-F4?</h1>
+
+          <br/>
+          <div className="signup-section" style={signUpStyle}>
+          <h1 className="new-user-title">New to Hobby Together?</h1>
           <Link to="/register" className="signup-button" style={{textDecoration: 'none'}}>Create account</Link>
+          </div>
         </div>
       </div>
     </div>
