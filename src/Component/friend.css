@@ -323,4 +323,9 @@ body {
       height: 28px;
     }
   }
+  .friend-list ul {
+    padding-inline-start: 0;
+    margin: 0;
+    list-style: none;
+  }
   
