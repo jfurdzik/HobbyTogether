@@ -319,7 +319,7 @@ const RegisterForm = ({ setLoggedIn }) => {
                           }}>Already have an account?
                           </button>
                       </Link>
-                      <br/>
+                      {/* <br/>
                       <Link to="/reset-password">
                           <button
                               className={`${styles.signUpButton} ${enterAlrdy ? styles.signupButton : styles.signUpButton}`}
@@ -330,7 +330,7 @@ const RegisterForm = ({ setLoggedIn }) => {
                               if (enterAlrdy) setEnterAlrdy(false);
                           }}>Forgot Password?
                           </button>
-                      </Link>
+                      </Link> */}
               </div>
           </div>
       </Box>
