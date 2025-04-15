@@ -228,7 +228,7 @@ const RegisterForm = ({ setLoggedIn }) => {
 
   const pageStyle = {
     display: "flex",
-    justifyContent: "space-around",
+    alignItems: "center",
     gap: "0px"
   };
 

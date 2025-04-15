@@ -135,7 +135,10 @@
   @media (max-width: 480px) {
     .loginWrapper {
       padding: 20px;
-      margin-left: 60px;
+      /* margin-left: 60px; */
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
   
     .loginTitle, .newUserTitle {
