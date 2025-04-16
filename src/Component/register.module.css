@@ -39,7 +39,7 @@
   margin: 1vmin;
   min-width: 150px;
   min-height: 30px;
-  max-width: 400px;
+  max-width: 300px;
 }
 
 .successTextField {
@@ -51,7 +51,7 @@
   border-radius: 10px;
   padding: 0.5vmin 1.5vmin;
   margin: 1vmin;
-  max-width: 400px;
+  max-width: 300px;
 }
 
 .failTextField {
@@ -63,8 +63,8 @@
   border-radius: 10px;
   padding: 0.5vmin 1.5vmin;
   margin: 1vmin;
-  width: 100%;
-  max-width: 400px;
+  /* width: 100%; */
+  max-width: 300px;
 }
 
 input::placeholder {
