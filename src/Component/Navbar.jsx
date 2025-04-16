@@ -1,67 +1,126 @@
 import React, { useState, useEffect } from "react";
+import {useNavigate} from "react-router-dom";
 import { Link } from "react-router-dom";
-import postIcon from "../assets/post.png";
-import friendIcon from "../assets/friends.png";
-import settingsIcon from "../assets/settings.png";
-import helpIcon from "../assets/help.png";
-import teamIcon from "../assets/team.svg";
-import exitIcon from "../assets/exit.png";
-import groupIcon from "../assets/group.png";
-import styleIcon from "../assets/style.svg";
 import { FaChevronRight, FaChevronLeft } from "react-icons/fa"; // Import arrow icons
-
+import defaultProfile from "./images/defaultProfile.jpg";
+import styles from "./navbar.module.css";
+import friendsIcon from "./images/friendsIcon.png";
+import helpIcon from "./images/helpIcon.png";
+import logoutIcon from "./images/logOutIcon.png";
+import communityIcon from "./images/communityIcon.png"
+import aboutIcon from "./images/aboutIcon.png"
+import styleIcon from "./images/styleIcon.png"
+import updatesIcon from "./images/updatesIcon.png"
 const Navbar = ({ toggleModal, logout }) => {
   const [isSidebarVisible, setSidebarVisible] = useState(true);
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 469);
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 1024);
+  const userID = sessionStorage.getItem("user");
+  const [myInfo, setMyInfo] = useState([]);
+  const [username, setUsername] = useState("");
+  const navigate = useNavigate();
+  const loadMyStats = () => {
+    // if the user is not logged in, we don't want to try loading posts, because it will just error out.
+    if (sessionStorage.getItem("token")) {
+
+      let url = process.env.REACT_APP_API_PATH + "/users/" + userID.toString();
+
+      // make an api request to fetch all the posts which are original posts (not comments/don't have a parentId)
+      fetch(url, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + sessionStorage.getItem("token"),
+        },
+      })
+          .then((res) => res.json())
+          .then((result) => {
+            setMyInfo(result);
+            setUsername(() => result.attributes.username)
+            console.log("From NAV: ", result);
+
+          })
+          .catch((err) => {
+            console.log("ERROR loading my profile.");
+          });
+    }
+  };
+
+  useEffect(() => {
+    loadMyStats();
+  }, [])
 
   // Update mobile state on resize
   useEffect(() => {
     const handleResize = () => {
-      setIsMobile(window.innerWidth < 469);
-      if (window.innerWidth >= 468) setSidebarVisible(true); // Ensure sidebar is visible on larger screens
+      setIsMobile(window.innerWidth < 1024);
+      if (window.innerWidth >= 1024) setSidebarVisible(true); // Ensure sidebar is visible on larger screens
     };
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-  }, []);
+  }, );
+
+  const handleNav = (location) => {
+    navigate(location);
+  }
+
+
 
   return (
     <div>
       {/* Toggle Button */}
       {isMobile && (
-        <button className="toggle-btn" onClick={() => setSidebarVisible(!isSidebarVisible)}>
+        <button className={styles.toggleButton} onClick={() => setSidebarVisible(!isSidebarVisible)}>
           {isSidebarVisible ? <FaChevronLeft /> : <FaChevronRight />}
         </button>
       )}
 
       {/* Sidebar */}
-      <div id="sidenav" className={`sidenav ${isSidebarVisible ? "show" : "hide"}`}>
+
+
+      {/* Sidebar */}
+      <div id="sidenav" className= {`${styles.sideNav} ${isSidebarVisible ? styles.visible: styles.hidden}`}>
         <ul id="side-menu-items">
-          
+
+            <Link to="/settings"><img src={defaultProfile} className={styles.profilePic} alt="Settings" title="Settings" /></Link>
+          <p className={styles.profileText}>{username}</p>
+
+          <div className={styles.menuBox}>
+            <li>
+              <div className={styles.menuButton} onClick={() => {handleNav("/updates")}}>
+                <Link to="/updates"><img src={updatesIcon} alt="Updates" title="Updates" /></Link> Updates
+              </div>
+            </li>
           <li>
-            <Link to="/friends"><img src={friendIcon} className="sidenav-icon" alt="Friends" title="Friends" /></Link> Friends
+            <div className={styles.menuButton} onClick={() => {handleNav("/friends")}}>
+            <Link to="/friends"><img src={friendsIcon} alt="Friends" title="Friends" /></Link> Friends
+            </div>
           </li>
           <li>
-            <Link to="/settings"><img src={settingsIcon} className="sidenav-icon" alt="Settings" title="Settings" /></Link> Profile
+            <div className={styles.menuButton} onClick={toggleModal}>
+              <img src={helpIcon} alt="Help" title="Help" /> Help
+            </div>
           </li>
           <li>
-            <button className="link-button" onClick={toggleModal}>
-              <img src={helpIcon} className="sidenav-icon" alt="Help" title="Help" />
-            </button> Help
+            <div className = {styles.menuButton} onClick={logout}>
+              <img src={logoutIcon} alt="Logout" title="Logout" /> Logout
+            </div>
           </li>
           <li>
-            <button className="link-button" onClick={logout}>
-              <img src={exitIcon} className="sidenav-icon" alt="Logout" title="Logout" />
-            </button> Logout
+            <div className = {styles.menuButton} onClick={() => {handleNav("/community")}}>
+            <Link to="/community"><img src={communityIcon} alt="Community" title="Community" /></Link> Community
+            </div>
           </li>
           <li>
-            <Link to="/community"><img src={groupIcon} className="sidenav-icon" alt="Community" title="Community" /></Link> Community
+            <div className = {styles.menuButton} onClick={() => {handleNav("/team")}}>
+            <Link to="/team"><img src={aboutIcon} alt="Team" title="Team" /></Link> Team
+            </div>
           </li>
           <li>
-            <Link to="/team"><img src={teamIcon} className="sidenav-icon" alt="Team" title="Team" /></Link> Team
+            <div className = {styles.menuButton} onClick={() => {handleNav("/styleguide")}}>
+            <Link to="/styleguide"><img src={styleIcon} alt="Style" title="Style" /></Link> Style
+            </div>
           </li>
-          <li>
-            <Link to="/styleguide"><img src={styleIcon} className="sidenav-icon" alt="Style" title="Style" /></Link> Style
-          </li>
+          </div>
         </ul>
       </div>
     </div>

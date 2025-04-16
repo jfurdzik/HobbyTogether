@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import LoginForm from "./LoginForm";
 import Posts from "./Posts";
-import guidestyles from "./styleguide.module.css"
+import guidestyles from "./styleguide.module.css";
 
 
 const HomePage = ({ isLoggedIn, setLoggedIn, doRefreshPosts, appRefresh }) => {
@@ -15,12 +15,11 @@ const HomePage = ({ isLoggedIn, setLoggedIn, doRefreshPosts, appRefresh }) => {
   }, []);
 
   // if the user is not logged in, show the login form.  Otherwise, show the post form
+  
   return (
     <div>
       {!userToken ? (
-        <>
           <LoginForm setLoggedIn={setLoggedIn} />
-        </>
       ) : (
         <Posts doRefreshPosts={doRefreshPosts} appRefresh={appRefresh} />
       )}

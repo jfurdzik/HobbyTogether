@@ -1,0 +1,188 @@
+/* Login page styles */
+.loginContainer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    height: auto;
+    padding: 20px;
+  }
+  
+  /*used to style box for both login + registration*/
+  .loginWrapper {
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px; /* spacing between inputs */
+    margin: auto;
+    padding: 10px;
+
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 15px;
+    box-shadow: 0.5vmin 0.5vmin 2vmin #cccccc;
+    background-color: #D0C6DB;
+  }
+  
+  .loginSection,
+  .signupSection {
+    width: 100%;
+    max-width: 800px;
+    margin: auto;
+    padding: 30px;
+    flex: 1;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .login-title, .newUserTitle {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 20px;
+  }
+  
+  .loginForm {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .login-label {
+    text-align: center;
+    font-weight: bold;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  
+  .loginInput {
+    width: 25vw;
+    padding: 12px;
+    margin-top: 5px;
+    border: 2px solid black;
+    border-radius: 10px;
+    font-size: 16px;
+    background-color: rgba(74,78,105, 0.5);
+  }
+  
+  .loginButton, .signupButton {
+    background-color: #4A4E69;
+    color: white;
+    padding: 12px;
+    font-size: 18px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.3s ease;
+    width: 100%;
+    text-align: center;
+    margin-top: 10px;
+  }
+  
+  .loginButton:hover, .signupButton:hover {
+    background-color: #3a3e55;
+  }
+  
+  .forgotPassword {
+    margin: 10px 0;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  
+  @media (max-width: 1068px) {
+    .loginContainer {
+        flex-direction: column;
+        padding: 20px;
+        margin-left: 90px;
+        width: 90vw;
+        margin-left: 0;
+      }
+
+    .loginSection,
+    .signupSection {
+        width: 100%;
+    }
+  
+    .signupSection {
+      margin-left: 0; /* Removes the margin to make it fit better on small screens */
+      margin-top: 20px;
+    }
+  
+    .loginTitle, .newUserTitle {
+      font-size: 18px;
+    }
+  
+    .loginInput {
+      width: 80%; /* Reduce input field width on smaller screens */
+    }
+  
+    .loginButton, .signupButton {
+      font-size: 16px;
+      width: 80%; /* Reduce button width on smaller screens */
+    }
+  
+    .forgotPassword {
+      font-size: 12px;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .loginWrapper {
+      padding: 20px;
+      /* margin-left: 60px; */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  
+    .loginTitle, .newUserTitle {
+      font-size: 16px;
+    }
+  
+    .loginInput {
+      font-size: 14px;
+      padding: 10px;
+    }
+  
+    .loginButton, .signupButton {
+      font-size: 14px;
+      padding: 10px;
+    }
+  
+    .forgotPassword {
+      font-size: 10px;
+    }
+  }
+  
+  .errorMessage {
+    color: red;
+    font-size: 14px;
+    background: #f8d7da;
+    padding: 10px;
+    border-radius: 5px;
+    margin-bottom: 15px;
+    width: 100%; /* Ensures the error message takes up full width */
+    box-sizing: border-box; /* Prevents padding from affecting the width */
+  }
+  
+  @media (max-width: 768px) {
+    .errorMessage {
+      font-size: 12px; /* Smaller font size on tablets */
+      padding: 8px; /* Reduce padding on smaller screens */
+    }
+  }
+  
+  
+  @media (max-width: 480px) {
+    .errorMessage {
+      font-size: 10px; /* Even smaller font size on mobile */
+      padding: 6px; /* Even smaller padding */
+      margin-bottom: 10px; /* Reduce bottom margin for small screens */
+    }
+  }

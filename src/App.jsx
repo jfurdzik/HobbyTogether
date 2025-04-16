@@ -24,6 +24,7 @@ import DeleteConfirmationPg from "./Component/DeleteConfirmationPg";
 import {StyleGuide} from "./Component/StyleGuide";
 import {Explore} from "./Component/Explore";
 import { CreateCommunity } from "./Component/CreateCommunity";
+import {Updates} from "./Component/Updates";
 
 
 
@@ -95,6 +96,15 @@ function App() {
     });
   }, []);
 
+  // state variable for userToken, intiially set to an empty string
+    const [userToken, setUserToken] = useState("");
+  
+  // useEffect hook, this will run everything inside the callback
+  // function once when the component loads
+  useEffect(() => {
+    setUserToken(sessionStorage.getItem("token"));
+  }, []);
+
   return (
     // the app is wrapped in a router component, that will render the
     // appropriate content based on the URL path.  Since this is a
@@ -105,10 +115,14 @@ function App() {
     <Router basename={process.env.PUBLIC_URL}>
       <div className="App">
         <header className="App-header">
+        {/* only render navbar if logged in */}
+        {userToken && ( 
           <Navbar
-            toggleModal={(e) => toggleModal(e)}
-            logout={(e) => logout(e)}
+          toggleModal={(e) => toggleModal(e)}
+          logout={(e) => logout(e)}
           />
+        )}
+          
           <div className="maincontent" id="mainContent">
             <Routes>
               <Route path="/settings" element={<Settings />} />
@@ -157,6 +171,7 @@ function App() {
               <Route path="/styleguide" element = {<StyleGuide />}/>
               <Route path="/explore" element = {<Explore />}/>
               <Route path="/create-community" element = {<CreateCommunity />}/>
+              <Route path="/updates" element = {<Updates />}/>
             </Routes>
           </div>
         </header>

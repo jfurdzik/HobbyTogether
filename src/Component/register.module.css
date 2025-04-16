@@ -1,28 +1,37 @@
+* {
+  box-sizing: border-box;
+}
 .registerHeading {
   font-family: "Fira Code", serif;
   font-style: normal;
-  font-size:8vmin;
+  font-size:6vmin;
   position: relative;
 }
 
 .formContainer{
-  overflow: scroll;
-  width: 60%;
+  /* overflow: scroll; */
   left: 15%;
   position: relative;
   align-items: center;
   border-radius: 5px;
   padding: 5vmin;
   box-shadow: 0.5vmin 0.5vmin 2vmin #cccccc;
-  background-color: #e8e8e8;
+  background-color: #D0C6DB;
   min-height: 80%;
+
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px; /* spacing between inputs */
+  margin: auto;
+  padding: 10px;
 }
 
 .textField {
   font-family: "Fira Code", serif;
   font-style: normal;
   font-size: 3vmin;
-  width: 50%;
   color: #151515;
   background-color: #9d9dae;
   border-radius: 10px;
@@ -30,30 +39,32 @@
   margin: 1vmin;
   min-width: 150px;
   min-height: 30px;
+  max-width: 400px;
 }
 
 .successTextField {
   font-family: "Fira Code", serif;
   font-style: normal;
   font-size: 3vmin;
-  width: 50%;
   color: #151515;
   background-color: #83d67e;
   border-radius: 10px;
   padding: 0.5vmin 1.5vmin;
   margin: 1vmin;
+  max-width: 400px;
 }
 
 .failTextField {
   font-family: "Fira Code", serif;
   font-style: normal;
   font-size: 3vmin;
-  width: 50%;
   color: #151515;
   background-color: #cf8686;
   border-radius: 10px;
   padding: 0.5vmin 1.5vmin;
   margin: 1vmin;
+  width: 100%;
+  max-width: 400px;
 }
 
 input::placeholder {
@@ -87,7 +98,7 @@ input::placeholder {
   padding: 1vh 2vw;
   cursor: pointer;
   box-shadow: 0.5vmin 0.5vmin 0.5vmin #858585;
-  min-width: 150px;
+  min-width: 100px;
   min-height: 30px;
 }
 
@@ -143,3 +154,13 @@ input::placeholder {
   min-width: 150px;
   min-height: 30px;
 }
+
+@media (max-width: 1068px) {
+  .registrationPageFull {
+      flex-direction: column;
+      padding: 20px;
+      margin-left: 90px;
+      width: 90vw;
+      margin-left: 0;
+    }
+  }

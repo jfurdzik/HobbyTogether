@@ -11,6 +11,7 @@
 .App-header {
   background-color: #ffffff;
   min-height: 100vh;
+  width: 100vw;
   display: flex;
   flex-direction: row;
   align-items: flex-center;
@@ -451,7 +452,7 @@
 .profile-form textarea:focus {
   border-color: #007bff; /* Highlight border on focus */
   background-color: #9d9dae;
-  outline: none; /* Remove default outline */
+  outline: none; /*i Remove default outline */
   box-shadow: 0 0 5px rgba(0, 123, 255, 0.2); /* Add a subtle shadow on focus */
 }
 .profile-form input[type="text"]::placeholder,
@@ -806,8 +807,6 @@
 .maincontent{
   display: flex;
   flex-direction: column;
-
-  justify-content: center;
   flex-grow: 1;
 }
 
@@ -849,7 +848,7 @@
   top: 0;
   height: 100%;
   width: 120px; /* Default width for larger screens */
-  overflow: scroll;
+  overflow: visible;
   display: flex;
   z-index: 100;
   flex-direction: column;
@@ -857,7 +856,6 @@
   justify-content: flex-start;
   background-color: #4A4E69;
   transition: width 0.3s ease-in-out;
-  padding-top: 40px; /* Adds space for top menu */
 }
 
 /* Side Navigation list styling */
@@ -902,37 +900,6 @@
   width: 100%;
 }
 
-@media (max-width: 500px) {
-  .sidenav {
-    width: 120px;
-    display: none; /* Default hidden */
-  }
-  .sidenav.show {
-    display: flex; /* Show when toggled */
-  }
-  .sidenav.hide {
-    display: none;
-  }
-
-  /* Toggle Button */
-  .toggle-btn {
-    position: fixed;
-    top: 20px;
-    left: 10px;
-    background-color: #4A4E69;
-    color: white;
-    border: none;
-    cursor: pointer;
-    padding: 10px;
-    border-radius: 5px;
-    z-index: 200;
-    transition: all 0.3s ease;
-  }
-
-  .toggle-btn:hover {
-    background-color: #3A3E59;
-  }
-}
 
 
 .comment-indicator{
@@ -1101,180 +1068,6 @@
   font-size: 13px;
   color: #000;
   text-align: right;
-}
-
-/* Login page styles */
-.login-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  padding: 20px;
-}
-
-.login-wrapper {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  max-width: 800px;
-  margin: auto;
-  padding: 30px;
-  border-radius: 15px;
-  box-shadow: 0.5vmin 0.5vmin 2vmin #cccccc;
-  background-color: #e8e8e8;
-  width: 100%;
-}
-
-.login-section,
-.signup-section {
-  flex: 1;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.signup-section {
-  margin-left: 50px; /* Moves 'New to ALT-F4?' further to the right */
-}
-
-.login-title, .new-user-title {
-  font-size: 22px;
-  font-weight: bold;
-  margin-bottom: 20px;
-}
-
-.login-form {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.login-label {
-  text-align: center;
-  font-weight: bold;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: 10px;
-}
-
-.login-input {
-  width: 100%;
-  padding: 12px;
-  margin-top: 5px;
-  border: 2px solid #ccc;
-  border-radius: 10px;
-  font-size: 16px;
-  background-color: #e0e0e0;
-}
-
-.login-button, .signup-button {
-  background-color: #4A4E69;
-  color: white;
-  padding: 12px;
-  font-size: 18px;
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: 0.3s ease;
-  width: 100%;
-  text-align: center;
-  margin-top: 10px;
-}
-
-.login-button:hover, .signup-button:hover {
-  background-color: #3a3e55;
-}
-
-.forgot-password {
-  margin: 10px 0;
-  font-size: 14px;
-  font-weight: bold;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-@media (max-width: 1068px) {
-  .login-wrapper {
-    flex-direction: column;
-    padding: 20px;
-    margin-left: 90px;
-  }
-
-  .signup-section {
-    margin-left: 0; /* Removes the margin to make it fit better on small screens */
-    margin-top: 20px;
-  }
-
-  .login-title, .new-user-title {
-    font-size: 18px;
-  }
-
-  .login-input {
-    width: 80%; /* Reduce input field width on smaller screens */
-  }
-
-  .login-button, .signup-button {
-    font-size: 16px;
-    width: 80%; /* Reduce button width on smaller screens */
-  }
-
-  .forgot-password {
-    font-size: 12px;
-  }
-}
-
-@media (max-width: 480px) {
-  .login-wrapper {
-    padding: 20px;
-    margin-left: 60px;
-  }
-
-  .login-title, .new-user-title {
-    font-size: 16px;
-  }
-
-  .login-input {
-    font-size: 14px;
-    padding: 10px;
-  }
-
-  .login-button, .signup-button {
-    font-size: 14px;
-    padding: 10px;
-  }
-
-  .forgot-password {
-    font-size: 10px;
-  }
-}
-
-.error-message {
-  color: red;
-  font-size: 14px;
-  background: #f8d7da;
-  padding: 10px;
-  border-radius: 5px;
-  margin-bottom: 15px;
-  width: 100%; /* Ensures the error message takes up full width */
-  box-sizing: border-box; /* Prevents padding from affecting the width */
-}
-
-@media (max-width: 768px) {
-  .error-message {
-    font-size: 12px; /* Smaller font size on tablets */
-    padding: 8px; /* Reduce padding on smaller screens */
-  }
-}
-
-
-@media (max-width: 480px) {
-  .error-message {
-    font-size: 10px; /* Even smaller font size on mobile */
-    padding: 6px; /* Even smaller padding */
-    margin-bottom: 10px; /* Reduce bottom margin for small screens */
-  }
 }
 
 #delete-button {
@@ -1629,4 +1422,13 @@ button:hover {
 .postbody.commentlist .post-author {
   color: #000 !important;
   background: #fff !important;
+}
+
+* {
+  font-family: "Fira Code", serif;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
 }

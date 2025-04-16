@@ -4,6 +4,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useMediaQuery, useTheme, Button, Box } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import accountCircle from "../pages/community_page/assets/account-circle.svg";
+import refresh from "../pages/community_page/assets/refresh.png";
 import icon from "../pages/community_page/assets/icon.svg";
 import notifications from "../pages/community_page/assets/notifications.svg";
 import styles from "../pages/community_page/community.module.css";
@@ -21,9 +22,7 @@ import defaultCommunityImage from "./images/defaultCommunity.png";
 
 const desktopStyles = {
   content: {
-    width: "calc(100% - 120px)",
-    marginLeft: "120px",
-    padding: "20px",
+    width: "100%",
     overflow: "hidden",
     boxSizing: "border-box",
     minHeight: "100vh"
@@ -800,11 +799,12 @@ export const Community = () => {
           >
             <div className={styles.container}>
               <div className={styles["state-layer"]}>
-                <img className={styles.img} alt="Account" src={accountCircle}/>
+                <img className={styles.img} alt="Refresh" src={refresh}/>
               </div>
             </div>
           </IconButton>
-          <div className={styles["trailing-icon"]}>
+          {/* commented this out bc notifications button does nothing rn */}
+          {/* <div className={styles["trailing-icon"]}>
             <IconButton color="default" size={isMobile ? "small" : "medium"}>
               <div className={styles.container}>
                 <div className={styles["state-layer"]}>
@@ -816,7 +816,7 @@ export const Community = () => {
                 </div>
               </div>
             </IconButton>
-          </div>
+          </div> */}
         </div>
         <h1 className={styles.headline} style={currentStyles.headline}>Welcome!</h1>
       </header>
