@@ -807,8 +807,6 @@
 .maincontent{
   display: flex;
   flex-direction: column;
-
-  justify-content: center;
   flex-grow: 1;
 }
 
@@ -1428,4 +1426,9 @@ button:hover {
 
 * {
   font-family: "Fira Code", serif;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
 }
