@@ -193,36 +193,45 @@ const RegisterForm = ({ setLoggedIn }) => {
     }
   }, []);
 
+  const [noInput, setNoInput] = useState(false);
+
     const submitHandler = (event) => {
     // event.preventDefault() prevents the browser from performing its default action
     // In this instance, it will prevent the page from reloading
     // keeps the form from actually submitting as well
     event.preventDefault();
-    fetch(process.env.REACT_APP_API_PATH + "/auth/signup", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        email,
-        password,
-          attributes,
-      }),
-    })
-      .then((res) => res.json())
-      .then((result) => {
-        // Successfully registered an account
-        console.log(result);
-        // set the auth token and user ID in the session state
-        sessionStorage.setItem("token", result.token);
-        sessionStorage.setItem("user", result.userID);
-        // call setLoggedIn hook from App.jsx to save the login state throughout the app
-        setLoggedIn(true);
-        // Reload the window for when the user logs in to show the posts
-        navigate("/explore");
-        window.location.reload();
-        alert("Welcome to Alt+F4!")
-      });
+
+    //don't allow submit if true and toggle noInput state so can show css
+    if ((email === "") || (password === "") || (username === "")) {
+      setNoInput(true);
+      console.log("no input has been set to true, will not submit form")
+    } else {
+      fetch(process.env.REACT_APP_API_PATH + "/auth/signup", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          password,
+            attributes,
+        }),
+      })
+        .then((res) => res.json())
+        .then((result) => {
+          // Successfully registered an account
+          console.log(result);
+          // set the auth token and user ID in the session state
+          sessionStorage.setItem("token", result.token);
+          sessionStorage.setItem("user", result.userID);
+          // call setLoggedIn hook from App.jsx to save the login state throughout the app
+          setLoggedIn(true);
+          // Reload the window for when the user logs in to show the posts
+          navigate("/explore");
+          window.location.reload();
+          alert("Welcome to Alt+F4!")
+        });
+    }
   };
 
 
