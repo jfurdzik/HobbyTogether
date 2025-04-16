@@ -1,0 +1,10 @@
+.logo {
+    width: 55vw;
+    vertical-align: bottom;
+}
+
+@media (max-width: 1068px) {
+    .logo {
+        width: 90vw;
+    }
+}

@@ -1,12 +1,14 @@
 .content {
   display: flex;
   flex-direction: column;
+  justify-content: flex-start;
   align-items: center;
-  justify-content: center;
   background-color: #ffffff;
   width: calc(100% - 100px); 
   min-height: 100vh;
   box-sizing: border-box;
+  margin-top: 0;
+  padding-top: 0;
 }
 
   

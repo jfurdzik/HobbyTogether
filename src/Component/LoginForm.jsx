@@ -4,6 +4,7 @@ import "../App.css";
 import guidestyles from "./styleguide.module.css";
 import HomeLeftContent from "./HomeLeftContent";
 import styles from "./register.module.css"; //so that we can style the headers the same
+import loginstyles from "./login.module.css";
 
 
 const LoginForm = ({ setLoggedIn }) => {
@@ -69,17 +70,18 @@ const LoginForm = ({ setLoggedIn }) => {
   };
 
   return (
-    <div className="login-container">
+    <div className={loginstyles.loginContainer}>
       <HomeLeftContent/>
-      <div className="login-wrapper">
-        <div className="login-section">
+      <div className={loginstyles.loginWrapper}>
+      
+        <div className={loginstyles.loginSection}>
           <h1 className={styles.registerHeading}>Sign In</h1>
-          {error && <p className="error-message">{error}</p>}
-          <form className="login-form" onSubmit={submitHandler}>
+          {error && <p className={loginstyles.errorMessage}>{error}</p>}
+          <form className={loginstyles.loginForm} onSubmit={submitHandler}>
             <div className="input-container">
               <label className="input-label">Email or Username</label>
               <input
-                className="login-input"
+                className={loginstyles.loginInput}
                 type="text"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -88,9 +90,9 @@ const LoginForm = ({ setLoggedIn }) => {
               />
             </div>
             <div className="input-container">
-              <label className="input-label">Password</label>
+              <label className="input-label">Password</label> <br/>
               <input
-                className="login-input"
+                className={loginstyles.loginInput}
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -98,17 +100,17 @@ const LoginForm = ({ setLoggedIn }) => {
                 required
               />
             </div>
-            <p className="forgot-password">
+            <p className={loginstyles.forgotPassword}>
               <Link to="/reset_password">Forgot Password?</Link>
             </p>
-            <button className="login-button" type="submit" disabled={loading}>{loading ? "Logging in..." : "Log In"}</button>
+            <button className={loginstyles.loginButton} type="submit" disabled={loading}>{loading ? "Logging in..." : "Log In"}</button>
           </form>
 
           <br/>
-          <div className="signup-section" style={signUpStyle}>
-          <h1 className="new-user-title">New to Hobby Together?</h1>
-          <Link to="/register" className="signup-button" style={{textDecoration: 'none'}}>Create account</Link>
-          </div>
+          {/* <div className={loginstyles.signupSection} style={signUpStyle}> */}
+          <h1 className={loginstyles.newUserTitle}>New to Hobby Together?</h1>
+          <Link to="/register" className={loginstyles.signupButton} style={{textDecoration: 'none'}}>Create account</Link>
+          {/* </div> */}
         </div>
       </div>
     </div>
