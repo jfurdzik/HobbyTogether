@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import styles from "./register.module.css";
 import {height} from "@mui/system";
 import guidestyles from "./styleguide.module.css";
-import {Box} from "@mui/material";
+import {Box, Fade} from "@mui/material";
 import HomeLeftContent from "./HomeLeftContent";
 import loginstyles from "./login.module.css";
 
@@ -204,6 +204,7 @@ const RegisterForm = ({ setLoggedIn }) => {
     //don't allow submit if true and toggle noInput state so can show css
     if ((email === "") || (password === "") || (username === "")) {
       setNoInput(true);
+      showPopup()
       console.log("no input has been set to true, will not submit form")
     } else {
       fetch(process.env.REACT_APP_API_PATH + "/auth/signup", {
@@ -229,7 +230,7 @@ const RegisterForm = ({ setLoggedIn }) => {
           // Reload the window for when the user logs in to show the posts
           navigate("/explore");
           window.location.reload();
-          alert("Welcome to Alt+F4!")
+          alert("Welcome to Alt+F4!");
         });
     }
   };
@@ -252,6 +253,14 @@ const RegisterForm = ({ setLoggedIn }) => {
     maxWidth: "400px",
     margin: "auto"
   }
+
+  //this is for the popup feedback for no input in form
+  const [showUpdateMessage, setShowUpdateMessage] = useState(false);
+
+    const showPopup = () => {
+    setShowUpdateMessage(true);
+    setTimeout(() => setShowUpdateMessage(false), 3000); // Hide after 3 seconds
+  };
   return (
     <div className={styles.registrationPageFull} style={pageStyle}>
       <HomeLeftContent/>
@@ -260,6 +269,25 @@ const RegisterForm = ({ setLoggedIn }) => {
       <div className={loginstyles.loginWrapper} style={registerBoxStyle}>  
           {/* <div className={styles.formContainer}> */}
               <h1 className={styles.registerHeading}>Register</h1>
+              {/* this is the no input in form feedback popup */}
+              {showUpdateMessage && (
+                <Fade in={showUpdateMessage} timeout={500}>
+                      <Box sx={{
+                          backgroundColor: "red",
+                          display: "inline-block",
+                          padding: "1vmin",
+                          paddingTop: "0.5vmin",
+                          paddingBottom: "0.5vmin",
+                          borderRadius: "10px",
+                          marginTop: "10vh",
+                          position: "relative",
+                          fontFamily: "Fira Code, serif",
+                          transition: "ease-in-out",
+                          boxShadow: "2px 2px 2px dimgrey"
+                      }}>
+                          <p style={{color: "white"}}>One or more forms are empty!!</p>
+                      </Box>
+                </Fade>)}
               <form onSubmit={submitHandler}>
 
                   {/*<label>
