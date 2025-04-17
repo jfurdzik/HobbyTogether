@@ -16,6 +16,7 @@ import defaultProfile from "./images/defaultProfile.jpg";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { socket } from "../App";
 import CloseIcon from '@mui/icons-material/Close';
+import DropdownButton from "./DropdownButton";
 
 // Import post components from original version
 import Post from "./Post";
@@ -1039,6 +1040,11 @@ export const TopicPage = () => {
           }
         );
     };
+
+    const options = ['Private', 'Public']; //options for dropdown
+    const handleSelect = (option) => { //selection function for dropdown
+      console.log('Selected option:', option);
+    };
     
     return (
       <div className={styles.postForm}>
@@ -1128,6 +1134,7 @@ export const TopicPage = () => {
             />
           </div>
         </div>
+        <DropdownButton options={options} onSelect={handleSelect} />
         <button
             className={styles.postButton}
             onClick={submitHandler}
