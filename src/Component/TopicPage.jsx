@@ -1003,22 +1003,26 @@ export const TopicPage = () => {
       
       const communityId = communityData ? communityData.id : null;
       
+      const postPayload = {
+        authorID: sessionStorage.getItem("user"),
+        content: postText,
+        attributes: {
+          topic: topicName,
+          communityId: communityId,
+          image: imageURL,
+          tags: tags.filter(tag => tag.trim() !== ""),
+          isPrivate: privacy === "Friends Only"
+        },
+      }
+      console.log("Submitting post with payload:", postPayload);
+
       fetch(process.env.REACT_APP_API_PATH + "/posts", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "Authorization": "Bearer " + sessionStorage.getItem("token"),
         },
-        body: JSON.stringify({
-          authorID: sessionStorage.getItem("user"),
-          content: postText,
-          attributes: {
-            topic: topicName,
-            communityId: communityId,
-            image: imageURL,
-            tags: tags.filter(tag => tag.trim() !== "")
-          },
-        }),
+        body: JSON.stringify(postPayload),
       })
         .then((res) => res.json())
         .then(
@@ -1041,9 +1045,11 @@ export const TopicPage = () => {
         );
     };
 
-    const options = ['Private', 'Public']; //options for dropdown
-    const handleSelect = (option) => { //selection function for dropdown
+    const [privacy, setPrivacy] = useState("Public"); //state to track dropdwon selection
+    const options = ['Friends Only', 'Public']; //options for dropdown
+    const handleSelectDrop = (option) => { //selection function for dropdown
       console.log('Selected option:', option);
+      setPrivacy(option); //set state based on option picked
     };
     
     return (
@@ -1134,7 +1140,7 @@ export const TopicPage = () => {
             />
           </div>
         </div>
-        <DropdownButton options={options} onSelect={handleSelect} />
+        <DropdownButton options={options} onSelect={handleSelectDrop} defaultText="Choose Privacy"/>
         <button
             className={styles.postButton}
             onClick={submitHandler}
