@@ -1,9 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
+import "./dropdown.css";
 
 function DropdownButton({ options, onSelect, defaultText = "Select an option" }) {
     const [isOpen, setIsOpen] = useState(false); //is the dropdown open
     const [selectedOption, setSelectedOption] = useState(null); //which option selected
     const dropdownRef = useRef(null); //persist vals btwn renders
+    const [isPrivate, setIsPrivate] = useState(false);
 
     const toggleDropdown = () => {
         setIsOpen(!isOpen); //switch to closed if open and vv
@@ -31,20 +33,22 @@ function DropdownButton({ options, onSelect, defaultText = "Select an option" })
         };
     }, []);
 
+    const handleToggle = () => {
+        setIsPrivate(prev => !prev);
+      };
+
     return (
         <div className="dropdown" ref={dropdownRef}>
-          <button onClick={toggleDropdown}>
-            {/* show the current selection, or the placeholder if nothing’s picked yet */}
-            {selectedOption ? selectedOption : defaultText}
-          </button>
-          {isOpen && (
-            <ul>
-              {options.map((option, index) => (
-                <button key={index} onClick={() => handleOptionClick(option)}>
-                  {option}
-                </button>
-              ))}
-            </ul>
-          )}
+          <label className="switch">
+            <input
+                type="checkbox"
+                checked={isPrivate}
+                onChange={handleToggle}
+            />
+            <span className="slider round"></span>
+            </label>
+            <div style={{ marginTop: '0.5rem' }}>
+                {isPrivate ? "Private (Friends Only)" : "Public (Everyone)"}
+            </div>
         </div>
 )} export default DropdownButton;
