@@ -1135,6 +1135,7 @@ export const TopicPage = () => {
             />
           </div>
         </div>
+        <br/>
         <DropdownButton onSelect={(visibility) => {
           console.log("Selected visibility: ", visibility);
           setPrivacy(visibility);

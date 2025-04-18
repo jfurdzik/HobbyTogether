@@ -15,6 +15,7 @@ function DropdownButton({onSelect, defaultText = "Select an option" }) {
 
     return (
         <div className="dropdown" ref={dropdownRef}>
+          Post settings: <br/>
           <label className="switch">
             <input
                 type="checkbox"
