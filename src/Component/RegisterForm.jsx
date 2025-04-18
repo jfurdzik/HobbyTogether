@@ -98,15 +98,18 @@ const RegisterForm = ({ setLoggedIn }) => {
 
 
   const handleChangeUser = (event) => {
+      setNoInput(false);
       if((event.target.value.length > 2) && (!takenUsernames.includes(event.target.value.toString()))){
       setValidUsername('Good');
       attributes.username = event.target.value;
+      setUsername(event.target.value);
       }
       else{
           setValidUsername('Bad');
       }
   }
     const handleChangeEmail = (event) => {
+    setNoInput(false);
     setText(event.target.value);
     setEmail(event.target.value);
     const isCharPresent = event.target.value.toString().includes("@");
@@ -123,6 +126,7 @@ const RegisterForm = ({ setLoggedIn }) => {
     const [isTyping, setIsTyping] = useState(false);
 
     const handleChangePass = (event) => {
+    setNoInput(false);
     setText(event.target.value);
     setPassword(event.target.value);
     setEnterPass(true);
@@ -201,6 +205,9 @@ const RegisterForm = ({ setLoggedIn }) => {
     // keeps the form from actually submitting as well
     event.preventDefault();
 
+  console.log("email:", email);
+  console.log("password:", password);
+  console.log("username:", username);
     //don't allow submit if true and toggle noInput state so can show css
     if ((email === "") || (password === "") || (username === "")) {
       setNoInput(true);
