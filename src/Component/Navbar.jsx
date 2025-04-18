@@ -18,6 +18,8 @@ const Navbar = ({ toggleModal, logout }) => {
   const [myInfo, setMyInfo] = useState([]);
   const [username, setUsername] = useState("");
   const navigate = useNavigate();
+
+  const [sideBar, setSideBar] = useState(window.innerWidth < 425);
   const loadMyStats = () => {
     // if the user is not logged in, we don't want to try loading posts, because it will just error out.
     if (sessionStorage.getItem("token")) {
@@ -76,8 +78,36 @@ const Navbar = ({ toggleModal, logout }) => {
 
       {/* Sidebar */}
 
+      {sideBar && (
+      <div>
+          <div id="sidenav" className= {`${styles.sideNav} ${isSidebarVisible ? styles.visible: styles.hidden}`}>
 
-      {/* Sidebar */}
+              <div className={styles.menuBox}>
+
+                  <div className={styles.menuButton} onClick={() => {handleNav("/updates")}}>
+                    <Link to="/updates"><img src={updatesIcon} alt="Updates" title="Updates" /></Link>
+                  </div>
+                  <div className = {styles.menuButton} onClick={() => {handleNav("/community")}}>
+                    <Link to="/community"><img src={communityIcon} alt="Community" title="Community" /></Link>
+                  </div>
+
+                  <div className={styles.menuButton} onClick={() => {handleNav("/friends")}}>
+                    <Link to="/friends"><img src={friendsIcon} alt="Friends" title="Friends" /></Link>
+                  </div>
+
+                  <div className={styles.menuButton} onClick={() => {handleNav("/settings")}}>
+                    <Link to="/settings"><img src={defaultProfile} className={styles.profilePic} alt="Settings" title="Settings" /></Link>
+                  </div>
+
+              </div>
+          </div>
+        </div>
+
+      )}
+
+
+      {!sideBar && (
+          <div>
       <div id="sidenav" className= {`${styles.sideNav} ${isSidebarVisible ? styles.visible: styles.hidden}`}>
         <ul id="side-menu-items">
 
@@ -123,6 +153,8 @@ const Navbar = ({ toggleModal, logout }) => {
           </div>
         </ul>
       </div>
+    </div>
+        )}
     </div>
   );
 };
