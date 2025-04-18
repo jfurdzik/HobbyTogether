@@ -1,6 +1,6 @@
 .page{
   width: calc(100%);
-  background: #ffffff;
+  background: linear-gradient(to top,rgba(255, 255, 255, 1) 50%, #D0C6DB 90%);
   position: relative;
   left: 0;
   top:0;
@@ -9,7 +9,7 @@
 
 
 .header{
-  background: #2d2f4a;
+  background: #4A4E69;
   color: white;
   display: flex;
   position: relative;
@@ -17,7 +17,8 @@
   align-items: center;
   font-size: 7.5vmin;
   padding: 20px 0px;
-  width: 100%
+  width: 100%;
+  box-shadow: 0px 2px 8px #181818;
 }
 
 .defaultButton{
@@ -88,7 +89,6 @@
 @media (max-width: 425px) {
   .page{
     width: calc(100%);
-    background: #ffffff;
     position: absolute;
     left: 0;
     top:0;
