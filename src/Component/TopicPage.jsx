@@ -1011,7 +1011,7 @@ export const TopicPage = () => {
           communityId: communityId,
           image: imageURL,
           tags: tags.filter(tag => tag.trim() !== ""),
-          isPrivate: privacy === "Friends Only"
+          isPrivate: privacy === "Private"
         },
       }
       console.log("Submitting post with payload:", postPayload);
@@ -1046,11 +1046,6 @@ export const TopicPage = () => {
     };
 
     const [privacy, setPrivacy] = useState("Public"); //state to track dropdwon selection
-    const options = ['Friends Only', 'Public']; //options for dropdown
-    const handleSelectDrop = (option) => { //selection function for dropdown
-      console.log('Selected option:', option);
-      setPrivacy(option); //set state based on option picked
-    };
     
     return (
       <div className={styles.postForm}>
@@ -1140,7 +1135,10 @@ export const TopicPage = () => {
             />
           </div>
         </div>
-        <DropdownButton options={options} onSelect={handleSelectDrop} defaultText="Choose Privacy"/>
+        <DropdownButton onSelect={(visibility) => {
+          console.log("Selected visibility: ", visibility);
+          setPrivacy(visibility);
+        }}/>
         <button
             className={styles.postButton}
             onClick={submitHandler}
