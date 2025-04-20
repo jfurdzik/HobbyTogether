@@ -16,6 +16,7 @@ import defaultProfile from "./images/defaultProfile.jpg";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { socket } from "../App";
 import CloseIcon from '@mui/icons-material/Close';
+import DropdownButton from "./DropdownButton";
 
 // Import post components from original version
 import Post from "./Post";
@@ -1002,22 +1003,26 @@ export const TopicPage = () => {
       
       const communityId = communityData ? communityData.id : null;
       
+      const postPayload = {
+        authorID: sessionStorage.getItem("user"),
+        content: postText,
+        attributes: {
+          topic: topicName,
+          communityId: communityId,
+          image: imageURL,
+          tags: tags.filter(tag => tag.trim() !== ""),
+          isPrivate: privacy === "Private"
+        },
+      }
+      console.log("Submitting post with payload:", postPayload);
+
       fetch(process.env.REACT_APP_API_PATH + "/posts", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "Authorization": "Bearer " + sessionStorage.getItem("token"),
         },
-        body: JSON.stringify({
-          authorID: sessionStorage.getItem("user"),
-          content: postText,
-          attributes: {
-            topic: topicName,
-            communityId: communityId,
-            image: imageURL,
-            tags: tags.filter(tag => tag.trim() !== "")
-          },
-        }),
+        body: JSON.stringify(postPayload),
       })
         .then((res) => res.json())
         .then(
@@ -1039,6 +1044,8 @@ export const TopicPage = () => {
           }
         );
     };
+
+    const [privacy, setPrivacy] = useState("Public"); //state to track dropdwon selection
     
     return (
       <div className={styles.postForm}>
@@ -1128,6 +1135,11 @@ export const TopicPage = () => {
             />
           </div>
         </div>
+        <br/>
+        <DropdownButton onSelect={(visibility) => {
+          console.log("Selected visibility: ", visibility);
+          setPrivacy(visibility);
+        }}/>
         <button
             className={styles.postButton}
             onClick={submitHandler}

@@ -332,7 +332,7 @@ export const Explore = () => {
       sx={{
         position: "relative",
         backgroundColor: "white",
-        height: "100%",
+        height: isMobile ? "100%" : "100%",
         width: isMobile ? "100%" : "92%",
         left: isMobile ? 0 : "120px",
         alignItems: "center",
@@ -346,7 +346,7 @@ export const Explore = () => {
         sx={{
           position: "absolute",
           backgroundColor: "#f5f5f5",
-          height: isMobile ? "90vh" : "85vh",
+          height: isMobile ? "80%" : "85vh",
           width: isMobile ? "100%" : "80%",
           margin: isMobile ? "20px" : "20px",
           boxShadow: isMobile ? "none" : "4px 4px 4px #d4d4d4",
