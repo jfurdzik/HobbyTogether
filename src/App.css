@@ -1413,7 +1413,7 @@ button:hover {
 /* Specific paragraphs in comments */
 .comments.show p,
 .commentlist p {
-  color: #000 !important;
+  color: #fff !important;
 }
 
 /* Recursive comments */
@@ -1431,4 +1431,21 @@ button:hover {
 html, body {
   margin: 0;
   padding: 0;
+}
+.MuiPaper-root.commentlist {
+  background: linear-gradient(145deg, #323454, #242638) !important;
+  border: 1px solid rgba(187, 134, 252, 0.15) !important;
+  color: #e0e0e0 !important;
+}
+
+/* For the text content */
+.MuiTypography-root {
+  color: #e0e0e0 !important;
+}
+
+.css-1ghc2pd-MuiTypography-root {
+  color: #ffffff !important; /* Pure white */
+}
+.css-w4nesw-MuiInputBase-input-MuiOutlinedInput-input {
+  color: #000000 !important; /* Pure black */
 }
