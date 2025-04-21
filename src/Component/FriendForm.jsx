@@ -119,6 +119,8 @@ const FriendForm = ({ userid, loadFriends }) => {
           <Autocomplete
             suggestions={users}
             selectAutocomplete={(e) => selectAutocomplete(e)}
+            currentUserId={userid}
+            existingFriendIds={[...existingFriends]}
           />
         </div>
       </label>

@@ -54,7 +54,7 @@ const Autocomplete = ({
 
   const onClick = (e) => {
     const selected = filteredSuggestions.find(
-      (s) => s.id === e.currentTarget.id
+      (s) => String(s.id) === e.currentTarget.id
     );
     handleSelect(selected);
   };
