@@ -52,15 +52,15 @@
        Fixed works since it will stay fixed to the side - 0 from both left and top. */
     left:0px;
     top:0px;
-    height:100%;
     width:250px;
+    height: 100%;
     /* internally to this container, we want to use flex positioning of the menu elements */
     display:flex;
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    overflow: visible;
-    position: relative;
+    overflow: scroll;
+    position: fixed;
     z-index: 1000;
     background-color: #4A4E69;
 }

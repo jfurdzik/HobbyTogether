@@ -68,6 +68,10 @@ const Navbar = ({ toggleModal, logout }) => {
     navigate(location);
   }
 
+  const handleError = (e) => {
+    e.target.src = defaultProfile;
+  };
+
 
 
   return (
@@ -114,7 +118,7 @@ const Navbar = ({ toggleModal, logout }) => {
       <div id="sidenav" className= {`${styles.sideNav} ${isSidebarVisible ? styles.visible: styles.hidden}`}>
         <ul id="side-menu-items">
 
-            <Link to="/settings"><img src={picture} className={styles.profilePic} alt="Settings" title="Settings" /></Link>
+            <Link to="/settings"><img src={picture} onError={handleError} className={styles.profilePic} alt="Settings" title="Settings" /></Link>
           <p className={styles.profileText}>{username}</p>
 
           <div className={styles.menuBox}>
