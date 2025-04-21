@@ -1342,7 +1342,7 @@ const [privacy, setPrivacy] = useState("Public");
     top: 0,
     zIndex: 10,
     backdropFilter: "blur(10px)",
-    padding: "16px 24px"
+    padding: "16px 80px"
   }}
 >
   <div style={{ display: 'flex', alignItems: 'flex-start', width: '100%', justifyContent: 'space-between' }}>
