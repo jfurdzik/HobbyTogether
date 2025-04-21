@@ -3,24 +3,37 @@ import { Link, useNavigate } from "react-router-dom";
 import "../App.css";
 import guidestyles from "./styleguide.module.css";
 import HomeLeftContent from "./HomeLeftContent";
-import styles from "./register.module.css"; //so that we can style the headers the same
+import styles from "./register.module.css";
 import loginstyles from "./login.module.css";
-
 
 const LoginForm = ({ setLoggedIn }) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loginAttempts, setLoginAttempts] = useState(0);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
+  const MAX_ATTEMPTS = 7;
+  const isLockedOut = loginAttempts >= MAX_ATTEMPTS;
+
   const submitHandler = async (event) => {
     event.preventDefault();
+
+    if (isLockedOut) {
+      window.alert(
+        "You’ve reached the maximum number of login attempts.\n\nPlease create an account or reset your password."
+      );
+      return;
+    }
+
     setError("");
+
     if (!email || !password) {
       setError("Email and password are required.");
       return;
     }
+
     setLoading(true);
     try {
       const response = await fetch(`${process.env.REACT_APP_API_PATH}/auth/login`, {
@@ -28,34 +41,48 @@ const LoginForm = ({ setLoggedIn }) => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
+
       if (!response.ok) {
-        if (response.status === 401) {
-          throw new Error("Incorrect email or password.");
-        } else {
-          throw new Error("Incorrect email or password.");
+        const newAttempts = loginAttempts + 1;
+        setLoginAttempts(newAttempts);
+
+        if (newAttempts === MAX_ATTEMPTS) {
+          window.alert(
+            "You’ve reached the maximum number of login attempts.\n\nPlease create an account or reset your password."
+          );
         }
+
+        throw new Error("Incorrect email or password.");
       }
-      
+
       const text = await response.text();
-      const result = text ? JSON.parse(text) : {}; 
-  
+      const result = text ? JSON.parse(text) : {};
+
       if (!result.token || !result.userID) {
+        const newAttempts = loginAttempts + 1;
+        setLoginAttempts(newAttempts);
+
+        if (newAttempts === MAX_ATTEMPTS) {
+          window.alert(
+            "You’ve reached the maximum number of login attempts.\n\nPlease create an account or reset your password."
+          );
+        }
+
         throw new Error("Invalid server response.");
       }
-  
+
       sessionStorage.setItem("token", result.token);
       sessionStorage.setItem("user", result.userID);
       setLoggedIn(true);
-      
+
       const redirectPath = sessionStorage.getItem("loginRedirect");
-      
       if (redirectPath) {
         sessionStorage.removeItem("loginRedirect");
         navigate(redirectPath);
       } else {
         navigate("/community");
       }
-      
+
       window.location.reload();
     } catch (err) {
       setError(err.message || "Something went wrong. Please try again.");
@@ -64,53 +91,82 @@ const LoginForm = ({ setLoggedIn }) => {
     }
   };
 
-  const signUpStyle = {
-    display: "flex",
-    justifyContent: "center",
-  };
-
   return (
     <div className={loginstyles.loginContainer}>
-      <HomeLeftContent/>
+      <HomeLeftContent />
       <div className={loginstyles.loginWrapper}>
-      
         <div className={loginstyles.loginSection}>
           <h1 className={styles.registerHeading}>Sign In</h1>
-          {error && <p className={loginstyles.errorMessage}>{error}</p>}
+
+          {error && (
+            <>
+              <p className={loginstyles.errorMessage}>{error}</p>
+              {loginAttempts > 0 && !isLockedOut && (
+                <p className={loginstyles.errorMessage}>
+                  Failed attempts: <strong>{loginAttempts}</strong>
+                </p>
+              )}
+            </>
+          )}
+
           <form className={loginstyles.loginForm} onSubmit={submitHandler}>
-            <div className="input-container">
-              <label className="input-label">Email or Username</label>
+            <div className={loginstyles.inputContainer}>
+              <label className={loginstyles.inputLabel} htmlFor="email">Email</label>
               <input
-                className={loginstyles.loginInput}
-                type="text"
+                id="email"
+                className={`${loginstyles.loginInput} ${isLockedOut ? loginstyles.lockedOutInput : ""}`}
+                type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@example.com"
                 required
+                disabled={isLockedOut}
               />
             </div>
-            <div className="input-container">
-              <label className="input-label">Password</label> <br/>
+
+            <div className={loginstyles.inputContainer}>
+              <label className={loginstyles.inputLabel} htmlFor="password">Password</label>
               <input
-                className={loginstyles.loginInput}
+                id="password"
+                className={`${loginstyles.loginInput} ${isLockedOut ? loginstyles.lockedOutInput : ""}`}
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password"
                 required
+                disabled={isLockedOut}
               />
             </div>
+
             <p className={loginstyles.forgotPassword}>
               <Link to="/reset_password">Forgot Password?</Link>
             </p>
-            <button className={loginstyles.loginButton} type="submit" disabled={loading}>{loading ? "Logging in..." : "Log In"}</button>
+
+            <button
+              className={loginstyles.loginButton}
+              type="submit"
+              disabled={loading || isLockedOut}
+            >
+              {loading ? "Logging in..." : "Log In"}
+            </button>
           </form>
 
-          <br/>
-          {/* <div className={loginstyles.signupSection} style={signUpStyle}> */}
+          {isLockedOut && (
+            <p className={loginstyles.lockoutMessage}>
+              🚫 Login locked after {MAX_ATTEMPTS} failed attempts.<br />
+              Please reset your password or try again later.
+            </p>
+          )}
+
+          <br />
           <h1 className={loginstyles.newUserTitle}>New to Hobby Together?</h1>
-          <Link to="/register" className={loginstyles.signupButton} style={{textDecoration: 'none'}}>Create account</Link>
-          {/* </div> */}
+          <Link
+            to="/register"
+            className={loginstyles.signupButton}
+            style={{ textDecoration: "none" }}
+          >
+            Create account
+          </Link>
         </div>
       </div>
     </div>
