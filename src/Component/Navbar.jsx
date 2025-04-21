@@ -17,6 +17,7 @@ const Navbar = ({ toggleModal, logout }) => {
   const userID = sessionStorage.getItem("user");
   const [myInfo, setMyInfo] = useState([]);
   const [username, setUsername] = useState("");
+  const [picture, setPicture] = useState("");
   const navigate = useNavigate();
   const loadMyStats = () => {
     // if the user is not logged in, we don't want to try loading posts, because it will just error out.
@@ -35,8 +36,10 @@ const Navbar = ({ toggleModal, logout }) => {
           .then((res) => res.json())
           .then((result) => {
             setMyInfo(result);
-            setUsername(() => result.attributes.username)
+            setUsername(() => result.attributes.username);
+            setPicture(() => result.attributes.picture);
             console.log("From NAV: ", result);
+            console.log("Result Attributes: ", result.attributes);
 
           })
           .catch((err) => {
@@ -81,7 +84,7 @@ const Navbar = ({ toggleModal, logout }) => {
       <div id="sidenav" className= {`${styles.sideNav} ${isSidebarVisible ? styles.visible: styles.hidden}`}>
         <ul id="side-menu-items">
 
-            <Link to="/settings"><img src={defaultProfile} className={styles.profilePic} alt="Settings" title="Settings" /></Link>
+            <Link to="/settings"><img src={picture} className={styles.profilePic} alt="Settings" title="Settings" /></Link>
           <p className={styles.profileText}>{username}</p>
 
           <div className={styles.menuBox}>

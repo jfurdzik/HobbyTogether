@@ -1,6 +1,8 @@
 .profilePic{
-    width: 180px;
-    border-radius: 100px;
+    width: 15vw;                /* 30% of viewport width */
+    aspect-ratio: 1 / 1;        /* Keeps it a square */
+    border-radius: 50%;         /* Makes it a circle */
+    object-fit: cover;          /* Ensures image fills the shape */
     z-index: 1000;
 }
 
