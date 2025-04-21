@@ -1,9 +1,11 @@
 .profilePic{
+    margin-top: 0px;
     width: 15vw;                /* 30% of viewport width */
     aspect-ratio: 1 / 1;        /* Keeps it a square */
     border-radius: 50%;         /* Makes it a circle */
     object-fit: cover;          /* Ensures image fills the shape */
     z-index: 1000;
+    align-self: flex-start;
 }
 
 .profileText{
@@ -11,10 +13,12 @@
     font-size: 80%;
     font-weight: bold;
     margin-top: 0;
-    margin-bottom: 50px;
+    margin-bottom: 30px;
     z-index: 1000;
 }
-
+.side-menu-items {
+    padding-top: 0px;
+}
 .menuButton{
     postion: relative;
     display: flex;
@@ -66,9 +70,10 @@
 }
 .sideNav ul{
     list-style-type: none;
-    padding:10px;
+    padding-top: 0px;
+    padding-right: 20px;
     margin:0px;
-    margin-top: 40px;
+    margin-top: 20px;
     position: relative;
     z-index: 1000;
 }
