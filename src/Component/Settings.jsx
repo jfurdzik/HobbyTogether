@@ -7,7 +7,7 @@ import guidestyles from "./styleguide.module.css";
 
 
 
-const Settings = () => {
+const Settings = ({toggleModal, logout}) => {
   const navigate = useNavigate();
   //DELETE BUTTON MODAL set to false initially (hide)
   
@@ -30,7 +30,8 @@ const Settings = () => {
   return (
     <div className="settings">
       <p>Profile</p>
-      <Profile userid={sessionStorage.getItem("user")} />
+      <Profile userid={sessionStorage.getItem("user")} toggleModal={(e) => toggleModal(e)}
+          logout={(e) => logout(e)}  />
       <DeleteButton/>
     </div>    
   );

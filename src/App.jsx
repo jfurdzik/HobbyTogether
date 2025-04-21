@@ -125,7 +125,8 @@ function App() {
           
           <div className="maincontent" id="mainContent">
             <Routes>
-              <Route path="/settings" element={<Settings />} />
+              <Route path="/settings" element={<Settings toggleModal={(e) => toggleModal(e)}
+                                                         logout={(e) => logout(e)} />} />
               <Route
                 path="/"
                 element={
