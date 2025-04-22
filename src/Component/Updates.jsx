@@ -36,19 +36,20 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
                 setShowPopup(false); // Hide after 3 seconds
             }, 1000);
 
-            let url = process.env.REACT_APP_API_PATH + "/users/" + userID.toString();
-
+            let url = `https://webdev.cse.buffalo.edu/hci/api/api/altf4/users/${userID}`;
+            console.log(url)
             // make an api request to fetch all the posts which are original posts (not comments/don't have a parentId)
             fetch(url, {
                 method: "GET",
                 headers: {
                     "Content-Type": "application/json",
-                    Authorization: "Bearer " + sessionStorage.getItem("token"),
+                    Authorization: "Bearer " + userToken,
                 },
             })
                 .then((res) => res.json())
                 .then((result) => {
                     setMyInfo(result);
+                    console.log (myInfo);
                     let lowerHobbies = [];
                     for (let i = 0; i < result.attributes.selectedHobbies.length; i++){
                         let hobby = result.attributes.selectedHobbies[i];
@@ -190,8 +191,8 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
 
   useEffect(() => {
     // the first thing we do when the component is ready is load the posts.
+      loadMyStats();
     loadFriends();
-    loadMyStats()
   }, []);
 
   useEffect(() =>{
