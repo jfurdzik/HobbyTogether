@@ -1,9 +1,17 @@
 import React, { useState, useEffect } from "react";
+import {useNavigate} from "react-router-dom";
 import "../App.css";
 import styles from "./styleguide.module.css";
 import guidestyles from "./styleguide.module.css";
+import SwipeScreenProfile from "./SwipeScreenProfile";
+import { useSwipeable } from 'react-swipeable';
+import helpIcon from "./images/helpIcon.png";
+import logoutIcon from "./images/logOutIcon.png";
+import {Link} from "react-router-dom";
+import aboutIcon from "./images/aboutIcon.png";
+import styleIcon from "./images/styleIcon.png";
 
-const Profile = () => {
+const Profile = ({toggleModal, logout}) => {
   const [username, setUsername] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -12,6 +20,7 @@ const Profile = () => {
   const [updateMessage, setUpdateMessage] = useState(""); // ✅ Confirmation Message
   const [bio, setBio] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const navigate = useNavigate();
 
   // Track the initial state for comparison
   const [initialData, setInitialData] = useState({});
@@ -97,8 +106,51 @@ const Profile = () => {
     picture !== initialData.picture ||
     bio !== initialData.bio;
 
+    const [isMobile, setIsMobile] = useState(window.innerWidth < 425);
+
+    const [dismissed, setDismissed] = useState(false);
+
+    const pageHandlers = useSwipeable({
+        onSwipedLeft: () => setDismissed(true),
+        preventDefaultTouchmoveEvent: true,
+        trackTouch: true,
+    });
+
+    const slideHandlers = useSwipeable({
+        onSwipedRight: () => setDismissed(false),
+        preventDefaultTouchmoveEvent: true,
+        trackTouch: true,
+    });
+
+    const handleNav = (location) => {
+        navigate(location);
+    }
+
   return (
-    <div className="profile-container">
+    <div {...pageHandlers} className="profile-container">
+        {isMobile && (
+            <div>
+                {dismissed && (
+                    <div {...slideHandlers} className={styles.swipeScreen}>
+                        <h2>Settings</h2>
+                        <div className={styles.menuBox}>
+                        <div className={styles.menuButton} onClick={toggleModal}>
+                            <img src={helpIcon} alt="Help" title="Help" /> Help
+                        </div>
+                        <div className = {styles.menuButton} onClick={logout}>
+                            <img src={logoutIcon} alt="Logout" title="Logout" /> Logout
+                        </div>
+                        <div className = {styles.menuButton} onClick={() => {handleNav("/team")}}>
+                            <Link to="/team"><img src={aboutIcon} alt="Team" title="Team" /></Link> Team
+                        </div>
+                         <div className = {styles.menuButton} onClick={() => {handleNav("/styleguide")}}>
+                             <Link to="/styleguide"><img src={styleIcon} alt="Style" title="Style" /></Link> Style
+                    </div>
+                    </div>
+                    </div>
+                        )}
+            </div>
+        )}
        {/* ✅ Success/Error Message */}
        {updateMessage && <div className="update-message">{updateMessage}</div>}
 

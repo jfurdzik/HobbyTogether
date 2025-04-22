@@ -82,7 +82,6 @@ const mobileStyles = {
   content: {
     width: "100%",
     marginLeft: "0",
-    padding: "15px",
     overflow: "hidden",
     boxSizing: "border-box",
     minHeight: "100vh"
