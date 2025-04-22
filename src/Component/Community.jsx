@@ -22,13 +22,12 @@ import defaultCommunityImage from "./images/defaultCommunity.png";
 
 const desktopStyles = {
   content: {
-    width: "100%",
     overflow: "hidden",
     boxSizing: "border-box",
     minHeight: "100vh"
   },
   headline: {
-    fontSize: "2.5rem",
+    fontSize: "7.5vmin",
     textAlign: "center",
     margin: "20px 0"
   },
@@ -84,7 +83,8 @@ const mobileStyles = {
     marginLeft: "0",
     overflow: "hidden",
     boxSizing: "border-box",
-    minHeight: "100vh"
+    minHeight: "100vh",
+    paddingBottom: "100px"
   },
   headline: {
     fontSize: "1.8rem",
@@ -790,10 +790,10 @@ export const Community = () => {
     >
       <header className={styles["top-app-bar"]}>
         <div className={styles["leading-trailing"]}>
-          <IconButton 
-            color="default" 
+          <IconButton
+            color="default"
             size={isMobile ? "small" : "medium"}
-            onClick={() => fetchServerCommunities()} 
+            onClick={() => fetchServerCommunities()}
             title="Refresh Communities"
           >
             <div className={styles.container}>

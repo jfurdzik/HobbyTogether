@@ -19,6 +19,7 @@ const Navbar = ({ toggleModal, logout }) => {
   const [username, setUsername] = useState("");
   const [picture, setPicture] = useState("");
   const navigate = useNavigate();
+  const [render, setRender] = useState(false);
 
   const [sideBar, setSideBar] = useState(window.innerWidth < 425);
   const loadMyStats = () => {
@@ -69,9 +70,26 @@ const Navbar = ({ toggleModal, logout }) => {
   }
 
   const handleError = (e) => {
+    console.log("Error: Profile Picture");
+    e.target.onerror = null;
     e.target.src = defaultProfile;
   };
 
+  useEffect(() => {
+    const handleResize = () => {
+      const currentWidth = window.innerWidth;
+      setIsMobile(currentWidth < 1024);
+      setSideBar(currentWidth < 425);
+      setSidebarVisible(currentWidth < 425)
+      if (currentWidth >= 1024) setSidebarVisible(true);
+    };
+
+    window.addEventListener("resize", handleResize);
+    // Run once on mount to catch any late render mismatches
+    handleResize();
+
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
 
   return (
@@ -118,7 +136,10 @@ const Navbar = ({ toggleModal, logout }) => {
       <div id="sidenav" className= {`${styles.sideNav} ${isSidebarVisible ? styles.visible: styles.hidden}`}>
         <ul id="side-menu-items">
 
-            <Link to="/settings"><img src={picture} onError={handleError} className={styles.profilePic} alt="Settings" title="Settings" /></Link>
+            <Link to="/settings"><img src={picture || defaultProfile} onError={(e) => {
+              e.target.onerror = null;
+              e.target.src = defaultProfile;
+            }} className={styles.profilePic} alt="Settings" title="Settings" /></Link>
           <p className={styles.profileText}>{username}</p>
 
           <div className={styles.menuBox}>

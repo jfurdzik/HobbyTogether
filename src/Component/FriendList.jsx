@@ -249,7 +249,7 @@ const FriendList = (props) => {
     <div className="friend-list">
       <div className="tab-header">
         <button className={activeTab === "requests" ? "active-tab" : ""} onClick={() => setActiveTab("requests")}>Requests</button>
-        <button className={activeTab === "friends" ? "active-tab" : ""} onClick={() => setActiveTab("friends")}>Friends List</button>
+        <button className={activeTab === "friends" ? "active-tab" : ""} onClick={() => setActiveTab("friends")}>Friends</button>
         <button className={activeTab === "blocked" ? "active-tab" : ""} onClick={() => setActiveTab("blocked")}>Blocked</button>
       </div>
       <ul>
