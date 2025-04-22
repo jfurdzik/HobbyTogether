@@ -25,6 +25,7 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
 
   const [friends, setFriends] = useState(true);
   const [communities, setCommunities] = useState(false);
+  let path = window.location.pathname;
 
   // load all the posts in the database to display on the screen in the home page
 
@@ -36,14 +37,13 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
                 setShowPopup(false); // Hide after 3 seconds
             }, 1000);
 
-            let url = `https://webdev.cse.buffalo.edu/hci/api/api/altf4/users/${userID}`;
-            console.log(url)
+            let url = process.env.REACT_APP_API_PATH + "/users/" + userID.toString();
             // make an api request to fetch all the posts which are original posts (not comments/don't have a parentId)
             fetch(url, {
                 method: "GET",
                 headers: {
                     "Content-Type": "application/json",
-                    Authorization: "Bearer " + userToken,
+                    Authorization: "Bearer " + sessionStorage.getItem("token"),
                 },
             })
                 .then((res) => res.json())
@@ -51,7 +51,7 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
                     setMyInfo(result);
                     console.log (myInfo);
                     let lowerHobbies = [];
-                    for (let i = 0; i < result.attributes.selectedHobbies.length; i++){
+                    for (let i = 0; i < result.attributes?.selectedHobbies?.length; i++){
                         let hobby = result.attributes.selectedHobbies[i];
                         lowerHobbies.push(hobby.toLowerCase());
                     }
@@ -68,6 +68,7 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
                     setIsLoaded(true);
                     setError(err);
                     console.log("ERROR loading my profile.");
+                    console.log(err);
                 });
         }
     };
@@ -255,6 +256,7 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
                 isLoaded={isLoaded}
                 type="postlist"
                 loadPosts={loadPosts}
+                path={path}
             />
                 {/*<div className={styles.discussionBox}>hello</div>*/}
             </div>

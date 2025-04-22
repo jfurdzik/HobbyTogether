@@ -1506,7 +1506,7 @@ const [privacy, setPrivacy] = useState("Public");
             <h2 
               className={styles.title}
               style={{
-                color: "#e0e0e0",
+                color: "#1c1c1c",
                 fontSize: "1.5rem",
                 fontWeight: 600,
                 margin: 0

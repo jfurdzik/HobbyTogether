@@ -12,6 +12,7 @@ import aboutIcon from "./images/aboutIcon.png";
 import styleIcon from "./images/styleIcon.png";
 import uploadIcon from "./images/uploadIcon.png";
 import Modal from 'react-modal';
+import DeleteButton from "./DeleteButton";
 
 const Profile = ({toggleModal, logout}) => {
   const [username, setUsername] = useState("");
@@ -304,6 +305,8 @@ const Profile = ({toggleModal, logout}) => {
                             style= {{ textAlign: "center" }}
                         />
                     </div>
+                    <br/>
+                    <DeleteButton/>
 
             </form>
 
