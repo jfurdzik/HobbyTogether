@@ -16,10 +16,26 @@
 }
 
 .menuButton{
-    postion: relative;
+    position: relative;
     display: flex;
     flex-direction: row;
     background: #727393;
+    align-items: center;
+    cursor: pointer;
+    gap: 10px;
+    color: white;
+    width: 210px;
+    padding-right: 10px;
+    border-radius: 20px;
+    box-shadow: 0px 3px 4px #282828;
+    z-index: 10000;
+}
+
+.selectedButton{
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    background: #aaace0;
     align-items: center;
     cursor: pointer;
     gap: 10px;
@@ -171,6 +187,22 @@
         box-shadow: 0px 3px 4px #282828;
         z-index: 10000;
     }
+
+    .selectedButton{
+        position: relative;
+        display: flex;
+        flex-direction: row;
+        background: #aaace0;
+        align-items: center;
+        cursor: pointer;
+        gap: 10px;
+        color: white;
+        width: 200px;
+        padding-right: 10px;
+        border-radius: 20px;
+        box-shadow: 0px 3px 4px #282828;
+        z-index: 10000;
+    }
     .visible{
         z-index: 10000;
         transform: translateX(0);
@@ -238,12 +270,28 @@
         gap: unset;
     }
 
-
     .menuButton{
         position: relative;
         display: flex;
         flex-direction: row;
         background: #727393;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: white;
+        width: 55px;
+        height: 55px;
+        padding-right: 0px;
+        border-radius: 20px;
+        box-shadow: 0px 3px 4px #282828;
+        z-index: 10000;
+    }
+
+    .selectedButton{
+        position: relative;
+        display: flex;
+        flex-direction: row;
+        background: #aaace0;
         align-items: center;
         justify-content: center;
         cursor: pointer;
