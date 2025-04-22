@@ -119,23 +119,6 @@
   background-color: #eee; /* Slightly darker background on hover */
 }
 
-.upload-icon {
-  width: 50px; /* Adjust icon size */
-  height: 50px; /* Adjust icon size */
-  margin: 0 auto 5px; /* Center the icon and add spacing below */
-  /* Style your icon (e.g., using an SVG or icon font) */
-}
-
-.upload-icon svg {
-  width: 100%;
-  height: 100%;
-  fill: #777; /* Icon color */
-}
-
-.upload-text {
-  font-size: 14px;
-  color: #555;
-}
 
 .hidden-input {
   display: none; /* Hide the actual input element */
@@ -1356,7 +1339,6 @@ textarea:focus {
 
 /* 📌 Buttons */
 button {
-  background-color: #6c63ff;
   color: white;
   padding: 8px 16px;
   border-radius: 8px;
@@ -1365,9 +1347,6 @@ button {
   border: none;
 }
 
-button:hover {
-  background-color: #5548d4;
-}
 
 /* 📎 Comment Section */
 .comment-section {

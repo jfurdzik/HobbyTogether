@@ -1,6 +1,7 @@
 /* The switch - the box around the slider */
 * {
   font-size: 14px;
+  color: white;
 }
 .switch {
     position: relative;

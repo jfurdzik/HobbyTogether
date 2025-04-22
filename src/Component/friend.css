@@ -29,9 +29,9 @@ body {
   .profileform {
     background-color: #1e1e2e;
     border-radius: 8px;
-    padding: 20px;
-    width: 100%;
-    max-width: 300px;
+    padding: 40px;  /* Increased padding for larger form */
+    width: 100%;  /* Ensure full width */
+    max-width: 500px;  /* Increased max-width */
     margin: 20px auto;
     display: flex;
     flex-direction: column;
@@ -49,20 +49,21 @@ body {
   
   .profileform input[type="text"] {
     width: 90%;
-    padding: 8px;
+    padding: 12px;  /* Increased padding for input field */
+    font-size: 1.2rem;  /* Increased font size */
     border: 1px solid #585b70;
     border-radius: 5px;
-    font-size: 1rem;
     background-color: #313244;
     color: #cdd6f4;
-    margin-bottom: 10px;
+    margin-bottom: 20px;  /* Increased space between elements */
     box-sizing: border-box;
   }
   
+
   .submit-btn {
     width: 90%;
-    padding: 8px;
-    font-size: 1rem;
+    padding: 12px;  /* Increased padding */
+    font-size: 1.2rem;  /* Increased font size */
     background-color: #b4befe;
     color: #1e1e2e;
     border: none;
@@ -70,7 +71,6 @@ body {
     border-radius: 5px;
     transition: 0.3s ease-in-out;
   }
-  
   .submit-btn:hover {
     background-color: #cba6f7;
   }
@@ -99,14 +99,14 @@ body {
   .friend-list {
     display: flex;
     flex-direction: column;
-    width: calc(100% - 32px);
-    max-width: 500px;
+    width: 100%;
+    max-width: 600px;  /* Adjust the width to prevent overflow */
     margin: 20px auto;
     background: #1e1e2e;
     border-radius: 10px;
     padding: 20px;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-    overflow-x: hidden;
+    overflow: hidden;  /* Prevent horizontal overflow */
     box-sizing: border-box;
   }
   
@@ -210,30 +210,33 @@ body {
   /* === Tabs === */
   .tab-header {
     display: flex;
-    justify-content: space-between;
+    justify-content: space-evenly;  /* Equal space distribution between tabs */
     align-items: center;
     margin: 20px auto;
-    padding: 8px 12px;
+    padding: 12px 20px;
     background-color: #313244;
     border-radius: 8px;
     gap: 10px;
-    overflow-x: auto;
-    width: calc(100% - 32px);
+    overflow-x: hidden;  /* Prevent horizontal overflow */
+    width: 100%;
     box-sizing: border-box;
+    flex-wrap: wrap;  /* Allow the tabs to wrap if space is tight */
   }
   
   .tab-header button {
-    flex: 1;
+    flex: 1 1 30%;  /* Distribute space equally for tabs */
     background-color: transparent;
     border: none;
     font-size: 1rem;
     font-weight: bold;
     color: #cdd6f4;
-    padding: 8px 0;
+    padding: 12px 0;  /* Padding for better spacing */
     cursor: pointer;
     border-bottom: 2px solid transparent;
     transition: 0.3s;
     white-space: nowrap;
+    min-width: 100px;  /* Prevent buttons from becoming too narrow */
+    text-align: center;
   }
   
   .tab-header button:hover {
@@ -244,6 +247,9 @@ body {
     border-bottom: 2px solid #cba6f7;
     color: #f5c2e7;
   }
+  
+
+
   
   /* === Feedback Messages === */
   .loading-message,
@@ -267,8 +273,8 @@ body {
     .profileform,
     .friend-list {
       padding: 16px;
-      max-width: 100%;
-      border-radius: 0;
+      max-width: 90%;
+      border-radius: 10px;
       box-shadow: none;
       box-sizing: border-box;
       margin: 0 auto 20px;
@@ -305,7 +311,7 @@ body {
   
     .tab-header button {
       flex: 1;
-      padding: 10px;
+      padding: 5px;
       text-align: center;
       font-size: 0.95rem;
       border-bottom: 1px solid #45475a;
@@ -314,7 +320,7 @@ body {
     .submit-btn,
     .accept-btn,
     .reject-btn {
-      width: 100%;
+      width: 50%;
       text-align: center;
     }
   
@@ -381,4 +387,14 @@ body {
 .bottom-nav-bar .nav-item i {
   font-size: 1.2rem;
   margin-bottom: 4px;
+}
+.no-friends-message {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #cdd6f4;
+  text-align: center;
+  margin: 20px;
+  padding: 10px;
+  background-color: #313244;
+  border-radius: 8px;
 }

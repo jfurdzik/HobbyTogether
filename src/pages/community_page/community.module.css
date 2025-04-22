@@ -1,27 +1,53 @@
 .content {
   display: flex;
+  position: absolute;
+  left: 250px;
   flex-direction: column;
   justify-content: flex-start;
   align-items: center;
-  background-color: #ffffff;
-  width: calc(100% - 100px); 
+  width: calc(100% - 250px);
   min-height: 100vh;
   box-sizing: border-box;
   margin-top: 0;
   padding-top: 0;
+  background: linear-gradient(-60deg, #c5c0d0, #d7cdf3, #ffffff, #e3d9f1);
+  background-size: 400% 400%;
+  animation: moveGradient 15s linear infinite;
+}
+
+@keyframes moveGradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 50% 100%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@media (max-width: 1023px) {
+  .content{
+    left: 0;
+    width: 100%;
+  }
+
 }
 
   
   .top-app-bar {
     display: flex;
+    position: fixed;
     flex-direction: column;
     padding-bottom: 28px;
     width: 100%;
+    height: fit-content;
   }
   
   .leading-trailing {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     padding: 8px 12px 0;
     width: 100%;
   }
@@ -200,7 +226,6 @@
 .content {
   display: flex;
   flex-direction: column;
-  width: 100%;
   min-height: 100vh;
   background-color: #f5f5f5;
 }
