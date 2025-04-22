@@ -11,6 +11,7 @@ import {Link} from "react-router-dom";
 import aboutIcon from "./images/aboutIcon.png";
 import styleIcon from "./images/styleIcon.png";
 import uploadIcon from "./images/uploadIcon.png";
+import Modal from 'react-modal';
 
 const Profile = ({toggleModal, logout}) => {
   const [username, setUsername] = useState("");
@@ -22,6 +23,10 @@ const Profile = ({toggleModal, logout}) => {
   const [bio, setBio] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
   const navigate = useNavigate();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalMessage, setModalMessage] = useState("");
+  const [modalType, setModalType] = useState("success");
+  const [isPictureChanged, setIsPictureChanged] = useState(false);
 
   // Track the initial state for comparison
   const [initialData, setInitialData] = useState({});
@@ -68,6 +73,7 @@ const Profile = ({toggleModal, logout}) => {
   const submitHandler = (event) => {
     event.preventDefault();
 
+    console.log("Fire")
     fetch(
       `${process.env.REACT_APP_API_PATH}/users/${sessionStorage.getItem(
         "user"
@@ -96,6 +102,12 @@ const Profile = ({toggleModal, logout}) => {
       .catch(() => {
         setUpdateMessage("Error updating profile ❌"); // ❌ Show error message
       });
+      if (isPictureChanged) {
+          setTimeout(() => {
+              window.location.reload();
+          }, 2000);
+      }
+      setIsPictureChanged(false);
   };
 
   // Check if any changes are made
@@ -141,6 +153,70 @@ const Profile = ({toggleModal, logout}) => {
         navigate(location);
     }
 
+    const handleImageUpload = (e) => {
+        const file = e.target.files[0]; // Get the uploaded file
+        const maxSize = 1 * 1024 * 1024; // 1MB in bytes
+
+        if (file) {
+            if (file.size > maxSize) {
+                // Handle file too large error
+                alert("File size exceeds 1MB. Please upload a smaller image.");
+            } else {
+                // Create a FileReader to convert the image to a data URL
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                    // reader.result contains the base64 data URL
+                    setPicture(reader.result);
+                    setIsPictureChanged(true); // Set flag when picture changes
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+    };
+
+    const showSuccessModal = (message) => {
+        setModalMessage(message);
+        setModalType("success");
+        setIsModalOpen(true);
+
+        setTimeout(() => {
+            setIsModalOpen(false);
+        }, 3000);
+    };
+
+    const showErrorModal = (message) => {
+        setModalMessage(message);
+        setModalType("error");
+        setIsModalOpen(true);
+    };
+
+    const closeModal = () => {
+        setIsModalOpen(false);
+    };
+
+    const customModalStyles = {
+        content: {
+            top: '50%',
+            left: '50%',
+            right: 'auto',
+            bottom: 'auto',
+            marginRight: '-50%',
+            transform: 'translate(-50%, -50%)',
+            padding: '20px',
+            borderRadius: '10px',
+            maxWidth: '400px',
+            backgroundColor: modalType === 'success' ? '#4A4E69' : '#f44336',
+            color: 'white',
+            textAlign: 'center',
+            boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
+            border: 'none'
+        },
+        overlay: {
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            zIndex: 1000
+        }
+    };
+
   return (
     <div {...pageHandlers}>
         <div className={styles.profilePage}>
@@ -175,6 +251,7 @@ const Profile = ({toggleModal, logout}) => {
 
                 <div className = {styles.info}>
                 <form onSubmit={submitHandler} className={styles.profileForm}>
+                    <div className={styles.profileEdit}>
                 <div className = {styles.pictureContainer}>
       <div className={styles.profilePicture}>
         <img src={picture} alt="profile"/>
@@ -187,7 +264,11 @@ const Profile = ({toggleModal, logout}) => {
   </div>
       Upload Profile Picture From Desktop
        </span>
-  <input type="file" id="profile-picture-upload" accept="image/*" onChange={(e) => setPicture(URL.createObjectURL(e.target.files[0]))} class="hidden-input" />
+  <input type="file"
+      id="profile-picture-upload"
+         accept="image/*"
+         onChange={handleImageUpload}
+         className="hidden-input" />
 </label>
           </div>
           <div className = {styles.inputForm}>
@@ -209,11 +290,11 @@ const Profile = ({toggleModal, logout}) => {
         </label>
               <div className = {styles.bioField}>
         <label>Bio &nbsp; &nbsp;</label>
-        <textarea value={bio} onChange={(e) => setBio(e.target.value)} style={{width: "250px"}} placeholder="Enter a Bio!"/>
+        <textarea value={bio} onChange={(e) => setBio(e.target.value)} placeholder="Enter a Bio!" className={styles.textBox}/>
           </div>
           </div>
+                    </div>
         {/* ✅ Submit Button */}
-      </form>
                     <div className={ styles.submitContainer}>
                         <input
                             type="submit"
@@ -223,7 +304,8 @@ const Profile = ({toggleModal, logout}) => {
                             style= {{ textAlign: "center" }}
                         />
                     </div>
-            </div>
+
+            </form>
 
       {/* <div className="profile-info">
         <p style={{width: "400px", textAlign:"start"}}><strong>Username:</strong> {username}</p>
@@ -233,6 +315,33 @@ const Profile = ({toggleModal, logout}) => {
     </div>
             </div>
         </div>
+
+        <Modal
+            isOpen={isModalOpen}
+            onRequestClose={closeModal}
+            style={customModalStyles}
+            contentLabel="Profile Update Status"
+        >
+            <h2>{modalType === 'success' ? '✅ Success' : '❌ Error'}</h2>
+            <p>{modalMessage}</p>
+            <button
+                onClick={closeModal}
+                style={{
+                    backgroundColor: 'white',
+                    color: modalType === 'success' ? '#4CAF50' : '#f44336',
+                    border: 'none',
+                    padding: '8px 16px',
+                    borderRadius: '5px',
+                    marginTop: '15px',
+                    cursor: 'pointer',
+                    fontWeight: 'bold'
+                }}
+            >
+                Close
+            </button>
+        </Modal>
+
+    </div>
     </div>
   );
 };

@@ -105,6 +105,9 @@
     justify-content: flex-start;
     margin-top: 5px;
 }
+.textBox {
+    width: 300px;
+}
 
 .uploadIcon {
      width: 50px; /* Adjust icon size */
@@ -135,7 +138,18 @@
     box-shadow: none; /* Remove shadow for better mobile experience */
     display: flex;
     justify-content: center;
+    align-items: center;
+    flex-direction: column;
 }
+
+.profileEdit {
+    width: 100%; /* Ensures form doesn't touch edges */
+    padding: 15px;
+    box-shadow: none; /* Remove shadow for better mobile experience */
+    display: flex;
+    justify-content: center;
+}
+
 
 .inputForm{
     display: flex;
@@ -250,6 +264,10 @@
         justify-content: space-evenly;
     }
 
+    .profileEdit {
+        justify-content: space-evenly;
+    }
+
 }
 
 @media (max-width: 1023px){
@@ -284,6 +302,15 @@
     .profileForm {
         width: 100%; /* Ensures form doesn't touch edges */
         height: calc(100%);
+        padding: 15px;
+        box-shadow: none; /* Remove shadow for better mobile experience */
+        display: flex;
+        position: relative;
+        justify-content: center;
+    }
+
+    .profileEdit {
+        width: 100%; /* Ensures form doesn't touch edges */
         padding: 15px;
         box-shadow: none; /* Remove shadow for better mobile experience */
         display: flex;
@@ -335,7 +362,7 @@
 
 }
 
-@media (max-width: 725px) {
+@media (max-width: 761px) {
     .textField {
         font-family: "Fira Code", serif;
         font-optical-sizing: auto;
@@ -369,10 +396,14 @@
         font-size: 2vmin;
     }
 
+    .textBox {
+        width: 200px;
+    }
+
 
 }
 
-@media (max-width: 534px) {
+@media (max-width: 584px) {
 
     .profileContainer {
         display: flex;
@@ -404,13 +435,34 @@
         align-items:  center;
     }
 
+
+    .profileForm {
+        gap: 40px;
+        display: flex;
+        position: relative;
+        justify-content: center;
+        flex-direction: column;
+        align-items:  center;
+    }
+
+    .profileEdit {
+        gap: 40px;
+        display: flex;
+        position: relative;
+        justify-content: center;
+        flex-direction: column;
+        align-items:  center;
+    }
+
+
+
     .pictureContainer{
         margin-right: 0;
         width: 75%;
     }
 
     .textField{
-        width: 180px;
+        width: 175px;
     }
 
 
@@ -428,6 +480,12 @@
     }
     .uploadText{
         font-size: 3vmin;
+    }
+    .inputForm{
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: fit-content;
     }
     .swipeScreen {
         position: fixed;
@@ -455,6 +513,14 @@
         z-index: 999;
     }
 
+    .textBox {
+        width: 275px;
+    }
+    .bioField{
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
     .menuButton {
         position: relative;
         display: flex;
