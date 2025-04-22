@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../App.css";
 import guidestyles from "./styleguide.module.css";
@@ -10,17 +10,27 @@ const LoginForm = ({ setLoggedIn }) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [loginAttempts, setLoginAttempts] = useState(0);
+  const [loginAttempts, setLoginAttempts] = useState(
+    parseInt(localStorage.getItem("loginAttempts") || "0", 10)
+  );
+  const [isLockedOut, setIsLockedOut] = useState(false);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const MAX_ATTEMPTS = 7;
-  const isLockedOut = loginAttempts >= MAX_ATTEMPTS;
+
+  // Recalculate lockout on load
+  useEffect(() => {
+    if (loginAttempts >= MAX_ATTEMPTS) {
+      setIsLockedOut(true);
+    }
+  }, [loginAttempts]);
 
   const submitHandler = async (event) => {
     event.preventDefault();
 
-    if (isLockedOut) {
+    if (loginAttempts >= MAX_ATTEMPTS) {
+      setIsLockedOut(true);
       window.alert(
         "You’ve reached the maximum number of login attempts.\n\nPlease create an account or reset your password."
       );
@@ -44,14 +54,14 @@ const LoginForm = ({ setLoggedIn }) => {
 
       if (!response.ok) {
         const newAttempts = loginAttempts + 1;
+        localStorage.setItem("loginAttempts", newAttempts.toString());
         setLoginAttempts(newAttempts);
-
-        if (newAttempts === MAX_ATTEMPTS) {
+        if (newAttempts >= MAX_ATTEMPTS) {
+          setIsLockedOut(true);
           window.alert(
             "You’ve reached the maximum number of login attempts.\n\nPlease create an account or reset your password."
           );
         }
-
         throw new Error("Incorrect email or password.");
       }
 
@@ -60,16 +70,21 @@ const LoginForm = ({ setLoggedIn }) => {
 
       if (!result.token || !result.userID) {
         const newAttempts = loginAttempts + 1;
+        localStorage.setItem("loginAttempts", newAttempts.toString());
         setLoginAttempts(newAttempts);
-
-        if (newAttempts === MAX_ATTEMPTS) {
+        if (newAttempts >= MAX_ATTEMPTS) {
+          setIsLockedOut(true);
           window.alert(
             "You’ve reached the maximum number of login attempts.\n\nPlease create an account or reset your password."
           );
         }
-
         throw new Error("Invalid server response.");
       }
+
+      // On success
+      localStorage.removeItem("loginAttempts");
+      setLoginAttempts(0);
+      setIsLockedOut(false);
 
       sessionStorage.setItem("token", result.token);
       sessionStorage.setItem("user", result.userID);
