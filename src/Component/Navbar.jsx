@@ -147,9 +147,7 @@ const Navbar = ({ toggleModal, logout }) => {
             </div>
           </li>
           <li>
-            <div className={styles.menuButton} onClick={toggleModal}>
-              <img src={helpIcon} alt="Help" title="Help" /> Help
-            </div>
+           
           </li>
           <li>
             <div className = {styles.menuButton} onClick={logout}>
