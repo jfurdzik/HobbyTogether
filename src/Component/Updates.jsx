@@ -241,7 +241,7 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
         type="postlist"
         loadPosts={loadPosts}
       />
-                <div className={styles.discussionBox}>hello</div>
+                {/*<div className={styles.discussionBox}>hello</div>*/}
             </div>
         )}
 
@@ -255,7 +255,7 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
                 type="postlist"
                 loadPosts={loadPosts}
             />
-                <div className={styles.discussionBox}>hello</div>
+                {/*<div className={styles.discussionBox}>hello</div>*/}
             </div>
         )}
 
