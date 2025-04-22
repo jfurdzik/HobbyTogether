@@ -103,9 +103,15 @@ const Navbar = ({ toggleModal, logout }) => {
                   </div>
 
                   <div className={styles.menuButton} onClick={() => {handleNav("/settings")}}>
-                    <Link to="/settings"><img src={defaultProfile} className={styles.profilePic} alt="Settings" title="Settings" /></Link>
-                  </div>
-
+                    <Link to="/settings">
+                      <img 
+                        src={myInfo.attributes?.picture || defaultProfile} 
+                        className={styles.profilePic} 
+                        alt="Settings" 
+                        title="Settings" 
+                      />
+                    </Link>
+                </div>
               </div>
           </div>
         </div>
@@ -118,7 +124,15 @@ const Navbar = ({ toggleModal, logout }) => {
       <div id="sidenav" className= {`${styles.sideNav} ${isSidebarVisible ? styles.visible: styles.hidden}`}>
         <ul id="side-menu-items">
 
-            <Link to="/settings"><img src={picture  || defaultProfile} onError={handleError} className={styles.profilePic} alt="Settings" title="Settings" /></Link>
+
+        <Link to="/settings">
+          <img 
+            src={myInfo.attributes?.picture || defaultProfile} 
+            className={styles.profilePic} 
+            alt="Settings" 
+            title="Settings" 
+          />
+       </Link>
           <p className={styles.profileText}>{username}</p>
 
           <div className={styles.menuBox}>
