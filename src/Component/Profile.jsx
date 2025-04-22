@@ -126,6 +126,26 @@ const Profile = ({toggleModal, logout}) => {
         navigate(location);
     }
 
+    const handleImageUpload = (e) => {
+      const file = e.target.files[0]; // Get the uploaded file
+      const maxSize = 1 * 1024 * 1024; // 1MB in bytes
+    
+      if (file) {
+        if (file.size > maxSize) {
+          // Handle file too large error
+          alert("File size exceeds 1MB. Please upload a smaller image.");
+        } else {
+          // Create a FileReader to convert the image to a data URL
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            // reader.result contains the base64 data URL
+            setPicture(reader.result);
+          };
+          reader.readAsDataURL(file);
+        }
+      }
+    };
+
   return (
     <div {...pageHandlers} className="profile-container">
         {isMobile && (
@@ -164,7 +184,13 @@ const Profile = ({toggleModal, logout}) => {
     <img src="https://img.icons8.com/ios/50/000000/upload.png" alt="upload" />
   </div>
   <span class="upload-text">Upload Profile Picture From Desktop</span>
-  <input type="file" id="profile-picture-upload" accept="image/*" onChange={(e) => setPicture(URL.createObjectURL(e.target.files[0]))} class="hidden-input" />
+  <input 
+  type="file" 
+  id="profile-picture-upload" 
+  accept="image/*" 
+  onChange={handleImageUpload} 
+  className="hidden-input" 
+/>
 </label>
         <label>
           Username &nbsp; &nbsp; &nbsp;
