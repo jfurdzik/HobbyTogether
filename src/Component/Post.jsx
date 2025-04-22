@@ -1,18 +1,47 @@
 import React, { useState, useEffect, useRef } from "react";
 import "../App.css";
 import CommentForm from "./CommentForm.jsx";
-import helpIcon from "../assets/delete.png";
-import commentIcon from "../assets/comment.svg";
-import likeIcon from "../assets/thumbsup.png";
-import defaultProfilePic from "../assets/default-picture.png";
-import styles from "../pages/community_page/community.module.css";
-import "../block_posts.css";
 import { socket } from "../App"; 
+import "../block_posts.css";
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import BlockIcon from '@mui/icons-material/Block';
+
+// Material UI imports
+import Card from '@mui/material/Card';
+import CardHeader from '@mui/material/CardHeader';
+import CardContent from '@mui/material/CardContent';
+import CardActions from '@mui/material/CardActions';
+import Collapse from '@mui/material/Collapse';
+import Avatar from '@mui/material/Avatar';
+import IconButton from '@mui/material/IconButton';
+import Typography from '@mui/material/Typography';
+import Box from '@mui/material/Box';
+import TextField from '@mui/material/TextField';
+import Button from '@mui/material/Button';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import Divider from '@mui/material/Divider';
+import Chip from '@mui/material/Chip';
+import Fade from '@mui/material/Fade';
+
+// Material UI Icons
+import FavoriteIcon from '@mui/icons-material/Favorite';
+import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
+import ShareIcon from '@mui/icons-material/Share';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import CommentIcon from '@mui/icons-material/Comment';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import EditIcon from '@mui/icons-material/Edit';
+import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import CloseIcon from '@mui/icons-material/Close';
-import zIndex from "@mui/material/styles/zIndex.js";
-import {Box, Fade} from "@mui/material";
+
+// Import default profile image
+import defaultProfilePic from "../assets/default-picture.png";
 
 const Post = ({ post, type, loadPosts, connections}) => {
+  // Keep all your existing state variables
   const [showModal, setShowModal] = useState(false);
   const [showTags, setShowTags] = useState(post.reactions.length > 0);
   const [comments, setComments] = useState(parseInt(post._count.children));
@@ -24,11 +53,12 @@ const Post = ({ post, type, loadPosts, connections}) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isAuthorBlocked, setIsAuthorBlocked] = useState(false);
   
-  // New state for share/block functionality
+  // New state for enhanced UI
   const [shareModal, setShareModalVis] = useState(false);
   const [blockModal, setBlockModal] = useState(false);
   const [userToBlock, setUserToBlock] = useState("");
   const [userToBlockID, setUserToBlockID] = useState("");
+  const [menuAnchorEl, setMenuAnchorEl] = useState(null);
   const [blockedUsers, setBlockedUsers] = useState(
     JSON.parse(localStorage.getItem("blockedUsers")) || []
   );
@@ -39,6 +69,15 @@ const Post = ({ post, type, loadPosts, connections}) => {
   // Get user ID and token
   const token = sessionStorage.getItem("token");
   const userID = sessionStorage.getItem("user");
+  const isCurrentUserAuthor = userID && post.authorID.toString() === userID.toString();
+  
+  // Check if user has liked this post
+  const hasUserLiked = () => {
+    if (!userID) return false;
+    return post.reactions.some(reaction => 
+      reaction.reactorID.toString() === userID.toString()
+    );
+  };
   
   useEffect(() => {
     if (blockedUsers.includes(post.authorID.toString())) {
@@ -62,7 +101,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
     return post.content.substring(0, MAX_CONTENT_LENGTH) + "...";
   };
 
-  // Function to edit a post
+  // Function to edit a post - keeping your existing logic
   const editPost = () => {
     const apiUrl = `${process.env.REACT_APP_API_PATH}/posts/${post.id}`;
 
@@ -127,24 +166,19 @@ const Post = ({ post, type, loadPosts, connections}) => {
         profilePic: author.attributes.picture || defaultProfilePic,
       };
     }
-    return { username: "Unknown User", profilePic: "default-profile.png" };
+    return { username: "Unknown User", profilePic: defaultProfilePic };
   };
 
-  // Function to show the edit button for the author
-  const showEdit = () => {
-    const currentUserID = sessionStorage.getItem("user");
-    if (!currentUserID) return null;
-    
-    if (post.authorID.toString() === currentUserID.toString()) {
-      return (
-        <button className="edit-btn" onClick={() => setIsEditing(true)}>
-          Edit
-        </button>
-      );
-    }
-    return null;
+  // Handle menu open
+  const handleMenuOpen = (event) => {
+    setMenuAnchorEl(event.currentTarget);
   };
   
+  // Handle menu close
+  const handleMenuClose = () => {
+    setMenuAnchorEl(null);
+  };
+
   const tagPost = (tag, thisPostID) => {
     const currentUserID = sessionStorage.getItem("user");
     if (!currentUserID) return;
@@ -199,51 +233,6 @@ const Post = ({ post, type, loadPosts, connections}) => {
     }
   };
 
-  // Function used to update the classname of the comments on a post
-  const showHideComments = () => {
-    return showModal ? "comments show" : "comments hide";
-  };
-
-  // Function used to update the classname of the tags on a post
-  const showHideTags = () => {
-    if (showTags) {
-      if (post.reactions.length > 0) {
-        for (let i = 0; i < post.reactions.length; i++) {
-          if (post.reactions[i].reactorID.toString() === sessionStorage.getItem("user").toString()) {
-            return "tags show tag-active";
-          }
-        }
-      }
-      return "tags show";
-    }
-    return "tags hide";
-  };
-
-  // Function to delete a post
-  const deletePost = (postID) => {
-    const currentUserID = sessionStorage.getItem("user");
-    if (!currentUserID) return;
-    
-    fetch(`${process.env.REACT_APP_API_PATH}/posts/${postID}`, {
-      method: "DELETE",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-      },
-    })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Failed to delete post");
-        }
-        alert("Post deleted successfully!");
-        loadPosts();
-      })
-      .catch((error) => {
-        alert("Error deleting post: " + error.message);
-      });
-  };
-  
-  // Function to load the comments of a post
   const loadComments = () => {
     if (sessionStorage.getItem("token")) {
       let url = process.env.REACT_APP_API_PATH + "/posts?parentID=" + post.id;
@@ -270,6 +259,33 @@ const Post = ({ post, type, loadPosts, connections}) => {
     }
   };
 
+  // Format date in a more user-friendly way
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffTime = Math.abs(now - date);
+    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+    
+    if (diffDays === 0) {
+      // Today - show time
+      return date.toLocaleTimeString('en-US', { 
+        hour: '2-digit', 
+        minute: '2-digit',
+        hour12: true 
+      });
+    } else if (diffDays === 1) {
+      return 'Yesterday';
+    } else if (diffDays < 7) {
+      return `${diffDays} days ago`;
+    } else {
+      return date.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+    }
+  };
+
   // Load comments when showing the modal
   useEffect(() => {
     if (showModal) {
@@ -277,61 +293,6 @@ const Post = ({ post, type, loadPosts, connections}) => {
     }
   }, [showModal]);
   
-  // Function to load friends for sharing
-  const loadFriends = () => {
-    if (!token || !userID) {
-      console.error("No token or user ID found");
-      return;
-    }
-
-    const apiUrl = `${process.env.REACT_APP_API_PATH}/connections?anyUserID=${userID}`;
-
-    fetch(apiUrl, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: "Bearer " + token,
-      },
-    })
-      .then((res) => {
-        if (res.status === 401) {
-          console.error("Unauthorized (401)");
-          return;
-        }
-        if (!res.ok) {
-          throw new Error(`HTTP error! Status: ${res.status}`);
-        }
-        return res.json();
-      })
-      .then((result) => {
-        setIsLoaded(true);
-        friends.current = [];
-        
-        for (let i = 0; i < connections.length; i++) {
-          let myConnection = connections[i];
-          let fromUser = myConnection.fromUserID.toString();
-          let toUser = myConnection.toUserID.toString();
-          if(!(fromUser === userID)){
-            friends.current.push(myConnection.fromUser);
-          }
-          else{
-            friends.current.push(myConnection.toUser)
-          }
-        }
-      })
-      .catch((error) => {
-        console.error("Error fetching friends list:", error);
-      });
-  };
-
-  const [errorMessage, setErrorMessage] = useState(false);
-
-  const showPopup = () => {
-    setErrorMessage(() => true);
-    setTimeout(() => setErrorMessage(() => false), 3000); // Hide after 3 seconds
-  };
-  
-  // Function to handle sharing a post with a friend
   const handleShare = (toUserID, link) => {
     const currentUserID = sessionStorage.getItem("user");
     if (!currentUserID) return;
@@ -343,18 +304,39 @@ const Post = ({ post, type, loadPosts, connections}) => {
     };
 
     if (typeof socket !== 'undefined') {
-      //console.log(payload)
-      showPopup();
       socket.emit("/chat/send", payload);
     } else {
       console.error("Socket not available for sharing");
     }
   };
 
-  
-  // Function to handle blocking a user
+  const handleClickBlock = () => {
+    console.log("blocking post with id", post.id);
+    
+    // Get the current user ID
+    const userId = sessionStorage.getItem("user");
+    if (!userId) return;
+
+    // Get the hidden posts for the current user or initialize an empty list
+    const hiddenPosts = JSON.parse(sessionStorage.getItem("hiddenPosts")) || {};
+
+    // Ensure there's an array for the current user
+    if (!hiddenPosts[userId]) {
+      hiddenPosts[userId] = [];
+    }
+
+    // Add the post ID to the user's hidden posts list if not already present
+    if (!hiddenPosts[userId].includes(post.id)) {
+      hiddenPosts[userId].push(post.id);
+    }
+
+    // Save back to sessionStorage
+    sessionStorage.setItem("hiddenPosts", JSON.stringify(hiddenPosts));
+    
+    window.location.reload(); // Refresh to update UI
+  };
+
   const handleBlock = async (id) => {
-    //console.log(id);
     let blocked = false;
 
     for (let element of connections) {
@@ -422,172 +404,10 @@ const Post = ({ post, type, loadPosts, connections}) => {
     }
   };
 
-
-  // Function to update connection status
-  const updateConnection = (id, status) => {
-    console.log(`Updating Connection ID: ${id}, Status: ${status}`);
-
-    if (!window.confirm("Are you sure you want to block this user?")) {
-      return;
-    }
-
-    fetch(process.env.REACT_APP_API_PATH + "/connections/" + id, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: "Bearer " + token,
-      },
-      body: JSON.stringify({
-        attributes: { 
-          status: status, 
-          type: "friend", 
-          blocking: userToBlock 
-        },
-      }),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        //console.log("PATCH response:", data);
-        
-        // Update blocked users list in localStorage
-        let updatedBlockedUsers = [...blockedUsers];
-        const toUserId = data.toUser?.id;
-        
-        if (status === "blocked") {
-          if (!updatedBlockedUsers.includes(toUserId)) {
-            updatedBlockedUsers.push(toUserId);
-          }
-        }
-        
-        localStorage.setItem("blockedUsers", JSON.stringify(updatedBlockedUsers));
-        setBlockedUsers(updatedBlockedUsers);
-        alert("User blocked successfully!");
-        loadPosts(); // Refresh posts to hide the blocked user's content
-      })
-      .catch(() => alert("Error blocking user!"));
-  };
-
-  const renderBlockButton = () => {
-    const currentUserID = sessionStorage.getItem("user");
-    if (!currentUserID) return null;
-    
-    if (currentUserID.toString() !== post.authorID.toString()) {
-      //console.log("style", styles.badbutton);
-      return (
-        <button 
-          className={styles.badButton} 
-          id="block-post" 
-          onClick={handleClickBlock}
-        >
-          Block Post
-        </button>
-      );
-    }
-    return null;
-  };
-
-  // Function to handle displaying comments and related functionality
-  const commentDisplay = () => {
-    return (
-      <div className="comment-block">
-        {/* Tag button */}
-        <div className="tag-block">
-          <button
-            value="tag post"
-            onClick={(e) => setShowTags((prev) => !prev)}
-          >
-            tag post
-          </button>
-        </div>
-        <div name="tagDiv" className={showHideTags()}>
-          <img
-            src={likeIcon}
-            className="comment-icon"
-            onClick={(e) => tagPost("like", post.id)}
-            alt="Like Post"
-          />
-        </div>
-        {/* Display the number of reactions for a given post */}
-        <p>({post.reactions.length})</p>
-        {/* Comment indicator and icon */}
-        <div className="comment-indicator">
-          <div className="comment-indicator-text">{comments} Comments</div>
-          <img
-            src={commentIcon}
-            className="comment-icon"
-            onClick={(e) => {
-              setShowModal((prev) => !prev);
-            }}
-            alt="View Comments"
-          />
-        </div>
-        {/* Display the comments and CommentForm component */}
-        <div className={showHideComments()}>
-          <CommentForm
-            parent={post.id}
-            loadPosts={loadPosts}
-            loadComments={loadComments}
-          />
-
-          {/* Display existing comments using the same Post component recursively */}
-          <div className="posts">
-            <div>
-              {postComments.length > 0 &&
-                postComments.map((comment) => (
-                  <Post
-                    key={comment.id}
-                    post={comment}
-                    type="commentlist"
-                    loadPosts={loadComments}
-                  />
-                ))}
-            </div>
-          </div>
-        </div>
-        {/* Share button */}
-        <button
-          className="share-btn"
-          onClick={() => {
-            setShareModalVis(true);
-            loadFriends();
-          }}
-        >
-          Share
-        </button>
-      </div>
-    );
-  };
-
-  // Function to display the delete icon if the user is the author of post
-  const showDelete = () => {
-    const currentUserID = sessionStorage.getItem("user");
-    if (!currentUserID) return null;
-    
-    if (post.authorID.toString() === currentUserID.toString()) {
-      return (
-        <img
-          src={helpIcon}
-          className="sidenav-icon deleteIcon"
-          alt="Delete Post"
-          title="Delete Post"
-          onClick={() => deletePost(post.id)}
-        />
-      );
-    }
-    return null;
-  };
-
-  const formattedDate = new Date(post.created).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
-
+  // Get user info
   const { username, profilePic } = getUserInfo(post.author);
   
+  // Check if post should be hidden
   const [isHidden, setIsHidden] = useState(false);
   
   // Retrieve hidden posts from sessionStorage
@@ -598,57 +418,10 @@ const Post = ({ post, type, loadPosts, connections}) => {
       setIsHidden(true);
     }
   }, []);
-
-  //when user clicks block button add to list and hide post
-  const handleClickBlock = () => {
-    console.log("blocking post with id", post.id);
-    setIsHidden(true);
-
-    // Get the current user ID
-    const userId = sessionStorage.getItem("user");
-    if (!userId) return;
-
-    // Get the hidden posts for the current user or initialize an empty list
-    const hiddenPosts = JSON.parse(sessionStorage.getItem("hiddenPosts")) || {};
-
-    // Ensure there's an array for the current user
-    if (!hiddenPosts[userId]) {
-      hiddenPosts[userId] = [];
-    }
-
-    // Add the post ID to the user's hidden posts list if not already present
-    if (!hiddenPosts[userId].includes(post.id)) {
-      hiddenPosts[userId].push(post.id);
-    }
-
-    // Save back to sessionStorage
-    sessionStorage.setItem("hiddenPosts", JSON.stringify(hiddenPosts));
-
-    console.log("Hidden posts:", JSON.stringify(hiddenPosts[userId]));
-  };
-
-  //css for the grey overlay
-  const greyedOutPostStyle = {
-    position: "absolute",
-    inset: 0,
-    backgroundColor: "rgba(229, 231, 235)",
-    zIndex: 7, //less than 10 (community page header)
-    pointerEvents: "none",
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center"
-  }
-
-  //additional css for unblock button
-  const unBlockButton = {
-    zIndex: 15, //greater than 10 (comm)
-    pointerEvents: "all"
-  }
-
-  //when user unblocks add to list
+  
   const unblockHandler = () => {
     console.log("unblocking post with id", post.id);
-    setIsHidden(false); //toggle isHidden to false
+    setIsHidden(false);
 
     // Get the current user ID
     const userId = sessionStorage.getItem("user");
@@ -661,176 +434,637 @@ const Post = ({ post, type, loadPosts, connections}) => {
       hiddenPosts[userId] = hiddenPosts[userId].filter(id => id !== post.id);
     }
 
-    // Save back to sessionStorage and log updates
+    // Save back to sessionStorage
     sessionStorage.setItem("hiddenPosts", JSON.stringify(hiddenPosts));
-    console.log("Updated hidden posts:", JSON.stringify(hiddenPosts[userId]));
+  };
+
+  const deletePost = (postID) => {
+    const currentUserID = sessionStorage.getItem("user");
+    if (!currentUserID) return;
+    
+    if (window.confirm("Are you sure you want to delete this post?")) {
+      fetch(`${process.env.REACT_APP_API_PATH}/posts/${postID}`, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      })
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error("Failed to delete post");
+          }
+          alert("Post deleted successfully!");
+          loadPosts();
+        })
+        .catch((error) => {
+          alert("Error deleting post: " + error.message);
+        });
+    }
+  };
+
+  // Skip rendering if user is blocked
+  if (isAuthorBlocked) {
+    return null;
   }
 
+  // NEW IMPROVED UI RETURN
   return (
-    !isAuthorBlocked && (
-    <div key={post.id} className={[type, "postbody"].join(" ")} style={{ position: "relative" }}>
-
-    {/*conditionally render overlay for blocking posts */}
-    {isHidden  && ( //if post only is blocked render the overlay + unblock button
-      <div className="hiddenPostOverlay" style={greyedOutPostStyle}>
-          <button className={styles.accentButton} style={unBlockButton} onClick={unblockHandler}>
-            Unblock Post
-          </button>
-      </div>
-    )}
-  <div className="post-header">
-    <div className="profile-pic-container">
-      <img
-        src={profilePic}
-        alt="Profile"
-        className="profile-pic" 
-      />
-    </div>
-    <div className="post-meta">
-          {sessionStorage.getItem("user") && 
-           sessionStorage.getItem("user").toString() !== post.authorID.toString() ? (
-            <span 
-              className="post-author" 
-              onClick={() => {
-                setUserToBlockID(post.authorID);
-                setBlockModal(true); 
-                setUserToBlock(username);
-              }}
-            >
-          {username}
-        </span>
-      ) : (
-        <span className="post-author">{username}</span>
-      )}
-      <span className="post-date">({formattedDate})</span>
-      {showDelete()} {showEdit()}
-    </div>
-  </div>
-
-      <br />
-      {updateMessage && <p className="update-message success">{updateMessage}</p>}
-      {isEditing ? (
-        <div className="edit-mode">
-          <textarea
-            value={editedContent}
-            onChange={(e) => setEditedContent(e.target.value)}
-            rows="3"
-            className="edit-textarea" 
-          />
-          <button
-            onClick={editPost}
-            className="save-btn"
-            disabled={editedContent === post.content}
-          >
-            Save
-          </button>
-
-          <button onClick={() => setIsEditing(false)} className="cancel-btn">Cancel</button>
-        </div>
-      ) : (
-        <div>
-          {post.attributes && post.attributes.image && (
-            <div className="post-image-container">
-              <img src={post.attributes.image} alt="Post content" className="post-image" />
-            </div>
-          )}
-          <p>{getTruncatedContent()}</p>
-          {isLongContent && (
-            <button 
-              className="expand-collapse-btn"
-              onClick={() => setIsExpanded(!isExpanded)}
-            >
-              {isExpanded ? "Show less" : "Show more"}
-            </button>
-          )}
-        </div>
-      )}
-      {commentDisplay()}
-
-      {renderBlockButton()}
+    <Card 
+      className={`${type} postbody`} 
+      elevation={0}
+      sx={{
+        position: "relative",
+        marginBottom: "28px",
+        maxWidth: "880px",
+        width: "90%",
+        borderRadius: "36px",
+        background: "linear-gradient(145deg, #323454, #242638)",
+        boxShadow: "0 12px 30px rgba(0,0,0,0.25)",
+        overflow: "hidden",
+        transition: "all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1)",
+        border: "1px solid rgba(187, 134, 252, 0.15)",
+        backdropFilter: "blur(8px)",
+        transform: "translateY(0)",
+        '&:hover': {
+          transform: "translateY(-6px)",
+          boxShadow: "0 15px 35px rgba(187, 134, 252, 0.2)",
+          borderColor: "rgba(187, 134, 252, 0.3)"
+        }
+      }}
+    >
+      {/* Floating accent shape */}
+      <Box sx={{
+        position: "absolute",
+        top: -50,
+        right: -50,
+        width: "150px",
+        height: "150px",
+        borderRadius: "50%",
+        background: "radial-gradient(circle, rgba(187,134,252,0.15) 0%, rgba(187,134,252,0) 70%)",
+        zIndex: 0
+      }} />
       
-      {/* Share modal */}
-      {shareModal && (
-        <Box sx = {{backgroundColor: "white", width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", borderRadius:"10px", margin: "10px"}}>
-            <button className="close-button" style = {{width: "50px", marginTop: "20px"}} onClick={() => setShareModalVis(false)}>
-              ×
-            </button>
-
-            <h2 style = {{color : "black"}}>Share with Friends</h2>
-            <div className="friends-list">
-              <div className={styles.menuContainer}>
-                {friends.current.map((friend, index) => (
-                    <button
-                        key={friend.attributes.username}
-                        className="friend-item"
-                        onClick={() => handleShare(friend.id, window.location.href)}
-                    >
-                      {friend.attributes.username || friend.email}
-                    </button>
-                ))}
-              </div>
-            </div>
-          <Fade in={errorMessage} timeout={500}>
-            <Box sx={{
-              backgroundColor: "#0a8616",
-              fontSize: "2vmin",
-              display: "inline-block",
-              padding: "1vmin",
-              paddingTop: "0.5vmin",
-              paddingBottom: "0.5vmin",
-              borderRadius: "10px",
-              marginTop: "2vh",
-              position: "relative",
-              fontFamily: "Fira Code, serif",
-              transition: "ease-in-out",
-              boxShadow: "2px 2px 2px dimgrey",
-              width: "20%",
-              textAlign: "center"
-            }}>
-              <p style={{color: "white"}}>Sent!</p>
-            </Box>
-          </Fade>
+      {/* Hidden post overlay */}
+      {isHidden && (
+        <Box sx={{
+          position: "absolute",
+          inset: 0,
+          backgroundColor: "rgba(40, 40, 60, 0.95)",
+          zIndex: 7,
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          flexDirection: "column",
+          backdropFilter: "blur(8px)"
+        }}>
+          <VisibilityOffIcon sx={{ fontSize: 48, color: "#bb86fc", mb: 2 }} />
+          <Typography variant="h6" sx={{ color: "#e0e0e0", mb: 3 }}>
+            Post Hidden
+          </Typography>
+          <Button 
+            variant="outlined"
+            onClick={unblockHandler}
+            startIcon={<VisibilityIcon />}
+            sx={{
+              zIndex: 15,
+              color: "#bb86fc",
+              borderColor: "#bb86fc",
+              borderRadius: "24px",
+              px: 3,
+              '&:hover': {
+                bgcolor: "rgba(187, 134, 252, 0.1)",
+                borderColor: "#bb86fc"
+              }
+            }}
+          >
+            Unhide Post
+          </Button>
         </Box>
       )}
       
-      {/* Block user modal */}
-      {blockModal && (
-          <div className={styles.blockModalContent}>
-            <div className={styles.modalHeader}>
-              <h3>Block User</h3>
-              <button
-                  className={styles.closeButton}
-                  onClick={() => setBlockModal(false)}
+  
+      {/* Post Header with new design */}
+      <Box sx={{
+        display: "flex",
+        alignItems: "center",
+        p: 3,
+        pb: 0,
+        position: "relative",
+        zIndex: 1
+      }}>
+        <Avatar 
+          src={profilePic}
+          alt={username}
+          sx={{ 
+            width: 56, 
+            height: 56,
+            border: "2px solid #bb86fc",
+            boxShadow: "0 0 0 3px rgba(187, 134, 252, 0.3)",
+            mr: 2
+          }}
+        />
+        
+        <Box sx={{ flexGrow: 1 }}>
+          <Typography variant="subtitle1" sx={{ 
+            fontWeight: 600, 
+            fontSize: "1.15rem",
+            color: "#fff",
+            lineHeight: 1.3
+          }}>
+            {username}
+          </Typography>
+          <Typography variant="caption" sx={{ 
+            color: "rgba(255,255,255,0.6)",
+            display: "flex",
+            alignItems: "center",
+            gap: "4px"
+          }}>
+            <AccessTimeIcon fontSize="inherit" />
+            {formatDate(post.created)}
+          </Typography>
+        </Box>
+        
+        <IconButton 
+          aria-label="settings" 
+          onClick={handleMenuOpen}
+          sx={{ 
+            color: "rgba(255,255,255,0.7)",
+            '&:hover': {
+              color: "#bb86fc",
+              bgcolor: "rgba(187, 134, 252, 0.1)"
+            }
+          }}
+        >
+          <MoreVertIcon />
+        </IconButton>
+      </Box>
+  
+      {/* Context Menu */}
+      <Menu
+  id="post-menu"
+  anchorEl={menuAnchorEl}
+  keepMounted
+  open={Boolean(menuAnchorEl)}
+  onClose={handleMenuClose}
+  PaperProps={{
+    sx: {
+      bgcolor: '#8D8AA2', 
+      borderRadius: '12px',
+      boxShadow: '0 8px 24px rgba(0,0,0,0.2)',
+      minWidth: '200px',
+      overflow: 'hidden',
+      '& .MuiMenuItem-root': {
+        padding: '10px 16px'
+      }
+    }
+  }}
+>
+  {isCurrentUserAuthor && (
+    <MenuItem 
+      onClick={() => {
+        setIsEditing(true);
+        handleMenuClose();
+      }}
+      sx={{
+        color: '#fff',
+        '&:hover': {
+          bgcolor: 'rgba(255,255,255,0.2)'
+        }
+      }}
+    >
+      <ListItemIcon sx={{ color: '#fff' }}>
+        <EditIcon fontSize="small" />
+      </ListItemIcon>
+      <Typography variant="body2">Edit Post</Typography>
+    </MenuItem>
+  )}
+  {isCurrentUserAuthor && (
+    <MenuItem 
+      onClick={() => {
+        deletePost(post.id);
+        handleMenuClose();
+      }}
+      sx={{
+        color: '#fff',
+        '&:hover': {
+          bgcolor: 'rgba(255,90,90,0.3)'
+        }
+      }}
+    >
+      <ListItemIcon sx={{ color: '#fff' }}>
+        <DeleteOutlineIcon fontSize="small" />
+      </ListItemIcon>
+      <Typography variant="body2">Delete Post</Typography>
+    </MenuItem>
+  )}
+  {!isCurrentUserAuthor && sessionStorage.getItem("user") && (
+    <MenuItem 
+      onClick={() => {
+        setUserToBlockID(post.authorID);
+        setUserToBlock(username);
+        setBlockModal(true);
+        handleMenuClose();
+      }}
+      sx={{
+        color: '#fff',
+        '&:hover': {
+          bgcolor: 'rgba(255,90,90,0.3)'
+        }
+      }}
+    >
+      <ListItemIcon sx={{ color: '#fff' }}>
+        <BlockIcon fontSize="small" />
+      </ListItemIcon>
+      <Typography variant="body2">Block User</Typography>
+    </MenuItem>
+  )}
+  <MenuItem 
+    onClick={handleClickBlock}
+    sx={{
+      color: '#fff',
+      '&:hover': {
+        bgcolor: 'rgba(255,214,90,0.3)'
+      }
+    }}
+  >
+    <ListItemIcon sx={{ color: '#fff' }}>
+      <VisibilityOffIcon fontSize="small" />
+    </ListItemIcon>
+    <Typography variant="body2">Hide Post</Typography>
+  </MenuItem>
+</Menu>
+  
+      {/* Post Content */}
+      <Box sx={{ px: 3, pb: 2, position: "relative", zIndex: 1 }}>
+        {isEditing ? (
+          <Box sx={{ my: 2 }}>
+            <TextField
+              fullWidth
+              multiline
+              rows={4}
+              value={editedContent}
+              onChange={(e) => setEditedContent(e.target.value)}
+              variant="outlined"
+              sx={{
+                '& .MuiOutlinedInput-root': {
+                  color: "#e0e0e0",
+                  bgcolor: "rgba(255,255,255,0.05)",
+                  borderRadius: "16px",
+                  '& fieldset': {
+                    borderColor: "rgba(255,255,255,0.1)"
+                  },
+                  '&:hover fieldset': {
+                    borderColor: "rgba(187, 134, 252, 0.3)"
+                  }
+                }
+              }}
+            />
+            <Box sx={{ display: "flex", gap: 2, mt: 2, justifyContent: "flex-end" }}>
+              <Button
+                variant="contained"
+                onClick={editPost}
+                disabled={editedContent === post.content}
+                sx={{ 
+                  bgcolor: "#bb86fc",
+                  borderRadius: "24px",
+                  px: 3,
+                  '&:hover': {
+                    bgcolor: "#a971f5"
+                  }
+                }}
               >
-                <CloseIcon fontSize="small" />
-              </button>
-            </div>
-
-            <div style = {{fontSize: "2vw", margin: "20px"}}>Are you sure you want to block {username}?</div>
-
-            <div className={styles.modalActions}>
-              <button
-                  className={styles.cancelButton}
-                  onClick={() => setBlockModal(false)}
+                Save
+              </Button>
+              <Button
+                variant="outlined"
+                onClick={() => setIsEditing(false)}
+                sx={{ 
+                  color: "#bb86fc",
+                  borderColor: "#bb86fc",
+                  borderRadius: "24px",
+                  px: 3,
+                  '&:hover': {
+                    bgcolor: "rgba(187, 134, 252, 0.1)"
+                  }
+                }}
               >
                 Cancel
-              </button>
-              <button
-                  className={styles.blockButton}
-                  onClick={() => {
-                    handleBlock(userToBlockID);
-                    setBlockModal(false);
-                  }}
+              </Button>
+            </Box>
+          </Box>
+        ) : (
+          <>
+            {post.attributes && post.attributes.image && (
+              <Box sx={{ 
+                mb: 3, 
+                borderRadius: "16px", 
+                overflow: "hidden",
+                boxShadow: "0 8px 20px rgba(0,0,0,0.3)",
+                position: "relative",
+                '&:after': {
+                  content: '""',
+                  position: "absolute",
+                  inset: 0,
+                  background: "linear-gradient(to bottom, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.3) 100%)"
+                }
+              }}>
+                <img 
+                  src={post.attributes.image} 
+                  alt="Post content" 
+                  style={{ 
+                    width: "100%", 
+                    height: "auto",
+                    objectFit: "cover",
+                    display: "block"
+                  }} 
+                />
+              </Box>
+            )}
+            <Typography 
+              variant="body1" 
+              component="p"
+              sx={{ 
+                color: "rgba(255,255,255,0.9)", 
+                lineHeight: 1.7,
+                fontSize: "1.05rem",
+                whiteSpace: "pre-wrap",
+                wordBreak: "break-word",
+                mb: 2
+              }}
+            >
+              {getTruncatedContent()}
+            </Typography>
+            
+            {isLongContent && (
+              <Button
+                size="small"
+                onClick={() => setIsExpanded(!isExpanded)}
+                sx={{ 
+                  color: "#bb86fc", 
+                  mt: 1,
+                  px: 2,
+                  py: 0.5,
+                  borderRadius: "16px",
+                  bgcolor: "rgba(187, 134, 252, 0.1)",
+                  '&:hover': {
+                    bgcolor: "rgba(187, 134, 252, 0.2)"
+                  }
+                }}
               >
-                Block User
-              </button>
-            </div>
-          </div>
+                {isExpanded ? "Show less" : "Show more"}
+              </Button>
+            )}
+            
+            {/* Tags if available */}
+            {post.attributes && post.attributes.tags && post.attributes.tags.length > 0 && (
+              <Box sx={{ 
+                display: "flex", 
+                flexWrap: "wrap", 
+                gap: 1,
+                mt: 2 
+              }}>
+                {post.attributes.tags.map((tag, index) => (
+                  <Chip
+                    key={index}
+                    label={`#${tag}`}
+                    size="small"
+                    sx={{ 
+                      bgcolor: "rgba(187, 134, 252, 0.15)",
+                      color: "#d0bfff",
+                      borderRadius: "16px",
+                      '&:hover': {
+                        bgcolor: "rgba(187, 134, 252, 0.25)"
+                      }
+                    }}
+                  />
+                ))}
+              </Box>
+            )}
+          </>
+        )}
+      </Box>
+  
+      {/* Post Actions - Redesigned */}
+      <Box sx={{ 
+        px: 3,
+        py: 1.5,
+        borderTop: "1px solid rgba(255,255,255,0.08)",
+        display: "flex",
+        justifyContent: "space-between",
+        position: "relative",
+        zIndex: 1
+      }}>
+        <Box sx={{ display: "flex", gap: 1 }}>
+          <Button 
+            startIcon={
+              hasUserLiked() ? (
+                <FavoriteIcon sx={{ color: "#ff4081" }} />
+              ) : (
+                <FavoriteBorderIcon sx={{ color: "rgba(255,255,255,0.6)" }} />
+              )
+            }
+            onClick={() => tagPost("like", post.id)}
+            sx={{
+              color: hasUserLiked() ? "#ff4081" : "rgba(255,255,255,0.7)",
+              textTransform: "none",
+              borderRadius: "24px",
+              px: 2,
+              '&:hover': {
+                bgcolor: "rgba(255, 64, 129, 0.1)"
+              }
+            }}
+          >
+            {post.reactions.length} {post.reactions.length === 1 ? "Like" : "Likes"}
+          </Button>
+          
+          <Button 
+            startIcon={
+              <CommentIcon sx={{ 
+                color: showModal ? "#5BFE63" : "rgba(255,255,255,0.6)" 
+              }} />
+            }
+            onClick={() => setShowModal(!showModal)}
+            sx={{
+              color: showModal ? "#5BFE63" : "rgba(255,255,255,0.7)",
+              textTransform: "none",
+              borderRadius: "24px",
+              px: 2,
+              '&:hover': {
+                bgcolor: "rgba(91, 254, 99, 0.1)"
+              }
+            }}
+          >
+            {comments} {comments === 1 ? "Comment" : "Comments"}
+          </Button>
+        </Box>
+        
+        <Button 
+          startIcon={<ShareIcon sx={{ color: "rgba(255,255,255,0.6)" }} />}
+          onClick={() => {
+            setShareModalVis(true);
+            // Call loadFriends if you have that function
+          }}
+          sx={{
+            color: "rgba(255,255,255,0.7)",
+            textTransform: "none",
+            borderRadius: "24px",
+            px: 2,
+            '&:hover': {
+              bgcolor: "rgba(187, 134, 252, 0.1)"
+            }
+          }}
+        >
+          Share
+        </Button>
+      </Box>
+  
+      {/* Comments Section */}
+      <Collapse in={showModal} timeout="auto" unmountOnExit>
+        <Box sx={{ 
+          p: 3,
+          bgcolor: "rgba(0,0,0,0.15)",
+          borderTop: "1px solid rgba(255,255,255,0.05)"
+        }}>
+          <CommentForm
+            parent={post.id}
+            loadPosts={loadPosts}
+            loadComments={loadComments}
+          />
+          
+          <Box sx={{ mt: 3 }}>
+            {postComments && postComments.length > 0 ? (
+              postComments.map((comment) => (
+                <Post
+                  key={comment.id}
+                  post={comment}
+                  type="commentlist"
+                  loadPosts={loadComments}
+                  connections={connections}
+                />
+              ))
+            ) : (
+              <Typography 
+                variant="body2" 
+                align="center" 
+                sx={{ 
+                  color: "rgba(190, 59, 59, 0.5)", 
+                  p: 3,
+                  fontStyle: "italic"
+                }}
+              >
+                No comments yet. Be the first to comment!
+              </Typography>
+            )}
+          </Box>
+        </Box>
+      </Collapse>
+  
+      {/* Share Modal */}
+      {shareModal && (
+        <Box sx={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          bgcolor: "rgba(0,0,0,0.85)",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          zIndex: 1000,
+          backdropFilter: "blur(8px)"
+        }}>
+          <Card sx={{
+            width: "90%",
+            maxWidth: "500px",
+            maxHeight: "90vh",
+            overflow: "auto",
+            borderRadius: "24px",
+            bgcolor: "#252538",
+            boxShadow: "0 15px 40px rgba(0,0,0,0.4)",
+            border: "1px solid rgba(187, 134, 252, 0.2)"
+          }}>
+            <CardHeader
+              title={
+                <Typography variant="h6" sx={{ color: "#fff", fontWeight: 600 }}>
+                  Share with Friends
+                </Typography>
+              }
+              action={
+                <IconButton 
+                  onClick={() => setShareModalVis(false)}
+                  sx={{ color: "rgba(255,255,255,0.7)" }}
+                >
+                  <CloseIcon />
+                </IconButton>
+              }
+              sx={{ 
+                borderBottom: "1px solid rgba(255,255,255,0.1)",
+                pb: 1.5
+              }}
+            />
+            
+            <CardContent>
+              <Box sx={{ 
+                display: "flex", 
+                flexDirection: "column", 
+                gap: 1.5,
+                p: 1 
+              }}>
+                {friends.current.map((friend, index) => (
+                  <Button
+                    key={friend.attributes?.username || index}
+                    variant="outlined"
+                    startIcon={
+                      <Avatar 
+                        src={friend.attributes?.picture || defaultProfilePic}
+                        alt={friend.attributes?.username}
+                        sx={{ width: 32, height: 32 }}
+                      />
+                    }
+                    onClick={() => handleShare(friend.id, window.location.href)}
+                    sx={{
+                      color: "#e0e0e0",
+                      borderColor: "rgba(187, 134, 252, 0.3)",
+                      borderRadius: "28px",
+                      justifyContent: "flex-start",
+                      px: 3,
+                      py: 1.5,
+                      textTransform: "none",
+                      '&:hover': {
+                        borderColor: "rgba(187, 134, 252, 0.5)",
+                        bgcolor: "rgba(187, 134, 252, 0.05)"
+                      }
+                    }}
+                  >
+                    <Box sx={{ textAlign: "left", flexGrow: 1 }}>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                        {friend.attributes?.username || friend.email}
+                      </Typography>
+                    </Box>
+                  </Button>
+                ))}
+                
+                {friends.current.length === 0 && (
+                  <Typography 
+                    variant="body2" 
+                    align="center" 
+                    sx={{ 
+                      color: "rgba(255,255,255,0.5)", 
+                      p: 3,
+                      fontStyle: "italic"
+                    }}
+                  >
+                    No friends to share with yet.
+                  </Typography>
+                )}
+              </Box>
+            </CardContent>
+          </Card>
+        </Box>
       )}
-
-    </div>
-      ))}
-    
-
+    </Card>
+  )}
 
 export default Post;

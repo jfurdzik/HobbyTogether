@@ -17,6 +17,7 @@ const Navbar = ({ toggleModal, logout }) => {
   const userID = sessionStorage.getItem("user");
   const [myInfo, setMyInfo] = useState([]);
   const [username, setUsername] = useState("");
+  const [picture, setPicture] = useState("");
   const navigate = useNavigate();
 
   const [sideBar, setSideBar] = useState(window.innerWidth < 425);
@@ -37,8 +38,10 @@ const Navbar = ({ toggleModal, logout }) => {
           .then((res) => res.json())
           .then((result) => {
             setMyInfo(result);
-            setUsername(() => result.attributes.username)
+            setUsername(() => result.attributes.username);
+            setPicture(() => result.attributes.picture);
             console.log("From NAV: ", result);
+            console.log("Result Attributes: ", result.attributes);
 
           })
           .catch((err) => {
@@ -64,6 +67,10 @@ const Navbar = ({ toggleModal, logout }) => {
   const handleNav = (location) => {
     navigate(location);
   }
+
+  const handleError = (e) => {
+    e.target.src = defaultProfile;
+  };
 
 
 
@@ -96,9 +103,15 @@ const Navbar = ({ toggleModal, logout }) => {
                   </div>
 
                   <div className={styles.menuButton} onClick={() => {handleNav("/settings")}}>
-                    <Link to="/settings"><img src={defaultProfile} className={styles.profilePic} alt="Settings" title="Settings" /></Link>
-                  </div>
-
+                    <Link to="/settings">
+                      <img 
+                        src={myInfo.attributes?.picture || defaultProfile} 
+                        className={styles.profilePic} 
+                        alt="Settings" 
+                        title="Settings" 
+                      />
+                    </Link>
+                </div>
               </div>
           </div>
         </div>
@@ -111,7 +124,15 @@ const Navbar = ({ toggleModal, logout }) => {
       <div id="sidenav" className= {`${styles.sideNav} ${isSidebarVisible ? styles.visible: styles.hidden}`}>
         <ul id="side-menu-items">
 
-            <Link to="/settings"><img src={defaultProfile} className={styles.profilePic} alt="Settings" title="Settings" /></Link>
+
+        <Link to="/settings">
+          <img 
+            src={myInfo.attributes?.picture || defaultProfile} 
+            className={styles.profilePic} 
+            alt="Settings" 
+            title="Settings" 
+          />
+       </Link>
           <p className={styles.profileText}>{username}</p>
 
           <div className={styles.menuBox}>
@@ -126,9 +147,7 @@ const Navbar = ({ toggleModal, logout }) => {
             </div>
           </li>
           <li>
-            <div className={styles.menuButton} onClick={toggleModal}>
-              <img src={helpIcon} alt="Help" title="Help" /> Help
-            </div>
+           
           </li>
           <li>
             <div className = {styles.menuButton} onClick={logout}>
