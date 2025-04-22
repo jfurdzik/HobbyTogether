@@ -513,4 +513,19 @@
     height: 8vh; /* Increase height more on very small screens */
   }
 }
+.pin-btn {
+  background-color: #d4a5ff;
+  color: #ffffff;
+  font-weight: bold;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  font-family: 'Fira Code', sans-serif;
+  margin-top: 8px;
+}
 
+.pin-btn:hover {
+  background-color: #b38de0;
+}

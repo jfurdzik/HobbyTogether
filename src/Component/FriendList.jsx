@@ -14,7 +14,15 @@ const FriendList = (props) => {
 
   useEffect(() => {
     props.loadFriends();
-  }, []);
+  }, [])
+
+  const renderNoFriendsMessage = () => {
+    if (filteredConnections[activeTab].length === 0) {
+      return <div className="no-friends-message">You have no {activeTab}.</div>;
+    }
+    return null;
+  };
+  
 
   const updateConnection = async (connection, status) => {
     const confirmMap = {
@@ -252,21 +260,34 @@ const FriendList = (props) => {
         <button className={activeTab === "friends" ? "active-tab" : ""} onClick={() => setActiveTab("friends")}>Friends</button>
         <button className={activeTab === "blocked" ? "active-tab" : ""} onClick={() => setActiveTab("blocked")}>Blocked</button>
       </div>
+      
+      {/* Call the function to render the "no friends" message */}
+      {renderNoFriendsMessage()}  {/* This line goes here */}
+  
       <ul>
         {filteredConnections[activeTab].reverse().map((connection) => {
-          if (!connection?.toUser?.id || !connection.toUser?.attributes || !connection.fromUser?.attributes) return null;
-
+          if (
+            !connection?.toUser?.id ||
+            !connection.toUser?.attributes ||
+            !connection.fromUser?.attributes
+          ) return null;
+  
           const isSender = currentUserID === connection.fromUser?.id;
-          const friendName = isSender
-            ? connection.toUser?.attributes?.username || "Unknown"
-            : connection.fromUser?.attributes?.username || "Unknown";
-
-          const displayStatus = connection.attributes.status === "unblocked" ? "active" : connection.attributes.status;
-
+          const friendName =
+            isSender
+              ? connection.toUser?.attributes?.username || "Unknown"
+              : connection.fromUser?.attributes?.username || "Unknown";
+  
+          const displayStatus =
+            connection.attributes.status === "unblocked"
+              ? "active"
+              : connection.attributes.status;
+  
           return (
             <div key={connection.id} className="friend-card">
               <div className="friend-info">
-                {friendName} - <span className={`status ${displayStatus}`}>{displayStatus}</span>
+                {friendName} -{" "}
+                <span className={`status ${displayStatus}`}>{displayStatus}</span>
               </div>
               <div className="friend-actions">
                 <img
@@ -284,6 +305,7 @@ const FriendList = (props) => {
       </ul>
     </div>
   );
+  
 };
 
 export default FriendList;
