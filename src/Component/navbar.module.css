@@ -1,3 +1,229 @@
+
+
+.profilePic {
+    width: 10vw; /* 30% of viewport width */
+    aspect-ratio: 1 / 1; /* Keeps it a square */
+    border-radius: 50%; /* Makes it a circle */
+    object-fit: cover; /* Ensures image fills the shape */
+    z-index: 10000;
+}
+
+.profileText {
+    color: white;
+    font-size: 80%;
+    font-weight: bold;
+    margin-top: 0;
+    margin-bottom: 50px;
+    z-index: 10000;
+}
+
+.menuButton {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    background: #727393;
+    align-items: center;
+    cursor: pointer;
+    gap: 10px;
+    color: white;
+    width: 280px;
+    border-radius: 20px;
+    box-shadow: 0px 3px 4px #282828;
+    z-index: 10000;
+    font-size: 3vmin;
+    padding: 10px 10px;
+}
+
+.selectedButton {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    background: #aaace0;
+    align-items: center;
+    cursor: pointer;
+    gap: 10px;
+    color: white;
+    width: 280px;
+    border-radius: 20px;
+    box-shadow: 0px 3px 4px #282828;
+    z-index: 10000;
+    font-size: 3vmin;
+    padding: 10px 10px;
+}
+
+.menuBox {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 10px;
+    z-index: 10000;
+}
+
+.toggleButton {
+    position: fixed;
+    z-index: 100000;
+    left: 30px;
+    top: 30px;
+    background: none;
+}
+
+
+.sideNav {
+    /* need to specify some position other than static, so height can apply.
+       Fixed works since it will stay fixed to the side - 0 from both left and top. */
+    left: 0px;
+    top: 0px;
+    width: 300px;
+    height: 100%;
+    /* internally to this container, we want to use flex positioning of the menu elements */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    position: fixed;
+    z-index: 10001;
+    background-color: #4A4E69;
+}
+
+.sideNav ul {
+    list-style-type: none;
+    padding: 10px;
+    margin: 0px;
+    margin-top: 40px;
+    position: relative;
+    z-index: 10000;
+    width: 300px;
+}
+
+.visible {
+    display: flex;
+    z-index: 10000;
+}
+
+.hidden {
+    display: none;
+    z-index: 10000;
+}
+
+@media (max-width: 1600px) {
+
+
+    .profilePic {
+        width: 15vw; /* 30% of viewport width */
+        aspect-ratio: 1 / 1; /* Keeps it a square */
+        border-radius: 50%; /* Makes it a circle */
+        object-fit: cover; /* Ensures image fills the shape */
+        z-index: 10000;
+    }
+
+    .profileText {
+        color: white;
+        font-size: 80%;
+        font-weight: bold;
+        margin-top: 0;
+        margin-bottom: 50px;
+        z-index: 10000;
+    }
+
+    .menuButton {
+        position: relative;
+        display: flex;
+        flex-direction: row;
+        background: #727393;
+        align-items: center;
+        cursor: pointer;
+        gap: 10px;
+        color: white;
+        width: 250px;
+        border-radius: 20px;
+        box-shadow: 0px 3px 4px #282828;
+        z-index: 10000;
+        font-size: 3vmin;
+        padding: 10px 10px;
+    }
+
+    .selectedButton {
+        position: relative;
+        display: flex;
+        flex-direction: row;
+        background: #aaace0;
+        align-items: center;
+        cursor: pointer;
+        gap: 10px;
+        color: white;
+        width: 250px;
+        border-radius: 20px;
+        box-shadow: 0px 3px 4px #282828;
+        z-index: 10000;
+        font-size: 3vmin;
+        padding: 10px 10px;
+    }
+
+    .menuBox {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: flex-start;
+        gap: 10px;
+        z-index: 10000;
+    }
+
+    .toggleButton {
+        position: fixed;
+        z-index: 100000;
+        left: 30px;
+        top: 30px;
+        background: none;
+    }
+
+
+    .sideNav {
+        /* need to specify some position other than static, so height can apply.
+           Fixed works since it will stay fixed to the side - 0 from both left and top. */
+        left: 0px;
+        top: 0px;
+        width: 300px;
+        height: 100%;
+        /* internally to this container, we want to use flex positioning of the menu elements */
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        overflow-y: scroll;
+        overflow-x: hidden;
+        position: fixed;
+        z-index: 10001;
+        background-color: #4A4E69;
+    }
+
+    .sideNav ul {
+        list-style-type: none;
+        padding: 10px;
+        margin: 0px;
+        margin-top: 40px;
+        position: relative;
+        z-index: 10000;
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+    }
+
+    .visible {
+        display: flex;
+        z-index: 10000;
+    }
+
+    .hidden {
+        display: none;
+        z-index: 10000;
+    }
+}
+
+@media (max-height: 776px){
+
 .profilePic{
     width: 15vw;                /* 30% of viewport width */
     aspect-ratio: 1 / 1;        /* Keeps it a square */
@@ -77,12 +303,17 @@
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    overflow: scroll;
+    overflow-y: scroll;
+    overflow-x: hidden;
     position: fixed;
     z-index: 10001;
     background-color: #4A4E69;
 }
 .sideNav ul{
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    align-items: center;
     list-style-type: none;
     padding:10px;
     margin:0px;
@@ -98,6 +329,7 @@
 .hidden{
     display: none;
     z-index: 10000;
+}
 }
 
 @media (max-width: 1023px) {
@@ -180,6 +412,7 @@
         align-items: center;
         cursor: pointer;
         gap: 10px;
+        font-size: 3vmin;
         color: white;
         width: 200px;
         padding-right: 10px;
@@ -197,6 +430,7 @@
         cursor: pointer;
         gap: 10px;
         color: white;
+        font-size: 3vmin;
         width: 200px;
         padding-right: 10px;
         border-radius: 20px;
@@ -222,6 +456,14 @@
         width: 35vw;
     }
 
+}
+
+@media (max-width: 426px) {
+    .toggleButton{
+        position: fixed;
+        z-index: 100000;
+        display: flex;
+    }
 }
 
 
@@ -281,7 +523,6 @@
         color: white;
         width: 55px;
         height: 55px;
-        padding-right: 0px;
         border-radius: 20px;
         box-shadow: 0px 3px 4px #282828;
         z-index: 10000;
@@ -298,7 +539,6 @@
         color: white;
         width: 55px;
         height: 55px;
-        padding-right: 0px;
         border-radius: 20px;
         box-shadow: 0px 3px 4px #282828;
         z-index: 10000;

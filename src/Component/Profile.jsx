@@ -99,8 +99,10 @@ const Profile = ({toggleModal, logout}) => {
         setUpdateMessage(""); // Hide message after 3 seconds
       }, 3000);
         setInitialData({ username, firstName, lastName, favoriteColor, picture, bio }); // Update initial state after successful submission
+          showSuccessModal("Profile Updated!")
       })
       .catch(() => {
+          showErrorModal("Update Unsuccessful")
         setUpdateMessage("Error updating profile ❌"); // ❌ Show error message
       });
       if (isPictureChanged) {
@@ -210,7 +212,8 @@ const Profile = ({toggleModal, logout}) => {
             color: 'white',
             textAlign: 'center',
             boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
-            border: 'none'
+            border: 'none',
+            zIndex: '100000'
         },
         overlay: {
             backgroundColor: 'rgba(0, 0, 0, 0.5)',
