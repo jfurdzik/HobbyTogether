@@ -20,10 +20,12 @@ const PostingList = ({
     loadPosts,
     onBlock, // Prop to handle blocking
     onShare, // Prop to handle sharing
-    onDelete // Prop to handle deletion
+    onDelete, // Prop to handle deletion
+    path
 }) => {
   // Check if user is logged in
   const isLoggedIn = !!sessionStorage.getItem("token");
+  console.log("Path: ", path);
   
   if (!isLoggedIn) {
     return (
@@ -255,12 +257,23 @@ const PostingList = ({
         >
           No Posts Found
         </Typography>
+
+          {!(path === "/updates") && (
         <Typography 
           variant="body2"
           style={{ color: "#aaa" }}
         >
           Be the first to post in this community!
         </Typography>
+          )}
+          {(path === "/updates") && (
+              <Typography
+                  variant="body2"
+                  style={{ color: "#aaa" }}
+              >
+                  Join a community!
+              </Typography>
+          )}
       </Paper>
     );
   }

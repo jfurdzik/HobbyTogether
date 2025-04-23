@@ -22,7 +22,7 @@ const Navbar = ({ toggleModal, logout }) => {
   const [render, setRender] = useState(false);
   const [selectedButton, setSelectedButton] = useState("");
 
-  const [sideBar, setSideBar] = useState(window.innerWidth < 425);
+  const [sideBar, setSideBar] = useState(window.innerWidth <= 425);
   const loadMyStats = () => {
     // if the user is not logged in, we don't want to try loading posts, because it will just error out.
     if (sessionStorage.getItem("token")) {
@@ -102,8 +102,8 @@ const Navbar = ({ toggleModal, logout }) => {
     const handleResize = () => {
       const currentWidth = window.innerWidth;
       setIsMobile(currentWidth < 1024);
-      setSideBar(currentWidth < 425);
-      setSidebarVisible(currentWidth < 425)
+      setSideBar(currentWidth <= 425);
+      setSidebarVisible(currentWidth <= 425)
       if (currentWidth >= 1024) setSidebarVisible(true);
     };
 
