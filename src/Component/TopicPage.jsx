@@ -1381,7 +1381,7 @@ const [privacy, setPrivacy] = useState("Public");
     zIndex: 10,
     backdropFilter: "blur(10px)",
     width:"100%",
-    paddingLeft: !is4k ? "" : "100px"
+    paddingLeft: isSmall ? "24px" : (sideBar ? "100px" : "24px")
   }}
 >
   <div style={{ display: 'flex', alignItems: 'center', width: '100%', justifyContent: !is4k ? (sideBar ? 'flex-end': 'center') : "space-between" , flexDirection: isSmall ? "column" : "row" , gap: "20px"}}>
