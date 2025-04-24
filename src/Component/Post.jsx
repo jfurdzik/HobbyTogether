@@ -62,7 +62,25 @@ const Post = ({ post, type, loadPosts, connections}) => {
   const [blockedUsers, setBlockedUsers] = useState(
     JSON.parse(localStorage.getItem("blockedUsers")) || []
   );
-  
+
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 690);
+  const [isSmall, setIsSmall] = useState(window.innerWidth < 426);
+
+  useEffect(() => {
+    const handleResize = () => {
+      const currentWidth = window.innerWidth;
+      setIsMobile(currentWidth < 690);
+      setIsSmall(currentWidth < 426);
+    };
+
+    window.addEventListener("resize", handleResize);
+    // Run once on mount to catch any late render mismatches
+    handleResize();
+
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+
   // User refs for friends
   const friends = useRef([]);
   
@@ -476,8 +494,8 @@ const Post = ({ post, type, loadPosts, connections}) => {
       sx={{
         position: "relative",
         marginBottom: "28px",
-        maxWidth: "880px",
-        width: "90%",
+        maxWidth: "1500px",
+        width: isSmall ? "100%" : "90%",
         borderRadius: "36px",
         background: "linear-gradient(145deg, #323454, #242638)",
         boxShadow: "0 12px 30px rgba(0,0,0,0.25)",
@@ -875,7 +893,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
               }
             }}
           >
-            {post.reactions.length} {post.reactions.length === 1 ? "Like" : "Likes"}
+            {post.reactions.length} {!isMobile && `${post.reactions.length === 1 ? "Like" : "Likes"}`}
           </Button>
           
           <Button 
@@ -895,7 +913,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
               }
             }}
           >
-            {comments} {comments === 1 ? "Comment" : "Comments"}
+            {comments} {!isMobile && `${comments === 1 ? "Comment" : "Comments"}`}
           </Button>
         </Box>
         
@@ -915,7 +933,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
             }
           }}
         >
-          Share
+          {!isMobile && "Share"}
         </Button>
       </Box>
   

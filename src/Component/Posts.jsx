@@ -10,6 +10,7 @@ const Posts = ({ doRefreshPosts, appRefresh }) => {
   const [error, setError] = useState(null);
   const [isLoaded, setIsLoaded] = useState(false);
   const [showPopup, setShowPopup] = useState(true);
+  let path = window.location.pathname;
 
   // load all the posts in the database to display on the screen in the home page
   const loadPosts = () => {
@@ -69,6 +70,7 @@ const Posts = ({ doRefreshPosts, appRefresh }) => {
         isLoaded={isLoaded}
         type="postlist"
         loadPosts={loadPosts}
+        path = {path}
       />
     </div>
   );
