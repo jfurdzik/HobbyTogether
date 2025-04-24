@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef} from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { socket } from "../App";
-import guidestyles from "./styleguide.module.css";
+import styles from "./message.module.css"
 import { formatDistanceToNow } from "date-fns";
 import {Box, Typography} from "@mui/material";
 
@@ -186,14 +186,16 @@ const Messaging = () => {
 
 
   return (
-    <div className="chat">
-      <div className="chat__main">
+      <div className={styles.page}>
+        <div className={styles.header}>Message</div>
+    <div className={styles.chat}>
+      <div className={styles.chatMain}>
         <div>
           <p>@ {toUsername}</p>
         </div>
 
         {/*This shows messages sent from you*/}
-        <div className="message__container">
+        <div className={styles.messageContainer}>
           {messages.length > 0 &&
             messages.map((msg) => (
                 <div className="message__chats" key={msg.id}>
@@ -217,22 +219,23 @@ const Messaging = () => {
             ))}
         </div>
 
-        <div className="chat__footer">
-          <form className="form" onSubmit={handleMessageSend}>
+        <div className={styles.chatFooter}>
+          <form className={styles.form} onSubmit={handleMessageSend}>
             <input
               type="text"
               placeholder="Write a Message"
-              className="message"
+              className={styles.message}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
             />
-            <button className="sendBtn" type="submit">
+            <button className={styles.sendBtn} type="submit">
               SEND
             </button>
           </form>
         </div>
       </div>
     </div>
+      </div>
   );
 };
 

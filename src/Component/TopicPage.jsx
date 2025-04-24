@@ -24,7 +24,7 @@ import {
   Collapse
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
-import styles from "../pages/community_page/community.module.css";
+import styles from "../pages/community_page/topic.module.css";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css"; 
 import "slick-carousel/slick/slick-theme.css";
@@ -41,6 +41,7 @@ import FavoriteIcon from "@mui/icons-material/Favorite";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import InsertPhotoIcon from "@mui/icons-material/InsertPhoto";
 import CameraAltIcon from "@mui/icons-material/CameraAlt";
+import CommunityIcon from "./images/communityIcon.png";
 
 // Import post components from original version
 import Post from "./Post";
@@ -78,6 +79,7 @@ export const TopicPage = () => {
   const [alertOpen, setAlertOpen] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
   const [alertSeverity, setAlertSeverity] = useState("success");
+  const [openCreatePost, setOpenCreatePost] = useState(false);
   
   const token = sessionStorage.getItem("token");
   const userID = sessionStorage.getItem("user");
@@ -91,6 +93,41 @@ export const TopicPage = () => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const isTablet = useMediaQuery(theme.breakpoints.between('sm', 'md'));
+
+
+  const [is4k, setIs4k] = useState(window.innerHeight >= 776)
+  const [isPhone, setIsPhone] = useState(window.innerWidth < 878)
+  const [isSmall, setIsSmall] = useState(window.innerWidth < 760)
+  const [sideBar, setSideBar] = useState(window.innerWidth < 1024)
+  const [bottomBar, setBottomBar] = useState (window.innerWidth <= 424)
+
+
+  const handleOpenCreate = () => {
+    setOpenCreatePost(() => !openCreatePost);
+  }
+
+  useEffect(() => {
+    console.log("resize")
+    const handleResize = () => {
+      const currentWidth = window.innerWidth;
+      const currentHeight = window.innerHeight;
+      setIsPhone(currentWidth < 878);
+      setIsSmall(currentWidth < 760);
+      setSideBar(currentWidth < 1024);
+      setBottomBar(currentWidth <= 424);
+      setIs4k(currentHeight >= 776);
+      //setSideBar(currentWidth < 425);
+      //setSidebarVisible(currentWidth < 425)
+    };
+
+    window.addEventListener("resize", handleResize);
+    // Run once on mount to catch any late render mismatches
+    handleResize();
+
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+
 
   // Format topic name for display
   const formattedTopicName = topicName
@@ -142,7 +179,7 @@ export const TopicPage = () => {
   // Load friend list on component mount
   useEffect(() => {
     const handleResize = () => {
-      setSidebarOffset(window.innerWidth > 768 ? "250px" : "0px");
+      setSidebarOffset(window.innerWidth > 1023 ? "250px" : "0px");
     };
     
     window.addEventListener('resize', handleResize);
@@ -300,7 +337,43 @@ export const TopicPage = () => {
     }
   }, [isLoggedIn, userID, formattedTopicName, communityData, token]);
   
-
+  useEffect(() => {
+    const fetchUserProfile = async () => {
+      if (token && userID) {
+        try {
+          const response = await fetch(
+            `${process.env.REACT_APP_API_PATH}/users/${userID}`,
+            {
+              method: "get",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          );
+          
+          const result = await response.json();
+          
+          if (result && result.attributes && result.attributes.picture) {
+            const userPicture = result.attributes.picture.trim() 
+              ? result.attributes.picture 
+              : defaultProfile;
+              
+            // Store in sessionStorage for consistent usage across components
+            sessionStorage.setItem("profilePicture", userPicture);
+          } else {
+            // Set default if no picture found
+            sessionStorage.setItem("profilePicture", defaultProfile);
+          }
+        } catch (error) {
+          console.error("Error fetching user profile:", error);
+          sessionStorage.setItem("profilePicture", defaultProfile);
+        }
+      }
+    };
+    
+    fetchUserProfile();
+  }, [token, userID]);
   const convertToNewFormat = (namesArray) => {
     if (!Array.isArray(namesArray)) return [];
     
@@ -1105,7 +1178,7 @@ const [privacy, setPrivacy] = useState("Public");
         <div className={styles.postSection}>
           <Box sx={{
             display: 'flex', 
-            flexDirection: 'column', 
+            flexDirection: 'column',
             alignItems: 'center', 
             marginBottom: '20px'
           }}>
@@ -1331,31 +1404,34 @@ const [privacy, setPrivacy] = useState("Public");
   };
 
   return (
-    <div className={styles.content} style={{ backgroundColor: "#171E4A", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+    <div className={styles.content} style={{ backgroundColor: "#171E4A", minHeight: "100vh", display: "flex", flexDirection: "column",transition: "none",
+      animation: "none" }}>
       <header 
   className={styles["top-app-bar"]}
   style={{
     background: "linear-gradient(135deg, #3a3d5d, #2c2e45)",
     borderBottom: "1px solid rgba(255,255,255,0.1)",
     boxShadow: "0 4px 20px rgba(0,0,0,0.2)",
+    display: "flex",
     position: "sticky",
     top: 0,
     zIndex: 10,
     backdropFilter: "blur(10px)",
-    padding: "16px 80px"
+    width:"100%",
+    paddingLeft: isSmall ? "24px" : (sideBar ? "100px" : "24px")
   }}
 >
-  <div style={{ display: 'flex', alignItems: 'flex-start', width: '100%', justifyContent: 'space-between' }}>
+  <div style={{ display: 'flex', alignItems: 'center', width: '100%', justifyContent: !is4k ? (sideBar ? 'flex-end': 'center') : "space-between" , flexDirection: isSmall ? "column" : "row" , gap: "20px"}}>
+
+    <div className = {styles.buttonBox}>
     {/* Left side - Back button, Name, and Description */}
-    <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
-      <div className={styles["leading-trailing"]}>
-        <Link to="/community">
-          <IconButton 
-            color="default" 
-            size="large"
-            sx={{ 
-              color: "#e0e0e0", 
-              margin: "10px",
+    <div className={styles["leading-trailing"]}>
+      <Link to="/community">
+        <IconButton
+            color="default"
+            size= {isSmall ? "small" : "large"}
+            sx={{
+              color: "#e0e0e0",
               background: "rgba(255, 255, 255, 0.05)",
               backdropFilter: "blur(5px)",
               '&:hover': {
@@ -1364,18 +1440,85 @@ const [privacy, setPrivacy] = useState("Public");
               },
               transition: 'all 0.3s ease'
             }}
+        >
+          <img src={CommunityIcon}/>
+        </IconButton>
+      </Link>
+    </div>
+
+      {isSmall && (
+    <div style={{ display: 'flex', gap: '12px' }}>
+      <Button
+          variant="contained"
+          onClick={handleFollowToggle}
+          size= {isSmall ? "small" : "large"} // This is already set to large, but we'll add custom sizing below
+          sx={{
+            backgroundColor: isFollowed ? "#cf6679" : "#5BFE63",
+            color: isFollowed ? "white" : "black",
+            display: "flex",
+            justifyContent: "center",
+            borderRadius: "24px",
+            padding: isSmall ? "0px 0px" : "12px 20px", // Increased from "10px 24px"
+            fontWeight: 600,
+            gap: "5px",
+            fontSize: "1.1rem", // Increased from "1rem"
+            textTransform: "none",
+            boxShadow: isFollowed
+                ? "0 4px 10px rgba(207, 102, 121, 0.4)"
+                : "0 4px 10px rgba(91, 254, 99, 0.4)",
+            "&:hover": {
+              backgroundColor: isFollowed ? "#b0003a" : "#4ACD50",
+              transform: "translateY(-2px)",
+              boxShadow: isFollowed
+                  ? "0 6px 14px rgba(207, 102, 121, 0.5)"
+                  : "0 6px 14px rgba(91, 254, 99, 0.5)",
+            },
+            transition: "all 0.3s ease"
+          }}
+          // Made icon larger
+      >
+        {isFollowed ? <FavoriteIcon fontSize="large" /> : <FavoriteBorderIcon fontSize="large" />}
+        {!isPhone ? (isFollowed ? "Unfollow" : "Follow") : ""}
+      </Button>
+
+      {isLoggedIn && !isCreator && (
+          <Button
+              variant="outlined"
+              onClick={handleEditCommunity}
+              size= {isSmall ? "small" : "large"}
+              sx={{
+                borderRadius: "24px",
+                padding: isSmall ? "0px 0px" : "10px 24px",
+                borderColor: "#bb86fc",
+                color: "#bb86fc",
+                textTransform: "none",
+                fontWeight: 600,
+                fontSize: "1rem",
+                "&:hover": {
+                  borderColor: "#bb86fc",
+                  backgroundColor: "rgba(187, 134, 252, 0.08)",
+                  transform: "translateY(-2px)"
+                },
+                transition: "all 0.3s ease"
+              }}
           >
-            <ArrowBackIcon fontSize="large" />
-          </IconButton>
-        </Link>
-      </div>
-      
+            <EditIcon />
+            {!isPhone ? "Edit" : ""}
+          </Button>
+      )}
+    </div>
+        )}
+    </div>
+
+    <div style={{ display: 'flex', gap: '8px', alignItems: 'center'}}>
+
       <div>
         <h1 
           className={styles.headline}
           style={{
             color: "#ffffff",
             fontWeight: 600,
+            fontSize: isMobile? "6vmin" : "",
             margin: 0,
             marginTop: '10px'
           }}
@@ -1401,7 +1544,7 @@ const [privacy, setPrivacy] = useState("Public");
           style={{
             color: "#ffffff",
             fontWeight: 400,
-            fontSize: '1.1rem',
+            fontSize: isMobile? "3.5vmin" : "1.1rem",
             marginTop: '4px'
           }}
         >
@@ -1409,66 +1552,70 @@ const [privacy, setPrivacy] = useState("Public");
         </Typography>
       </div>
     </div>
-    
-    {/* Right side - Buttons */}
-    <div style={{ display: 'flex', gap: '12px' }}>
-    <Button
-  variant="contained"
-  onClick={handleFollowToggle}
-  size="large" // This is already set to large, but we'll add custom sizing below
-  sx={{
-    backgroundColor: isFollowed ? "#cf6679" : "#5BFE63",
-    color: isFollowed ? "white" : "black",
-    borderRadius: "24px",
-    padding: "12px 32px", // Increased from "10px 24px"
-    fontWeight: 600,
-    fontSize: "1.1rem", // Increased from "1rem"
-    textTransform: "none",
-    minWidth: "120px", // Ensures consistent width
-    height: "48px", // Explicit height control
-    boxShadow: isFollowed 
-      ? "0 4px 10px rgba(207, 102, 121, 0.4)" 
-      : "0 4px 10px rgba(91, 254, 99, 0.4)",
-    "&:hover": {
-      backgroundColor: isFollowed ? "#b0003a" : "#4ACD50",
-      transform: "translateY(-2px)",
-      boxShadow: isFollowed 
-        ? "0 6px 14px rgba(207, 102, 121, 0.5)" 
-        : "0 6px 14px rgba(91, 254, 99, 0.5)",
-    },
-    transition: "all 0.3s ease"
-  }}
-  startIcon={isFollowed ? <FavoriteIcon fontSize="large" /> : <FavoriteBorderIcon fontSize="large" />} // Made icon larger
->
-  {isFollowed ? "Unfollow" : "Follow"}
-</Button>
-      
-      {isLoggedIn && isCreator && (
-        <Button
-          variant="outlined"
-          onClick={handleEditCommunity}
-          size="large"
-          sx={{
-            borderRadius: "24px",
-            padding: "10px 24px",
-            borderColor: "#bb86fc",
-            color: "#bb86fc",
-            textTransform: "none",
-            fontWeight: 600,
-            fontSize: "1rem",
-            "&:hover": {
-              borderColor: "#bb86fc",
-              backgroundColor: "rgba(187, 134, 252, 0.08)",
-              transform: "translateY(-2px)"
-            },
-            transition: "all 0.3s ease"
-          }}
-          startIcon={<EditIcon/>}
-        >
-          Edit
-        </Button>
-      )}
-    </div>
+
+    {!isSmall && (
+        <div style={{ display: 'flex', gap: '12px', order: isSmall ? 2 : 3 }}>
+          <Button
+              variant="contained"
+              onClick={handleFollowToggle}
+              size="large" // This is already set to large, but we'll add custom sizing below
+              sx={{
+                backgroundColor: isFollowed ? "#cf6679" : "#5BFE63",
+                color: isFollowed ? "white" : "black",
+                display: "flex",
+                justifyContent: "center",
+                borderRadius: "24px",
+                padding: "12px 20px", // Increased from "10px 24px"
+                fontWeight: 600,
+                gap: "5px",
+                fontSize: "1.1rem", // Increased from "1rem"
+                textTransform: "none",
+                boxShadow: isFollowed
+                    ? "0 4px 10px rgba(207, 102, 121, 0.4)"
+                    : "0 4px 10px rgba(91, 254, 99, 0.4)",
+                "&:hover": {
+                  backgroundColor: isFollowed ? "#b0003a" : "#4ACD50",
+                  transform: "translateY(-2px)",
+                  boxShadow: isFollowed
+                      ? "0 6px 14px rgba(207, 102, 121, 0.5)"
+                      : "0 6px 14px rgba(91, 254, 99, 0.5)",
+                },
+                transition: "all 0.3s ease"
+              }}
+              // Made icon larger
+          >
+            {isFollowed ? <FavoriteIcon fontSize="large" /> : <FavoriteBorderIcon fontSize="large" />}
+            {!isPhone ? (isFollowed ? "Unfollow" : "Follow") : ""}
+          </Button>
+
+          {isLoggedIn && !isCreator && (
+              <Button
+                  variant="outlined"
+                  onClick={handleEditCommunity}
+                  size="large"
+                  sx={{
+                    borderRadius: "24px",
+                    padding: "10px 24px",
+                    borderColor: "#bb86fc",
+                    color: "#bb86fc",
+                    textTransform: "none",
+                    fontWeight: 600,
+                    fontSize: "1rem",
+                    "&:hover": {
+                      borderColor: "#bb86fc",
+                      backgroundColor: "rgba(187, 134, 252, 0.08)",
+                      transform: "translateY(-2px)"
+                    },
+                    transition: "all 0.3s ease"
+                  }}
+              >
+                <EditIcon/>
+                {!isPhone ? "Edit" : ""}
+              </Button>
+          )}
+        </div>
+    )}
+
   </div>
 </header>
         
@@ -1476,11 +1623,11 @@ const [privacy, setPrivacy] = useState("Public");
       <main className={styles.home} style={{ 
       maxWidth: "1200px", 
       margin: "0 auto", 
-      padding: "24px",
+      padding: "5px",
       flex: 1,
       display: "flex",
       flexDirection: "column",
-      overflow: "auto" 
+      overflowX: "hidden"
     }}>
         
 
@@ -1506,10 +1653,11 @@ const [privacy, setPrivacy] = useState("Public");
             <h2 
               className={styles.title}
               style={{
-                color: "#e0e0e0",
+                color: "#1c1c1c",
                 fontSize: "1.5rem",
                 fontWeight: 600,
-                margin: 0
+                marginTop: bottomBar ? '40px' : "0",
+                marginLeft: bottomBar ? '20px' : "0"
               }}
             >
               Posts
@@ -1550,86 +1698,94 @@ const [privacy, setPrivacy] = useState("Public");
       </main>
       
       {/* Fixed Create Post section at bottom */}
+      {!bottomBar && (
 <div style={{
   position: "fixed",
   bottom: 0,
-  left: sidebarOffset,
-  right: 0,
+  left: !sideBar ? (is4k ? "300px" : "250px") : "0",
   background: "linear-gradient(135deg, #3a3d5d, #2c2e45)",
-  padding: "16px 24px",
   borderTop: "1px solid rgba(255,255,255,0.1)",
-  zIndex: 10
+  zIndex: 10,
+  display: "flex",
+  justifyContent: "center",
+  alignItems: "center",
+  width: sideBar ? "100%" : (is4k? "calc(100% - 300px)" : "calc(100% - 250px)"),
+  padding: "5px 30px",
+  flexDirection: "column",
 }}>
   <Box sx={{
     display: 'flex',
     alignItems: 'center',
-    gap: '12px',
-    maxWidth: '1200px',
-    margin: '0 auto',
-    width: '100%',
-    padding: '12px 0'
+    position: "relative",
+    gap: '15px',
+    justifyContent: "center",
+    padding: '12px 0',
+    width: "100%",
   }}>
     <Avatar 
-      src={defaultProfile} 
+      src={sessionStorage.getItem("profilePicture") || defaultProfile} 
       alt="User" 
-      sx={{ width: 40, height: 40 }}
+      sx={{ width: 100, height: 100}}
     />
     
     <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+  <Box sx={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+    <TextField
+      placeholder={`Share something about ${formattedTopicName}...`}
+      value={newPostContent}
+      onChange={(e) => setNewPostContent(e.target.value)}
+      disabled={!isLoggedIn}
+      fullWidth
+      variant="outlined"
+      size="small"
+      InputProps={{
+        sx: {
+          borderRadius: "24px",
+          backgroundColor: "rgba(255,255,255,0.05)",
+          color: "#e0e0e0",
+          padding: "4px 16px",
+          width: "100%",
+        }
+      }}
+    />
+    
+    {/* Visibility Toggle - Moved here */}
+    <DropdownButton 
+      onSelect={(visibility) => {
+        setPrivacy(visibility);
+      }}
+    />
+  </Box>
+  
+  {/* Hidden fields that expand when clicking in the textfield */}
+  <Collapse in={newPostContent.length > 0 || image !== null}>
+    <Box sx={{ 
+      display: 'flex', 
+      gap: '12px',
+      pt: 1,
+      justifyContent: 'space-between'
+    }}>
+      {/* Tag input */}
       <TextField
-        placeholder={`Share something about ${formattedTopicName}...`}
-        value={newPostContent}
-        onChange={(e) => setNewPostContent(e.target.value)}
+        placeholder="Add tags (comma separated)"
+        value={tags ? tags.join(',') : ''}
+        onChange={(e) => setTags(e.target.value.split(',').map(t => t.trim()))}
         disabled={!isLoggedIn}
-        fullWidth
-        variant="outlined"
         size="small"
-        InputProps={{
-          sx: {
-            borderRadius: "24px",
-            backgroundColor: "rgba(255,255,255,0.05)",
+        sx={{
+          flex: 1,
+          "& .MuiOutlinedInput-root": {
             color: "#e0e0e0",
-            padding: "4px 16px"
+            backgroundColor: "rgba(255,255,255,0.05)",
+            borderRadius: "12px",
+            fontSize: "0.8rem",
+            height: "36px"
           }
         }}
       />
-      
-      {/* Hidden fields that expand when clicking in the textfield */}
-      <Collapse in={newPostContent.length > 0 || image !== null}>
-        <Box sx={{ 
-          display: 'flex', 
-          gap: '12px',
-          pt: 1,
-          justifyContent: 'space-between'
-        }}>
-          {/* Tag input */}
-          <TextField
-            placeholder="Add tags (comma separated)"
-            value={tags ? tags.join(',') : ''}
-            onChange={(e) => setTags(e.target.value.split(',').map(t => t.trim()))}
-            disabled={!isLoggedIn}
-            size="small"
-            sx={{
-              flex: 1,
-              "& .MuiOutlinedInput-root": {
-                color: "#e0e0e0",
-                backgroundColor: "rgba(255,255,255,0.05)",
-                borderRadius: "12px",
-                fontSize: "0.8rem",
-                height: "36px"
-              }
-            }}
-          />
-          
-          {/* Visibility Toggle */}
-          <DropdownButton 
-            onSelect={(visibility) => {
-              setPrivacy(visibility);
-            }}
-          />
-        </Box>
-      </Collapse>
     </Box>
+  </Collapse>
+</Box>
     
     <input
       type="file"
@@ -1798,6 +1954,275 @@ const [privacy, setPrivacy] = useState("Public");
     </Box>
   </Collapse>
 </div>
+      )}
+
+      {bottomBar && (
+          <div>
+
+            <button style = {{display: bottomBar ? "flex" : "none"}} onClick = {handleOpenCreate} className = {openCreatePost ? styles.closedButton : styles.openButton}> + </button>
+
+        <div style={{
+        position: "fixed",
+        bottom: "80px",
+        left: sideBar? "0" : "250px",
+        background: "linear-gradient(135deg, #3a3d5d, #2c2e45)",
+        borderTop: "1px solid rgba(255,255,255,0.1)",
+        zIndex: 10,
+        display: openCreatePost ? "flex" : "none",
+        justifyContent: "center",
+        alignItems: "center",
+        width: sideBar? "100%" : "calc(100% - 250px)",
+        padding: "5px 30px",
+        flexDirection: "column"
+      }}>
+        <Box sx={{
+        display: 'flex',
+        alignItems: 'center',
+        position: "relative",
+        gap: '15px',
+        justifyContent: "center",
+        padding: '12px 0',
+        width: "100%",
+      }}>
+
+<Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+  <Box sx={{ 
+    display: 'flex', 
+    gap: '10px', 
+    alignItems: 'center',
+    flexDirection: isSmall ? "column" : "row" 
+  }}>
+    <TextField
+      placeholder={`Share`}
+      value={newPostContent}
+      onChange={(e) => setNewPostContent(e.target.value)}
+      disabled={!isLoggedIn}
+      fullWidth
+      variant="outlined"
+      size="small"
+      InputProps={{
+        sx: {
+          borderRadius: "24px",
+          backgroundColor: "rgba(255,255,255,0.05)",
+          color: "#e0e0e0",
+          padding: "4px 16px",
+          width: "100%",
+        }
+      }}
+    />
+    
+    {/* Visibility Toggle - Moved here */}
+    <DropdownButton
+      onSelect={(visibility) => {
+        setPrivacy(visibility);
+      }}
+    />
+  </Box>
+
+  {/* Hidden fields that expand when clicking in the textfield */}
+  <Collapse in={newPostContent.length > 0 || image !== null}>
+    <Box sx={{
+      display: 'flex',
+      gap: '12px',
+      pt: 1,
+      justifyContent: 'space-between',
+      flexDirection: "column"
+    }}>
+      {/* Tag input */}
+      <TextField
+        placeholder="Add tags (comma separated)"
+        value={tags ? tags.join(',') : ''}
+        onChange={(e) => setTags(e.target.value.split(',').map(t => t.trim()))}
+        disabled={!isLoggedIn}
+        size="small"
+        sx={{
+          flex: 1,
+          "& .MuiOutlinedInput-root": {
+            color: "#e0e0e0",
+            backgroundColor: "rgba(255,255,255,0.05)",
+            borderRadius: "12px",
+            fontSize: "0.8rem",
+            height: "36px"
+          }
+        }}
+      />
+    </Box>
+  </Collapse>
+</Box>
+
+          <div style = {{display: "flex", flexDirection: "column", gap: "15px"}}>
+        <input
+        type="file"
+        accept="image/*"
+        style={{ display: 'none' }}
+        onChange={handleImageUpload}
+        id="imageUpload"
+        />
+
+        <IconButton
+        onClick={() => document.getElementById('imageUpload').click()}
+        disabled={!isLoggedIn}
+        sx={{
+        color: "#bb86fc",
+        backgroundColor: "rgba(187, 134, 252, 0.1)",
+        '&:hover': {
+        backgroundColor: "rgba(187, 134, 252, 0.2)"
+      },
+        '&.Mui-disabled': {
+        color: "rgba(255,255,255,0.3)"
+      }
+      }}
+        >
+        <InsertPhotoIcon />
+        </IconButton>
+
+        <Button
+        variant="contained"
+        onClick={(e) => {
+        e.preventDefault();
+
+        if (!isLoggedIn) {
+        redirectToLogin();
+        return;
+      }
+
+        if (!newPostContent.trim() && !image) return;
+
+        const communityId = communityData ? communityData.id : null;
+
+        const postPayload = {
+        authorID: userID,
+        content: newPostContent,
+        attributes: {
+        topic: topicName,
+        communityId: communityId,
+        image: image,
+        tags: tags ? tags.filter(tag => tag.trim() !== "") : [],
+        isPrivate: privacy === "Private"
+      }
+      };
+
+        fetch(process.env.REACT_APP_API_PATH + "/posts", {
+        method: "POST",
+        headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token,
+      },
+        body: JSON.stringify(postPayload),
+      })
+        .then((res) => res.json())
+        .then(
+        () => {
+        loadPosts();
+        setAlertMessage("Post created successfully");
+        setAlertSeverity("success");
+        setAlertOpen(true);
+        setNewPostContent("");
+        setImage(null);
+        setTags([]);
+      },
+        (error) => {
+        console.error("Error creating post:", error);
+        setAlertMessage("Failed to create post");
+        setAlertSeverity("error");
+        setAlertOpen(true);
+      }
+        );
+      }}
+        disabled={!isLoggedIn || (!newPostContent.trim() && !image)}
+        sx={{
+        borderRadius: "24px",
+        backgroundColor: "#bb86fc",
+        color: "#000",
+        '&:hover': {
+        backgroundColor: "#9966cc"
+      },
+        '&.Mui-disabled': {
+        backgroundColor: "rgba(255,255,255,0.12)",
+        color: "rgba(255,255,255,0.3)"
+      }
+      }}
+        >
+        Post
+        </Button>
+          </div>
+        </Box>
+
+        <Collapse in={image !== null}>
+        <Box sx={{
+        mt: 2,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 2
+      }}>
+        <Box sx={{
+        width: '200px',
+        height: '200px',
+        borderRadius: '8px',
+        overflow: 'hidden',
+        position: 'relative'
+      }}>
+        <img
+        src={image}
+        alt="Upload preview"
+        style={{
+        width: '100%',
+        height: '100%',
+        objectFit: 'cover'
+      }}
+        />
+        <IconButton
+        size="small"
+        onClick={() => setImage(null)}
+        sx={{
+        position: 'absolute',
+        top: 0,
+        right: 0,
+        backgroundColor: 'rgba(0,0,0,0.5)',
+        color: '#fff',
+        padding: '2px',
+        '&:hover': {
+        backgroundColor: 'rgba(0,0,0,0.7)'
+      }
+      }}
+        >
+        <CloseIcon fontSize="small" />
+        </IconButton>
+        </Box>
+
+      {/* Tag chips */}
+      {tags && tags.length > 0 && tags[0] !== "" && (
+        <Box sx={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: '4px'
+      }}>
+      {tags.map((tag, index) => (
+        tag.trim() !== "" && (
+        <Chip
+        key={index}
+        label={`#${tag}`}
+        size="small"
+        sx={{
+        backgroundColor: "rgba(187, 134, 252, 0.2)",
+        color: "#bb86fc",
+        borderRadius: "16px",
+        height: '24px',
+        fontSize: "0.7rem"
+      }}
+        />
+        )
+        ))}
+        </Box>
+        )}
+        </Box>
+        </Collapse>
+        </div>
+          </div>
+
+      )}
+
+
       
       <Snackbar 
         open={alertOpen} 

@@ -273,8 +273,8 @@ body {
     .profileform,
     .friend-list {
       padding: 16px;
-      max-width: 100%;
-      border-radius: 0;
+      max-width: 90%;
+      border-radius: 10px;
       box-shadow: none;
       box-sizing: border-box;
       margin: 0 auto 20px;
@@ -320,7 +320,7 @@ body {
     .submit-btn,
     .accept-btn,
     .reject-btn {
-      width: 100%;
+      width: 50%;
       text-align: center;
     }
   

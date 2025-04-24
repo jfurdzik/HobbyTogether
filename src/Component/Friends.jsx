@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import FriendForm from "./FriendForm";
 import FriendList from "./FriendList";
 import { useNavigate } from "react-router-dom";
-import guidestyles from "./styleguide.module.css";
+import "./friends.css";
 
 const Friends = () => {
   const [connections, setConnections] = useState([]);
@@ -75,8 +75,9 @@ const Friends = () => {
   };
 
   return (
-    <div>
-      <p>Friends</p>
+      <div>
+          <p className={"header"}>Friends</p>
+    <div className={"page"}>
       <FriendForm userid={userID} loadFriends={loadFriends} />
       <FriendList
         userid={userID}
@@ -87,6 +88,7 @@ const Friends = () => {
         error={error}
       />
     </div>
+      </div>
   );
 };
 

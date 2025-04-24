@@ -93,6 +93,23 @@ const Post = ({ post, type, loadPosts, connections}) => {
   
 
 
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 690);
+  const [isSmall, setIsSmall] = useState(window.innerWidth < 426);
+
+  useEffect(() => {
+    const handleResize = () => {
+      const currentWidth = window.innerWidth;
+      setIsMobile(currentWidth < 690);
+      setIsSmall(currentWidth < 426);
+    };
+
+    window.addEventListener("resize", handleResize);
+    // Run once on mount to catch any late render mismatches
+    handleResize();
+
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
 
   // User refs for friends
   const friends = useRef([]);
@@ -507,8 +524,8 @@ const Post = ({ post, type, loadPosts, connections}) => {
       sx={{
         position: "relative",
         marginBottom: "28px",
-        maxWidth: "880px",
-        width: "90%",
+        maxWidth: "1500px",
+        width: isSmall ? "100%" : "75%",
         borderRadius: "36px",
         background: "linear-gradient(145deg, #323454, #242638)",
         boxShadow: "0 12px 30px rgba(0,0,0,0.25)",
@@ -588,8 +605,8 @@ const Post = ({ post, type, loadPosts, connections}) => {
           src={profilePic}
           alt={username}
           sx={{ 
-            width: 56, 
-            height: 56,
+            width: 86, 
+            height: 86,
             border: "2px solid #bb86fc",
             boxShadow: "0 0 0 3px rgba(187, 134, 252, 0.3)",
             mr: 2
@@ -599,7 +616,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
         <Box sx={{ flexGrow: 1 }}>
           <Typography variant="subtitle1" sx={{ 
             fontWeight: 600, 
-            fontSize: "1.15rem",
+            fontSize: "1.5rem",
             color: "#fff",
             lineHeight: 1.3
           }}>
@@ -818,7 +835,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
               sx={{ 
                 color: "rgba(255,255,255,0.9)", 
                 lineHeight: 1.7,
-                fontSize: "1.05rem",
+                fontSize: "1.8rem",
                 whiteSpace: "pre-wrap",
                 wordBreak: "break-word",
                 mb: 2
@@ -919,12 +936,13 @@ const Post = ({ post, type, loadPosts, connections}) => {
               textTransform: "none",
               borderRadius: "24px",
               px: 2,
+              fontSize: "1.3rem",
               '&:hover': {
                 bgcolor: "rgba(255, 64, 129, 0.1)"
               }
             }}
           >
-            {post.reactions.length} {post.reactions.length === 1 ? "Like" : "Likes"}
+            {post.reactions.length} {!isMobile && `${post.reactions.length === 1 ? "Like" : "Likes"}`}
           </Button>
           
           <Button 
@@ -939,12 +957,13 @@ const Post = ({ post, type, loadPosts, connections}) => {
               textTransform: "none",
               borderRadius: "24px",
               px: 2,
+               fontSize: "1.3rem",
               '&:hover': {
                 bgcolor: "rgba(91, 254, 99, 0.1)"
               }
             }}
           >
-            {comments} {comments === 1 ? "Comment" : "Comments"}
+            {comments} {!isMobile && `${comments === 1 ? "Comment" : "Comments"}`}
           </Button>
         </Box>
         
@@ -959,12 +978,13 @@ const Post = ({ post, type, loadPosts, connections}) => {
             textTransform: "none",
             borderRadius: "24px",
             px: 2,
+            fontSize: "1.3rem",
             '&:hover': {
               bgcolor: "rgba(187, 134, 252, 0.1)"
             }
           }}
         >
-          Share
+          {!isMobile && "Share"}
         </Button>
 
 

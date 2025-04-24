@@ -19,8 +19,10 @@ const Navbar = ({ toggleModal, logout }) => {
   const [username, setUsername] = useState("");
   const [picture, setPicture] = useState("");
   const navigate = useNavigate();
+  const [render, setRender] = useState(false);
+  const [selectedButton, setSelectedButton] = useState("");
 
-  const [sideBar, setSideBar] = useState(window.innerWidth < 425);
+  const [sideBar, setSideBar] = useState(window.innerWidth <= 425);
   const loadMyStats = () => {
     // if the user is not logged in, we don't want to try loading posts, because it will just error out.
     if (sessionStorage.getItem("token")) {
@@ -66,12 +68,51 @@ const Navbar = ({ toggleModal, logout }) => {
 
   const handleNav = (location) => {
     navigate(location);
+    if (location === "/community"){
+      setSelectedButton(() => "Community");
+    }
+    else if (location === "/updates"){
+      setSelectedButton(() => "Updates");
+    }
+    else if (location === "/friends"){
+      setSelectedButton(() => "Friends");
+    }
+    else if (location === "/styleguide"){
+      setSelectedButton(() => "Style");
+    }
+    else if (location === "/team"){
+      setSelectedButton(() => "Team");
+    }
+    else if (location === "/settings"){
+      setSelectedButton(() => "Profile");
+    }
+  }
+
+  const handleReset = () => {
+    setSelectedButton(() => "");
   }
 
   const handleError = (e) => {
+    console.log("Error: Profile Picture");
+    e.target.onerror = null;
     e.target.src = defaultProfile;
   };
 
+  useEffect(() => {
+    const handleResize = () => {
+      const currentWidth = window.innerWidth;
+      setIsMobile(currentWidth < 1024);
+      setSideBar(currentWidth <= 425);
+      setSidebarVisible(currentWidth <= 425)
+      if (currentWidth >= 1024) setSidebarVisible(true);
+    };
+
+    window.addEventListener("resize", handleResize);
+    // Run once on mount to catch any late render mismatches
+    handleResize();
+
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
 
   return (
@@ -91,27 +132,21 @@ const Navbar = ({ toggleModal, logout }) => {
 
               <div className={styles.menuBox}>
 
-                  <div className={styles.menuButton} onClick={() => {handleNav("/updates")}}>
+                  <div className={selectedButton === "Updates"? styles.selectedButton : styles.menuButton} onClick={() => {handleNav("/updates")}}>
                     <Link to="/updates"><img src={updatesIcon} alt="Updates" title="Updates" /></Link>
                   </div>
-                  <div className = {styles.menuButton} onClick={() => {handleNav("/community")}}>
+                  <div className = { selectedButton === "Community"? styles.selectedButton : styles.menuButton} onClick={() => {handleNav("/community")}}>
                     <Link to="/community"><img src={communityIcon} alt="Community" title="Community" /></Link>
                   </div>
 
-                  <div className={styles.menuButton} onClick={() => {handleNav("/friends")}}>
+                  <div className={selectedButton === "Friends"? styles.selectedButton : styles.menuButton} onClick={() => {handleNav("/friends")}}>
                     <Link to="/friends"><img src={friendsIcon} alt="Friends" title="Friends" /></Link>
                   </div>
 
-                  <div className={styles.menuButton} onClick={() => {handleNav("/settings")}}>
-                    <Link to="/settings">
-                      <img 
-                        src={myInfo.attributes?.picture || defaultProfile} 
-                        className={styles.profilePic} 
-                        alt="Settings" 
-                        title="Settings" 
-                      />
-                    </Link>
-                </div>
+                  <div className={selectedButton === "Profile"? styles.selectedButton : styles.menuButton} onClick={() => {handleNav("/settings")}}>
+                    <Link to="/settings"><img src={picture} className={styles.profilePic} alt="Settings" title="Settings" /></Link>
+                  </div>
+
               </div>
           </div>
         </div>
@@ -124,30 +159,27 @@ const Navbar = ({ toggleModal, logout }) => {
       <div id="sidenav" className= {`${styles.sideNav} ${isSidebarVisible ? styles.visible: styles.hidden}`}>
         <ul id="side-menu-items">
 
-
-        <Link to="/settings">
-          <img 
-            src={myInfo.attributes?.picture || defaultProfile} 
-            className={styles.profilePic} 
-            alt="Settings" 
-            title="Settings" 
-          />
-       </Link>
+            <Link to="/settings" onClick={handleReset}><img src={picture || defaultProfile} onError={(e) => {
+              e.target.onerror = null;
+              e.target.src = defaultProfile;
+            }} className={styles.profilePic} alt="Settings" title="Settings" /></Link>
           <p className={styles.profileText}>{username}</p>
 
           <div className={styles.menuBox}>
             <li>
-              <div className={styles.menuButton} onClick={() => {handleNav("/updates")}}>
+              <div className={selectedButton === "Updates"? styles.selectedButton : styles.menuButton} onClick={() => {handleNav("/updates")}}>
                 <Link to="/updates"><img src={updatesIcon} alt="Updates" title="Updates" /></Link> Updates
               </div>
             </li>
           <li>
-            <div className={styles.menuButton} onClick={() => {handleNav("/friends")}}>
+            <div className={selectedButton === "Friends"? styles.selectedButton : styles.menuButton} onClick={() => {handleNav("/friends")}}>
             <Link to="/friends"><img src={friendsIcon} alt="Friends" title="Friends" /></Link> Friends
             </div>
           </li>
           <li>
-           
+            <div className={styles.menuButton} onClick={toggleModal}>
+              <img src={helpIcon} alt="Help" title="Help" /> Help
+            </div>
           </li>
           <li>
             <div className = {styles.menuButton} onClick={logout}>
@@ -155,17 +187,17 @@ const Navbar = ({ toggleModal, logout }) => {
             </div>
           </li>
           <li>
-            <div className = {styles.menuButton} onClick={() => {handleNav("/community")}}>
+            <div className = {selectedButton === "Community"? styles.selectedButton : styles.menuButton} onClick={() => {handleNav("/community")}}>
             <Link to="/community"><img src={communityIcon} alt="Community" title="Community" /></Link> Community
             </div>
           </li>
           <li>
-            <div className = {styles.menuButton} onClick={() => {handleNav("/team")}}>
+            <div className = {selectedButton === "Team"? styles.selectedButton : styles.menuButton} onClick={() => {handleNav("/team")}}>
             <Link to="/team"><img src={aboutIcon} alt="Team" title="Team" /></Link> Team
             </div>
           </li>
           <li>
-            <div className = {styles.menuButton} onClick={() => {handleNav("/styleguide")}}>
+            <div className = {selectedButton === "Style"? styles.selectedButton : styles.menuButton} onClick={() => {handleNav("/styleguide")}}>
             <Link to="/styleguide"><img src={styleIcon} alt="Style" title="Style" /></Link> Style
             </div>
           </li>
