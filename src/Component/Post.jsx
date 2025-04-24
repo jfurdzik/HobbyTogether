@@ -495,7 +495,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
         position: "relative",
         marginBottom: "28px",
         maxWidth: "1500px",
-        width: isSmall ? "100%" : "90%",
+        width: isSmall ? "100%" : "75%",
         borderRadius: "36px",
         background: "linear-gradient(145deg, #323454, #242638)",
         boxShadow: "0 12px 30px rgba(0,0,0,0.25)",
@@ -575,8 +575,8 @@ const Post = ({ post, type, loadPosts, connections}) => {
           src={profilePic}
           alt={username}
           sx={{ 
-            width: 56, 
-            height: 56,
+            width: 86, 
+            height: 86,
             border: "2px solid #bb86fc",
             boxShadow: "0 0 0 3px rgba(187, 134, 252, 0.3)",
             mr: 2
@@ -586,7 +586,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
         <Box sx={{ flexGrow: 1 }}>
           <Typography variant="subtitle1" sx={{ 
             fontWeight: 600, 
-            fontSize: "1.15rem",
+            fontSize: "1.5rem",
             color: "#fff",
             lineHeight: 1.3
           }}>
@@ -805,7 +805,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
               sx={{ 
                 color: "rgba(255,255,255,0.9)", 
                 lineHeight: 1.7,
-                fontSize: "1.05rem",
+                fontSize: "1.8rem",
                 whiteSpace: "pre-wrap",
                 wordBreak: "break-word",
                 mb: 2
@@ -888,6 +888,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
               textTransform: "none",
               borderRadius: "24px",
               px: 2,
+              fontSize: "1.3rem",
               '&:hover': {
                 bgcolor: "rgba(255, 64, 129, 0.1)"
               }
@@ -908,6 +909,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
               textTransform: "none",
               borderRadius: "24px",
               px: 2,
+               fontSize: "1.3rem",
               '&:hover': {
                 bgcolor: "rgba(91, 254, 99, 0.1)"
               }
@@ -928,6 +930,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
             textTransform: "none",
             borderRadius: "24px",
             px: 2,
+            fontSize: "1.3rem",
             '&:hover': {
               bgcolor: "rgba(187, 134, 252, 0.1)"
             }
