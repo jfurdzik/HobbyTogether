@@ -7,6 +7,8 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import BlockIcon from '@mui/icons-material/Block';
+import PushPinIcon from '@mui/icons-material/PushPin';
+
 
 // Material UI imports
 import Card from '@mui/material/Card';
@@ -63,6 +65,33 @@ const Post = ({ post, type, loadPosts, connections}) => {
     JSON.parse(localStorage.getItem("blockedUsers")) || []
   );
   
+
+
+  const [isPinned, setIsPinned] = useState(() => {
+    const stored = JSON.parse(localStorage.getItem("pinnedPostIds") || "[]");
+    return stored.includes(post.id);
+  });
+  
+
+  const togglePin = () => {
+    const stored = JSON.parse(localStorage.getItem("pinnedPostIds") || "[]");
+    let updated;
+  
+    if (stored.includes(post.id)) {
+      updated = stored.filter(id => id !== post.id);
+      setIsPinned(false);
+    } else {
+      updated = [...stored, post.id];
+      setIsPinned(true);
+    }
+  
+    localStorage.setItem("pinnedPostIds", JSON.stringify(updated));
+  };
+
+  
+
+
+
   // User refs for friends
   const friends = useRef([]);
   
@@ -856,6 +885,24 @@ const Post = ({ post, type, loadPosts, connections}) => {
         zIndex: 1
       }}>
         <Box sx={{ display: "flex", gap: 1 }}>
+        <Button
+  startIcon={
+    <PushPinIcon sx={{ color: isPinned ? "#ffe066" : "rgba(255,255,255,0.6)" }} />
+  }
+  onClick={togglePin}
+  sx={{
+    color: isPinned ? "#ffe066" : "rgba(255,255,255,0.7)",
+    textTransform: "none",
+    borderRadius: "24px",
+    px: 2,
+    '&:hover': {
+      bgcolor: "rgba(255, 224, 102, 0.1)"
+    }
+  }}
+>
+  {isPinned ? "Pinned" : "Pin"}
+</Button>
+
           <Button 
             startIcon={
               hasUserLiked() ? (
@@ -917,6 +964,30 @@ const Post = ({ post, type, loadPosts, connections}) => {
         >
           Share
         </Button>
+
+
+        <Button
+  startIcon={
+    <img
+      src="/pin-icon.svg" // replace with actual path or use a Material UI icon like PushPinIcon
+      alt="Pin"
+      style={{ width: 20, height: 20, opacity: 0.6 }}
+    />
+  }
+  onClick={togglePin}
+  sx={{
+    color: isPinned ? "#ffe066" : "rgba(255,255,255,0.7)",
+    textTransform: "none",
+    borderRadius: "24px",
+    px: 2,
+    '&:hover': {
+      bgcolor: "rgba(255, 224, 102, 0.1)"
+    }
+  }}
+>
+  {isPinned ? "Pinned" : "Pin"}
+</Button>
+
       </Box>
   
       {/* Comments Section */}
