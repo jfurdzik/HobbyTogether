@@ -86,7 +86,9 @@ const Post = ({ post, type, loadPosts, connections}) => {
     }
   
     localStorage.setItem("pinnedPostIds", JSON.stringify(updated));
+    loadPosts(); // 👈 This triggers the parent to re-sort and re-render immediately
   };
+  
 
   
 

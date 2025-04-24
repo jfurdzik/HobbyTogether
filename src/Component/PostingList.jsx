@@ -157,6 +157,20 @@ const PostingList = ({
 
       return !isPrivate || isFriend || isAuthor;
     });
+
+// Sort pinned posts to top using localStorage
+const pinnedIds = JSON.parse(localStorage.getItem("pinnedPostIds") || "[]");
+
+const sortedPosts = [...filteredPosts].sort((a, b) => {
+  const aPinned = pinnedIds.includes(a.id);
+  const bPinned = pinnedIds.includes(b.id);
+
+  if (aPinned && !bPinned) return -1;
+  if (!aPinned && bPinned) return 1;
+  return new Date(b.created) - new Date(a.created); // newest posts after pinned
+});
+
+
     
     // Check if we have posts after filtering
     if (filteredPosts.length === 0) {
@@ -205,7 +219,9 @@ const PostingList = ({
         flexDirection: "column",
         alignItems: "stretch" // Change from center to stretch
       }}>
-        {filteredPosts.map((post, index) => (
+        {sortedPosts.map((post, index) => (
+
+       // {filteredPosts.map((post, index) => (
           <Grow
             key={post.id}
             in={true}
