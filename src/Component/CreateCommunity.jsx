@@ -16,7 +16,8 @@ import {
   Dialog,
   DialogTitle,
   DialogContent,
-  DialogActions
+  DialogActions,
+  Paper
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import PhotoCameraIcon from "@mui/icons-material/PhotoCamera";
@@ -29,6 +30,7 @@ export const CreateCommunity = () => {
   const navigate = useNavigate();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const isSmall = useMediaQuery('(max-width:760px)');
   const fileInputRef = useRef(null);
   const location = useLocation();
   const isEditMode = location.state?.editMode === true;
@@ -78,7 +80,6 @@ export const CreateCommunity = () => {
     }
   };
   
-
   const checkDuplicateName = (name, excludeId = null) => {
     try {
       const existingCommunitiesStr = localStorage.getItem("customCommunities");
@@ -95,17 +96,14 @@ export const CreateCommunity = () => {
   };
   
   const handleSubmit = async () => {
-
     setError(null);
     setNameError("");
     
-  
     if (!communityName.trim()) {
       setNameError("Community name is required");
       return;
     }
     
-   
     const trimmedName = communityName.trim();
     const isDuplicate = checkDuplicateName(
       trimmedName, 
@@ -174,7 +172,6 @@ export const CreateCommunity = () => {
           newCommunity.serverId = serverResponse.id;
           serverSaveSuccessful = true;
         } else {
-     
           const errorData = await response.json().catch(() => ({}));
           if (errorData.message && errorData.message.includes("duplicate")) {
             throw new Error("A community with this name already exists");
@@ -186,7 +183,6 @@ export const CreateCommunity = () => {
         console.error("Error saving to server:", err);
         setError(err.message || "Error saving to server, falling back to local only");
         
-    
         if (err.message && err.message.includes("already exists")) {
           setLoading(false);
           return;
@@ -338,9 +334,7 @@ export const CreateCommunity = () => {
               try {
                 const followedItems = JSON.parse(followedCommunitiesStr);
                 
-             
                 if (followedItems.length > 0 && typeof followedItems[0] === 'object') {
-               
                   const filteredItems = followedItems.filter(item => 
                     !(item && item.id === communityToEdit.id)
                   );
@@ -353,7 +347,6 @@ export const CreateCommunity = () => {
                     console.log(`Removed community from user's followed list by ID: ${key}`);
                   }
                 } else {
-                
                   const filteredCommunities = followedItems.filter(name => 
                     name.toLowerCase() !== communityToEdit.name.toLowerCase()
                   );
@@ -392,14 +385,16 @@ export const CreateCommunity = () => {
   return (
     <Box
       sx={{
-        backgroundColor: "white",
+        backgroundColor: "#D0C6DB",
         minHeight: "100vh",
-        width: isMobile ? "100%" : "92%",
-        marginLeft: isMobile ? 0 : "120px",
+        width: "100%",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
         padding: isMobile ? "10px" : "20px",
+        paddingBottom: isMobile ? "70px" : "0",
+        transition: "none",
+        animation: "none"
       }}
     >
       <Box
@@ -409,9 +404,27 @@ export const CreateCommunity = () => {
           alignItems: "center",
           justifyContent: "space-between",
           marginBottom: "20px",
+          background: "linear-gradient(135deg, #3a3d5d, #2c2e45)",
+          padding: "16px 24px",
+          borderRadius: "12px",
+          boxShadow: "0 4px 20px rgba(0,0,0,0.2)",
+          borderBottom: "1px solid rgba(255,255,255,0.1)"
         }}
       >
-        <IconButton onClick={handleBack} size={isMobile ? "small" : "medium"}>
+        <IconButton 
+          onClick={handleBack} 
+          size={isMobile ? "small" : "medium"}
+          sx={{
+            color: "#e0e0e0",
+            background: "rgba(255, 255, 255, 0.05)",
+            backdropFilter: "blur(5px)",
+            '&:hover': {
+              backgroundColor: 'rgba(187, 134, 252, 0.15)',
+              transform: 'scale(1.05)'
+            },
+            transition: 'all 0.3s ease'
+          }}
+        >
           <ArrowBackIcon />
         </IconButton>
         <Typography 
@@ -419,7 +432,8 @@ export const CreateCommunity = () => {
           component="h1" 
           sx={{ 
             fontWeight: "bold",
-            fontSize: isMobile ? "1.2rem" : "1.5rem" 
+            fontSize: isMobile ? "1.2rem" : "1.5rem",
+            color: "#ffffff" 
           }}
         >
           {isEditMode ? "Edit Community" : "Create New Community"}
@@ -427,24 +441,36 @@ export const CreateCommunity = () => {
         <Box sx={{ width: "40px" }} />
       </Box>
       
-      <Divider sx={{ width: "100%", marginBottom: "20px" }} />
-      
       {error && (
         <Alert 
           severity="error" 
-          sx={{ width: isMobile ? "100%" : "80%", maxWidth: "600px", mb: 2 }}
+          sx={{ 
+            width: isMobile ? "100%" : "80%", 
+            maxWidth: "600px", 
+            mb: 2,
+            backgroundColor: "rgba(255, 90, 90, 0.2)",
+            color: "#ff5a5a",
+            "& .MuiAlert-icon": {
+              color: "#ff5a5a"
+            }
+          }}
         >
           {error}
         </Alert>
       )}
       
-      <Card 
+      <Paper 
+        elevation={0}
         sx={{ 
           width: isMobile ? "100%" : "80%",
           maxWidth: "600px",
-          padding: "20px",
-          boxShadow: "0 4px 8px rgba(0,0,0,0.1)",
-          borderRadius: "10px",
+          padding: "24px",
+          borderRadius: "16px",
+          boxShadow: "0 8px 24px rgba(0,0,0,0.2)",
+          marginBottom: "24px",
+          background: "linear-gradient(135deg, #323454, #242638)",
+          color: "#e0e0e0",
+          border: "1px solid rgba(187, 134, 252, 0.15)"
         }}
       >
         <Box 
@@ -460,12 +486,18 @@ export const CreateCommunity = () => {
               position: "relative",
               width: "150px",
               height: "150px",
-              borderRadius: "10px",
+              borderRadius: "16px",
               overflow: "hidden",
-              border: "2px dashed #ccc",
+              border: "2px dashed rgba(187, 134, 252, 0.3)",
               display: "flex",
               justifyContent: "center",
               alignItems: "center",
+              backgroundColor: "rgba(255, 255, 255, 0.05)",
+              transition: "all 0.3s ease",
+              "&:hover": {
+                borderColor: "rgba(187, 134, 252, 0.5)",
+                backgroundColor: "rgba(255, 255, 255, 0.08)"
+              }
             }}
           >
             {thumbnailPreview ? (
@@ -502,14 +534,14 @@ export const CreateCommunity = () => {
                   flexDirection: "column", 
                   alignItems: "center",
                   cursor: "pointer",
-                  color: "#666",
+                  color: "#bb86fc",
                   textAlign: "center",
                   padding: "10px"
                 }}
                 onClick={() => fileInputRef.current.click()}
               >
                 <PhotoCameraIcon sx={{ fontSize: "40px", marginBottom: "8px" }} />
-                <Typography variant="body2">
+                <Typography variant="body2" sx={{ color: "#d0bfff" }}>
                   Click to upload thumbnail
                 </Typography>
               </Box>
@@ -534,7 +566,29 @@ export const CreateCommunity = () => {
             }}
             error={!!nameError}
             helperText={nameError || ""}
-            sx={{ marginBottom: "10px" }}
+            sx={{ 
+              marginBottom: "10px",
+              "& .MuiOutlinedInput-root": {
+                color: "#e0e0e0",
+                backgroundColor: "rgba(255, 255, 255, 0.05)",
+                borderRadius: "12px",
+                "&:hover .MuiOutlinedInput-notchedOutline": {
+                  borderColor: "rgba(187, 134, 252, 0.5)"
+                },
+                "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                  borderColor: "#bb86fc"
+                }
+              },
+              "& .MuiInputLabel-root": {
+                color: "rgba(255, 255, 255, 0.7)"
+              },
+              "& .MuiInputLabel-root.Mui-focused": {
+                color: "#bb86fc"
+              },
+              "& .MuiFormHelperText-root": {
+                color: "#ff4081"
+              }
+            }}
             disabled={loading}
           />
           
@@ -547,11 +601,30 @@ export const CreateCommunity = () => {
             value={communityDescription}
             onChange={(e) => setCommunityDescription(e.target.value)}
             placeholder="Add a description for your community... (optional)"
-            sx={{ marginBottom: "10px" }}
+            sx={{ 
+              marginBottom: "10px",
+              "& .MuiOutlinedInput-root": {
+                color: "#e0e0e0",
+                backgroundColor: "rgba(255, 255, 255, 0.05)",
+                borderRadius: "12px",
+                "&:hover .MuiOutlinedInput-notchedOutline": {
+                  borderColor: "rgba(187, 134, 252, 0.5)"
+                },
+                "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                  borderColor: "#bb86fc"
+                }
+              },
+              "& .MuiInputLabel-root": {
+                color: "rgba(255, 255, 255, 0.7)"
+              },
+              "& .MuiInputLabel-root.Mui-focused": {
+                color: "#bb86fc"
+              }
+            }}
             disabled={loading}
           />
           
-          <Typography variant="body2" color="text.secondary" sx={{ alignSelf: "flex-start" }}>
+          <Typography variant="body2" sx={{ alignSelf: "flex-start", color: "rgba(255,255,255,0.5)" }}>
             {thumbnailPreview ? "Thumbnail uploaded" : "A default thumbnail will be used if none is uploaded"}
           </Typography>
           
@@ -560,15 +633,23 @@ export const CreateCommunity = () => {
               display: "flex", 
               justifyContent: "space-between", 
               width: "100%",
-              marginTop: "20px" 
+              marginTop: "20px",
+              gap: "10px",
+              flexDirection: isSmall ? "column" : "row"
             }}
           >
             <Button 
               variant="outlined" 
               onClick={handleBack}
               sx={{ 
-                borderRadius: "20px",
-                padding: "8px 16px" 
+                borderRadius: "24px",
+                padding: "8px 16px",
+                borderColor: "rgba(255,255,255,0.3)",
+                color: "#e0e0e0",
+                "&:hover": {
+                  borderColor: "rgba(255,255,255,0.5)",
+                  backgroundColor: "rgba(255,255,255,0.05)"
+                }
               }}
               disabled={loading}
             >
@@ -581,8 +662,14 @@ export const CreateCommunity = () => {
                 color="error"
                 onClick={handleDeleteCommunity}
                 sx={{ 
-                  borderRadius: "20px",
-                  padding: "8px 16px" 
+                  borderRadius: "24px",
+                  padding: "8px 16px",
+                  borderColor: "#cf6679",
+                  color: "#cf6679",
+                  "&:hover": {
+                    borderColor: "#cf6679",
+                    backgroundColor: "rgba(207, 102, 121, 0.1)"
+                  }
                 }}
                 disabled={loading}
                 startIcon={<DeleteIcon />}
@@ -595,11 +682,15 @@ export const CreateCommunity = () => {
               variant="contained" 
               onClick={handleSubmit}
               sx={{ 
-                backgroundColor: "#4CAF50",
-                borderRadius: "20px",
-                padding: "8px 16px",
+                backgroundColor: "#5BFE63",
+                color: "#000",
+                borderRadius: "24px",
+                padding: "8px 24px",
+                fontWeight: 600,
                 "&:hover": {
-                  backgroundColor: "#388E3C"
+                  backgroundColor: "#4ACD50",
+                  transform: "translateY(-2px)",
+                  boxShadow: "0 6px 14px rgba(91, 254, 99, 0.5)",
                 }
               }}
               disabled={loading}
@@ -612,23 +703,41 @@ export const CreateCommunity = () => {
             </Button>
           </Box>
         </Box>
-      </Card>
+      </Paper>
       
       <Dialog
         open={deleteDialogOpen}
         onClose={cancelDeleteCommunity}
         aria-labelledby="delete-dialog-title"
+        PaperProps={{
+          sx: {
+            backgroundColor: "#323454",
+            color: "#e0e0e0",
+            borderRadius: "16px",
+            boxShadow: "0 12px 32px rgba(0,0,0,0.4)",
+            border: "1px solid rgba(255,255,255,0.05)"
+          }
+        }}
       >
-        <DialogTitle id="delete-dialog-title">
+        <DialogTitle id="delete-dialog-title" sx={{ color: "#ff4081" }}>
           Delete Community
         </DialogTitle>
         <DialogContent>
-          <Typography>
+          <Typography sx={{ color: "#e0e0e0" }}>
             Are you sure you want to delete this community? This action cannot be undone.
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={cancelDeleteCommunity} disabled={deleteLoading}>
+          <Button 
+            onClick={cancelDeleteCommunity} 
+            disabled={deleteLoading}
+            sx={{
+              color: "#e0e0e0",
+              "&:hover": {
+                backgroundColor: "rgba(255,255,255,0.05)"
+              }
+            }}
+          >
             Cancel
           </Button>
           <Button 
@@ -636,6 +745,12 @@ export const CreateCommunity = () => {
             color="error"
             disabled={deleteLoading}
             startIcon={deleteLoading ? <CircularProgress size={20} /> : <DeleteIcon />}
+            sx={{
+              color: "#cf6679",
+              "&:hover": {
+                backgroundColor: "rgba(207, 102, 121, 0.1)"
+              }
+            }}
           >
             {deleteLoading ? "Deleting..." : "Delete"}
           </Button>
