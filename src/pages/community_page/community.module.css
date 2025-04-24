@@ -17,6 +17,8 @@
     flex-direction: column;
     padding-bottom: 28px;
     width: 100%;
+    align-items: center;
+    justify-content: center;
   }
   
   .leading-trailing {
@@ -211,6 +213,7 @@
   padding: 16px 24px;
   display: flex;
   align-items: center;
+  justify-content: center;
   box-shadow: 0 2px 4px rgba(0,0,0,0.2);
   position: sticky;
   top: 0;
@@ -236,6 +239,9 @@
 }
 
 .headline {
+  display: flex;
+  justify-content: center;
+  align-items: center;
   font-size: 40px;
   color: white;
   font-weight: 500;
