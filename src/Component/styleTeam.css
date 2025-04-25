@@ -1,5 +1,33 @@
+ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* centers rows horizontally */
+    gap: 30px;
+}
+
+.top-row,
+.bottom-row {
+  display: flex;
+  gap: 30px;
+}
+
+.bottom-row {
+  justify-content: center;
+  /* optional tweak to nudge them left/right a bit */
+  transform: translateX(20px); 
+}
+
 .Image {
-    height: 303.4px;
+    width: 200px;
+    height: 200px;
     object-fit: cover;
-    width: 216px;
+    border-radius: 50%;
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
   }
