@@ -107,12 +107,77 @@ const Post = ({ post, type, loadPosts, connections}) => {
     // Run once on mount to catch any late render mismatches
     handleResize();
 
+    loadFriends();
+
+    console.log("POSTS:", post);
+
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
 
   // User refs for friends
-  const friends = useRef([]);
+  const [friendID, setFriendID] = useState([]);
+  const uniqueFriends = [...new Map(friendID.map(friend => [friend.id, friend])).values()];
+
+  const loadFriends = () => {
+
+    const apiUrl = `${process.env.REACT_APP_API_PATH}/connections?anyUserID=${userID}`;
+
+    console.log("🔄 Fetching friends list from:", apiUrl);
+    console.log("🔑 Using token:", sessionStorage.getItem("token"));
+
+    fetch(apiUrl, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + sessionStorage.getItem("token"),
+      },
+    })
+        .then((res) => {
+          console.log("📡 Response status:", res.status);
+          if (res.status === 401) {
+            console.error("❌ Unauthorized (401).");
+            return;
+          }
+          if (!res.ok) {
+            throw new Error(`HTTP error! Status: ${res.status}`);
+          }
+          return res.json();
+        })
+        .then(
+            (result) => {
+              console.log("✅ Friends list fetched successfully:", result);
+              setIsLoaded(true);
+              let connect = result[0];
+              for (let i = 0; i < connect.length; i++){
+                let element = connect[i];
+                if((element.attributes.status === "active") && (element.attributes.type === "friend")){
+                  if(!(element.fromUserID.toString() === userID)){
+                    //console.log(element.fromUserID.toString())
+                    //console.log(element)
+                    if (!friendID.some(friend => friend.id === element.fromUserID.toString())) {
+                      setFriendID(prev => [...prev, element.fromUser]);
+                    }
+                    console.log("Added")
+                  }
+                  else{
+                    //console.log(element.toUserID.toString())
+                    //console.log(element)
+                    if (!friendID.some(friend => friend.id === element.toUserID.toString())) {
+                      setFriendID(prev => [...prev, element.toUser]);
+                    }
+                    console.log("Added")
+                  }
+                }
+              }
+            },
+            (error) => {
+              console.error("❌ Error fetching friends list:", error);
+              setIsLoaded(true);
+              alert("Error fetching friends list! Check console for details.");
+            }
+        );
+  };
   
   // Get user ID and token
   const token = sessionStorage.getItem("token");
@@ -340,6 +405,8 @@ const Post = ({ post, type, loadPosts, connections}) => {
       loadComments();
     }
   }, [showModal]);
+
+  const [showUpdateMessage, setShowUpdateMessage] = useState(false);
   
   const handleShare = (toUserID, link) => {
     const currentUserID = sessionStorage.getItem("user");
@@ -348,11 +415,14 @@ const Post = ({ post, type, loadPosts, connections}) => {
     const payload = {
       fromUserID: parseInt(currentUserID),
       toUserID: parseInt(toUserID),
-      message: link,
+      message: "Post by: @" + post.author?.attributes?.username + " => " + link,
     };
 
     if (typeof socket !== 'undefined') {
       socket.emit("/chat/send", payload);
+      setShowUpdateMessage(true);
+      setTimeout(() => setShowUpdateMessage(false), 3000);
+      return;
     } else {
       console.error("Socket not available for sharing");
     }
@@ -706,6 +776,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
       <Typography variant="body2">Delete Post</Typography>
     </MenuItem>
   )}
+        {/*
   {!isCurrentUserAuthor && sessionStorage.getItem("user") && (
     <MenuItem 
       onClick={() => {
@@ -726,7 +797,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
       </ListItemIcon>
       <Typography variant="body2">Block User</Typography>
     </MenuItem>
-  )}
+  )}*/}
   <MenuItem 
     onClick={handleClickBlock}
     sx={{
@@ -919,7 +990,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
     }
   }}
 >
-  {isPinned ? "Pinned" : "Pin"}
+          {isMobile ? "" : (isPinned ? "Pinned" : "Pin")}
 </Button>
 
           <Button 
@@ -992,7 +1063,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
       </Box>
   
       {/* Comments Section */}
-      <Collapse in={showModal} timeout="auto" unmountOnExit>
+      <Collapse sx = {{width: "100%"}} in={showModal} timeout="auto" unmountOnExit>
         <Box sx={{ 
           p: 3,
           bgcolor: "rgba(0,0,0,0.15)",
@@ -1084,7 +1155,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
                 gap: 1.5,
                 p: 1 
               }}>
-                {friends.current.map((friend, index) => (
+                {uniqueFriends.map((friend, index) => (
                   <Button
                     key={friend.attributes?.username || index}
                     variant="outlined"
@@ -1095,7 +1166,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
                         sx={{ width: 32, height: 32 }}
                       />
                     }
-                    onClick={() => handleShare(friend.id, window.location.href)}
+                    onClick={() => handleShare(friend.id, "https://webdev.cse.buffalo.edu/hci/teams/altf4/topic/" + post.attributes?.topic)}
                     sx={{
                       color: "#e0e0e0",
                       borderColor: "rgba(187, 134, 252, 0.3)",
@@ -1117,8 +1188,24 @@ const Post = ({ post, type, loadPosts, connections}) => {
                     </Box>
                   </Button>
                 ))}
+
+                {showUpdateMessage && (
+                    <div style={{
+                      backgroundColor: "#28A745",
+                      display: "inline-block",
+                      padding: "1vmin",
+                      paddingTop: "0.5vmin",
+                      paddingBottom: "0.5vmin",
+                      borderRadius: "10px",
+                      fontFamily: "Fira Code, serif",
+                      boxShadow: "2px 2px 2px dimgrey",
+                      margin: "0 auto",
+                    }}>
+                      <p style={{color: "#ffffff", margin: 0, fontSize: "3vmin"}}>Sent!</p>
+                    </div>
+                )}
                 
-                {friends.current.length === 0 && (
+                {uniqueFriends.length === 0 && (
                   <Typography 
                     variant="body2" 
                     align="center" 

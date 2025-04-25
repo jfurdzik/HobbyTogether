@@ -12,31 +12,22 @@ import image1 from "./assets/image1.svg";
 import lock from "./assets/lock.svg";
 import more from "./assets/more.svg";
 import star from "./assets/star.svg";
-import "./style.css";
+import styles from "../profilePage.module.css";
 
 export const ProfilePageZiang = () => {
   return (
-    <div className="profile-page-ziang">
-      <div className="overlap-group-wrapper">
-        <div className="overlap-group">
-          <div className="content">
-            <header className="header">
-              <img className="IMG" alt="Profile" src={IMG64311} />
-              <div className="text-column">
-                <div>
-                  <h2 className="text-wrapper">Ziang Chen</h2>
-                  <p className="supporting-text">
-                  Hey there! I'm Ziang Chen, an aspiring software engineer currently studying at the University at Buffalo. Ever since I was a kid, I was drawn to the nerdy and geeky characters in movies—the ones who were always the tech wizards or hackers. To me, they were the coolest, and I’ve always wanted to be just like them. Now, I'm working towards becoming that tech-savvy person I’ve always looked up to, bringing a little bit of that movie magic into real life.
+  <div className={styles.page}>
+    <div className={styles.header}>Meet the Team</div>
 
-                  </p>
-                </div>
-              </div>
-            </header>
-          </div>
-
-        
-        </div>
+    <div className={styles.profileContainer}>
+      <div className={styles.picName}>
+        <img className= {styles.profilePic} alt="Profile" src={IMG64311} />
+        <text className={styles.name}>Ziang Chen</text>
       </div>
+      <p className={styles.description}>
+        Hey there! I'm Ziang Chen, an aspiring software engineer currently studying at the University at Buffalo. Ever since I was a kid, I was drawn to the nerdy and geeky characters in movies—the ones who were always the tech wizards or hackers. To me, they were the coolest, and I’ve always wanted to be just like them. Now, I'm working towards becoming that tech-savvy person I’ve always looked up to, bringing a little bit of that movie magic into real life.
+      </p>
     </div>
+  </div>
   );
 };

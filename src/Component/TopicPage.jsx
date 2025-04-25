@@ -96,7 +96,7 @@ export const TopicPage = () => {
   const isTablet = useMediaQuery(theme.breakpoints.between('sm', 'md'));
 
 
-  const [is4k, setIs4k] = useState(window.innerHeight >= 776)
+  const [is4k, setIs4k] = useState(window.innerHeight >= 777)
   const [isPhone, setIsPhone] = useState(window.innerWidth < 878)
   const [isSmall, setIsSmall] = useState(window.innerWidth < 760)
   const [sideBar, setSideBar] = useState(window.innerWidth < 1024)
@@ -116,7 +116,7 @@ export const TopicPage = () => {
       setIsSmall(currentWidth < 760);
       setSideBar(currentWidth < 1024);
       setBottomBar(currentWidth <= 424);
-      setIs4k(currentHeight >= 776);
+      setIs4k(currentHeight >= 777);
       //setSideBar(currentWidth < 425);
       //setSidebarVisible(currentWidth < 425)
     };
@@ -1427,8 +1427,7 @@ const [privacy, setPrivacy] = useState("Public");
   };
 
   return (
-    <div className={styles.content} style={{ backgroundColor: "#171E4A", minHeight: "100vh", display: "flex", flexDirection: "column",transition: "none",
-      animation: "none" }}>
+    <div className={styles.content} style={{minHeight: "100vh", display: "flex", flexDirection: "column",transition: "none", width: sideBar ? "" : (is4k ? "calc(100% - 300px)" : "" ), left: sideBar ? "" : (is4k ? "300px" : "")}}>
       <header 
   className={styles["top-app-bar"]}
   style={{
@@ -1440,11 +1439,11 @@ const [privacy, setPrivacy] = useState("Public");
     top: 0,
     zIndex: 10,
     backdropFilter: "blur(10px)",
-    width:"100%",
+    width: "100%",
     paddingLeft: isSmall ? "24px" : (sideBar ? "100px" : "24px")
   }}
 >
-  <div style={{ display: 'flex', alignItems: 'center', width: '100%', justifyContent: !is4k ? (sideBar ? 'flex-end': 'center') : "space-between" , flexDirection: isSmall ? "column" : "row" , gap: "20px"}}>
+  <div style={{ display: 'flex', alignItems: 'center', width: '100%', justifyContent: !is4k ? (sideBar ? 'center': 'center') : "space-between" , flexDirection: isSmall ? "column" : "row" , gap: "20px"}}>
 
     <div className = {styles.buttonBox}>
     {/* Left side - Back button, Name, and Description */}
@@ -1504,7 +1503,7 @@ const [privacy, setPrivacy] = useState("Public");
         {!isPhone ? (isFollowed ? "Unfollow" : "Follow") : ""}
       </Button>
 
-      {isLoggedIn && !isCreator && (
+      {isLoggedIn && isCreator && (
           <Button
               variant="outlined"
               onClick={handleEditCommunity}
@@ -1611,7 +1610,7 @@ const [privacy, setPrivacy] = useState("Public");
             {!isPhone ? (isFollowed ? "Unfollow" : "Follow") : ""}
           </Button>
 
-          {isLoggedIn && !isCreator && (
+          {isLoggedIn && isCreator && (
               <Button
                   variant="outlined"
                   onClick={handleEditCommunity}
@@ -1662,7 +1661,8 @@ const [privacy, setPrivacy] = useState("Public");
             background: "transparent",
             marginBottom: "70px",
             overflow: "auto", 
-            flex: 1 
+            flex: 1,
+            width: sideBar ? "100%" : ""
           }}
         >
           <div 

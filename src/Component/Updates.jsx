@@ -24,6 +24,7 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
   const [myInfo, setMyInfo] = useState(null);
 
   const [friends, setFriends] = useState(true);
+  const [blocked, setBlocked] = useState([]);
   const [communities, setCommunities] = useState(false);
   let path = window.location.pathname;
 
@@ -133,6 +134,21 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
                                 console.log("Added")
                         }
                         }
+                        else if((element.attributes.status === "blocked")){
+                            if(!(element.fromUserID.toString() === userID)){
+                                if(!(blocked.includes(element.fromUserID.toString()))) {
+                                    setBlocked((prev) => [...prev, element.fromUserID.toString()]);
+                                }
+                                console.log("Added")
+                            }
+                            else{
+                                if(!(blocked.includes(element.toUserID.toString()))) {
+                                    console.log(blocked)
+                                    setBlocked((prev) => [...prev, element.toUserID.toString()]);
+                                }
+                                console.log("Added")
+                            }
+                        }
                     }
                 },
                 (error) => {
@@ -193,7 +209,7 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
   useEffect(() => {
     // the first thing we do when the component is ready is load the posts.
       loadMyStats();
-    loadFriends();
+        loadFriends();
   }, []);
 
   useEffect(() =>{
@@ -207,9 +223,17 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
         (obj, index, self) =>
             index === self.findIndex((o) => o.id === obj.id)
   );
+
+  const uniqueCommunityPosts = allCommunityPosts.filter(
+        (obj, index, self) =>
+            (!blocked.includes(obj.authorID.toString())) &&
+            index === self.findIndex((o) => o.id === obj.id)
+  );
+
   useEffect(() =>{
       console.log("All posts", allFriendPosts);
-      console.log("Hobby Posts", communityPosts)
+      console.log("Hobby Posts", uniqueCommunityPosts)
+      console.log("BLOCKED: ",blocked)
   }, [allFriendPosts])
 
     const [friendsActive, setFriendsActive] = useState(true);
@@ -251,7 +275,7 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
             <div className={styles.postBox}>
             <PostingList
                 refresh={appRefresh}
-                posts={communityPosts}
+                posts={uniqueCommunityPosts}
                 error={error}
                 isLoaded={isLoaded}
                 type="postlist"
