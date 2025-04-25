@@ -18,8 +18,14 @@ const TutorialMenu = ({ onSelectTutorial, onClose, isHelpPage = false }) => {
   ];
 
   return (
-    <div className={isHelpPage ? styles.helpPageContent : styles.tutorialOverlay}>
-      <div className={styles.tutorialContainer}>
+    <div className={isHelpPage ? styles.helpPageContent : styles.tutorialOverlay} style={{ 
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      height: '100%'
+    }}>
+      <div className={styles.tutorialContainer}
+      >
         <div className={styles.tutorialHeader}>
           <h2>{isHelpPage ? 'Help & Tutorials' : 'Tutorial Guide'}</h2>
           <button className={styles.closeButton} onClick={onClose}>×</button>

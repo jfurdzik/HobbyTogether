@@ -316,3 +316,23 @@
     color: #333;
     line-height: 1.6;
   }
+
+  .helpPageContainer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh; /* Full viewport height */
+    width: 100vw; /* Full viewport width */
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(-60deg, #c5c0d0, #d7cdf3, #ffffff, #e3d9f1);
+    background-size: 400% 400%;
+    animation: moveGradient 15s linear infinite;
+    position: absolute; /* Change to absolute */
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 0;
+    overflow: hidden; /* Prevent scrolling */
+  }
