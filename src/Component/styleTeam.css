@@ -1,3 +1,94 @@
+.content {
+    display: flex;
+    position: absolute;
+    left: 250px;
+    top: 20vh;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    width: calc(100% - 250px);
+    min-height: 100vh;
+    box-sizing: border-box;
+    margin-top: 0;
+    padding-top: 0;
+    margin-left: 0;
+    background: linear-gradient(-60deg, #c5c0d0, #d7cdf3, #ffffff, #e3d9f1);
+    background-size: 400% 400%;
+    animation: moveGradient 10s linear infinite;
+}
+
+@keyframes moveGradient {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 50% 100%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+.header{
+    background: #4A4E69;
+    color: white;
+    display: flex;
+    position: fixed;
+    justify-content: center;
+    align-items: center;
+    font-size: 7.5vmin;
+    padding: 20px 0px;
+    width: calc(100% - 250px);
+    z-index: 999;
+    left: 250px;
+    height: 20vh;
+    box-shadow: 0px 2px 8px #181818;
+    text-shadow: 2px 2px 20px rgba(0, 0, 0, 0.9);
+}
+
+@media (max-width: 1023px) {
+
+    .content{
+        width: 100%;
+        left: 0px;
+        top: 20vh;
+    }
+
+    .header{
+        width: 100%;
+        left: 0px;
+    }
+
+}
+
+.profileWrap{
+    display: flex;
+    justify-content: center;
+}
+.profileGrid{
+    display: grid;
+    justify-content: center;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 0;
+}
+
+@media (max-width: 745px) {
+    .profileGrid{
+        display: grid;
+        justify-content: center;
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 506px) {
+    .profileGrid{
+        display: grid;
+        justify-content: center;
+        grid-template-columns: repeat(1, 1fr);
+    }
+}
+
+
 ul {
     list-style: none;
     display: flex;
@@ -6,16 +97,14 @@ ul {
     gap: 30px;
 }
 
-.top-row,
-.bottom-row {
+.top-row, .bottom-row {
   display: flex;
-  gap: 30px;
 }
 
 .bottom-row {
   justify-content: center;
   /* optional tweak to nudge them left/right a bit */
-  transform: translateX(20px); 
+  transform: translateX(20px);
 }
 
 .Image {

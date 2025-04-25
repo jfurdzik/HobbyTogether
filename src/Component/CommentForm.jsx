@@ -105,7 +105,7 @@ const CommentForm = ({
         backgroundColor: "rgba(237, 231, 231, 0.05)", 
         borderRadius: "12px", 
         padding: "16px",
-        marginBottom: "16px"
+        marginBottom: "16px",
       }}
     >
       <Typography 
@@ -132,6 +132,7 @@ const CommentForm = ({
           display: "flex", 
           gap: "12px",
           alignItems: "flex-start"
+
         }}>
           <Avatar 
             src={isLoggedIn ? null : defaultProfilePic} 
@@ -153,10 +154,11 @@ const CommentForm = ({
             disabled={!isLoggedIn || isSubmitting}
             variant="outlined"
             InputProps={{
-              style: { 
+              style: {
                 color: "#e0e0e0",
                 backgroundColor: "rgba(255,255,255,0.05)",
-                borderRadius: "12px"
+                borderRadius: "12px",
+                  padding: "10px"
               }
             }}
           />

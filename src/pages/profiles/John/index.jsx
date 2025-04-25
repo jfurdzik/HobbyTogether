@@ -12,32 +12,23 @@ import image1 from "./assets/image1.svg";
 import lock from "./assets/lock.svg";
 import more from "./assets/more.svg";
 import star from "./assets/star.svg";
-import "./style.css";
+import styles from "../profilePage.module.css";
 
 export const ProfilePageJohn = () => {
   return (
-    <div className="profile-page-ziang">
-      <div className="overlap-group-wrapper">
-        <div className="overlap-group">
-          <div className="content">
+    <div className={styles.page}>
+        <div className={styles.header}>Meet the Team</div>
 
-            <header className="header">
-              <img className="IMG" alt="Profile" src={IMG64311} />
-              <div className="text-column">
-                <div>
-                  <h2 className="text-wrapper">John Nguyen</h2>
-                  <p className="supporting-text">
+              <div className={styles.profileContainer}>
+                  <div className={styles.picName}>
+                  <img className= {styles.profilePic} alt="Profile" src={IMG64311} />
+                  <text className={styles.name}>John Nguyen</text>
+                  </div>
+                  <p className={styles.description}>
                   Hi! My name is John and I’m a junior Computer Science student at UB! I really enjoy the design aspect of CS and enjoy creating innovative projects with others! During my free time, I enjoy cooking, sitting on the couch, and exploring other creative mediums, such as scrapbooking, fashion, and graphic design!
 
                   </p>
-                </div>
               </div>
-            </header>
-          </div>
-
-          
-        </div>
-      </div>
     </div>
   );
 };
