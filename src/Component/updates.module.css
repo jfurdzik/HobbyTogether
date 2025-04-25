@@ -1,24 +1,44 @@
 .page{
-  width: calc(100%);
-  background: linear-gradient(to top,rgba(255, 255, 255, 1) 50%, #D0C6DB 90%);
-  position: relative;
-  left: 0;
-  top:0;
+  width: calc(100% - 250px);
+  position: absolute;
+  height: 100%;
+  left: 250px;
+  overflow-y: scroll;
+  top: 20vh;
+  padding-top: 25px;
+  background: linear-gradient(-60deg, #c5c0d0, #d7cdf3, #ffffff, #e3d9f1);
+  background-size: 400% 400%;
+  animation: moveGradient 15s linear infinite;
 }
 
+@keyframes moveGradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 50% 100%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
 
 
 .header{
   background: #4A4E69;
   color: white;
   display: flex;
-  position: relative;
+  position: fixed;
   justify-content: center;
   align-items: center;
   font-size: 7.5vmin;
   padding: 20px 0px;
-  width: 100%;
+  width: calc(100% - 250px);
+  z-index: 999;
+  left: 250px;
+  height: 20vh;
   box-shadow: 0px 2px 8px #181818;
+  text-shadow: 2px 2px 20px rgba(0, 0, 0, 0.9);
 }
 
 .defaultButton{
@@ -86,13 +106,132 @@
   height: 100%;
 }
 
+@media(max-width: 1023px){
+
+  .page{
+    width: calc(100%);
+    position: absolute;
+    height: 100%;
+    left: 0;
+    overflow-y: scroll;
+    top: 0;
+    padding-top: 150px;
+    padding-bottom: 80px;
+  }
+
+
+
+  .header{
+    background: #4A4E69;
+    color: white;
+    display: flex;
+    position: fixed;
+    justify-content: center;
+    align-items: center;
+    font-size: 7.5vmin;
+    padding: 20px 0px;
+    width: calc(100%);
+    z-index: 999;
+    left: 0px;
+    height: 20vh;
+    box-shadow: 0px 2px 8px #181818;
+    text-shadow: 2px 2px 20px rgba(0, 0, 0, 0.9);
+  }
+
+  .defaultButton{
+    background: #c0c0c0;
+    height: 10vh;
+    font-size: 4vmin;
+    color: #7e7e7e;
+    box-shadow: 0px 2px 4px dimgrey;
+  }
+
+  .defaultButton:hover{
+    background: #a2a2a2;
+    color: #5b5b5b;
+    box-shadow: 0px 2px 6px #424242;
+  }
+
+  .selectedButton{
+    background: #58509d;
+    height: 10vh;
+    font-size: 4vmin;
+    color: #ffffff;
+    box-shadow: 0px 2px 4px dimgrey;
+  }
+
+  .selectedButton:hover{
+    background: #3a3569;
+    height: 10vh;
+    font-size: 4vmin;
+    color: #ffffff;
+    box-shadow: 0px 2px 6px #424242;
+  }
+
+  .buttonContainer{
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .postBox{
+    display: flex;
+    margin: 30px 10vw;
+    justify-items: flex-start;
+    flex-direction: row;
+    gap: 0;
+    position: relative;
+  }
+
+  .discussionBox{
+    position:relative;
+    display:flex;
+    width: 350px;
+    height: 1000px;
+    border-radius: 20px;
+    background: grey;
+    margin-top: 10px;
+    flex-direction: column;
+    align-items: center;
+    margin-left: 20px;
+  }
+
+  .posts{
+    display: flex;
+    width: 100%;
+    height: 100%;
+  }
+
+}
+
 @media (max-width: 425px) {
+
+  .header{
+    background: #4A4E69;
+    color: white;
+    display: flex;
+    position: fixed;
+    justify-content: center;
+    align-items: center;
+    font-size: 7.5vmin;
+    padding: 20px 0px;
+    height: fit-content;
+    width: calc(100%);
+    z-index: 999;
+    left: 0;
+    box-shadow: 0px 2px 8px #181818;
+    text-shadow: 2px 2px 20px rgba(0, 0, 0, 0.9);
+  }
+
   .page{
     width: calc(100%);
     position: absolute;
     left: 0;
-    top:0;
+    top: 0;
+    padding-top: 90px;
     overflow-y: scroll;
+    padding-bottom: 80px;
   }
   .postBox{
     display: flex;

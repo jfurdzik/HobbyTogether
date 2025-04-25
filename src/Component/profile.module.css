@@ -1,0 +1,542 @@
+/* General container setup */
+.profileContainer {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    padding-top: 50px;
+    width: calc(100% - 250px);
+    margin: 0 auto;
+    gap: 10px;
+    height: fit-content;
+    left: 250px;
+    top: 20vh;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    background: linear-gradient(-60deg, #c5c0d0, #d7cdf3, #ffffff, #e3d9f1);
+    background-size: 400% 400%;
+    animation: moveGradient 15s linear infinite;
+}
+
+@keyframes moveGradient {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 50% 100%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+.page{
+    display: flex;
+    position: absolute;
+    left: 250px;
+    top: 20vh;
+    width: calc(100% - 250px);
+    align-items: center;
+}
+
+.previewPic {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid #ddd;
+}
+
+.header{
+    background: #4A4E69;
+    color: white;
+    display: flex;
+    position: fixed;
+    justify-content: center;
+    align-items: center;
+    font-size: 7.5vmin;
+    padding: 20px 0px;
+    width: calc(100% - 250px);
+    z-index: 999;
+    top: 0;
+    left: 250px;
+    height: 20vh;
+    box-shadow: 0px 2px 8px #181818;
+    text-shadow: 2px 2px 20px rgba(0, 0, 0, 0.9);
+}
+
+.updateMessage {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.2);
+    opacity: 0; /* Initially hidden */
+    visibility: hidden; /* Avoid taking up space */
+    transition: opacity 0.5s ease-in-out, visibility 0.5s ease-in-out;
+    width: auto; /* Adjust width automatically */
+}
+
+.profilePicture img {
+    width: 150px; /* Smaller profile picture */
+    height: 150px;
+    border-width: 2px; /* Thinner border */
+    border-radius: 100px;
+}
+
+.textField {
+    font-family: "Fira Code", serif;
+    font-optical-sizing: auto;
+    font-style: normal;
+    font-size: large;
+    color: #151515;
+    background-color: #9d9dae;
+    border-radius: 10px;
+    padding: 5px 10px;
+    margin-bottom: 10px;
+}
+
+.bioField{
+    display: flex;
+    justify-content: flex-start;
+    margin-top: 5px;
+}
+.textBox {
+    width: 300px;
+}
+
+.uploadIcon {
+     width: 50px; /* Adjust icon size */
+     height: 50px; /* Adjust icon size */
+     margin: 0 auto 5px; /* Center the icon and add spacing below */
+     /* Style your icon (e.g., using an SVG or icon font) */
+ }
+
+.uploadIcon svg {
+    width: 100%;
+    height: 100%;
+    fill: #777; /* Icon color */
+}
+
+.uploadText {
+    font-size: 1.5vmin;
+    color: #555;
+}
+
+.profileBio {
+    font-size: 14px; /* Reduce font size */
+    text-align: center;
+}
+
+.profileForm {
+    width: 100%; /* Ensures form doesn't touch edges */
+    padding: 15px;
+    box-shadow: none; /* Remove shadow for better mobile experience */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+.profileEdit {
+    width: 100%; /* Ensures form doesn't touch edges */
+    padding: 15px;
+    box-shadow: none; /* Remove shadow for better mobile experience */
+    display: flex;
+    justify-content: center;
+}
+
+
+.inputForm{
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    width: fit-content;
+}
+
+.pictureContainer{
+    display: flex;
+    flex-direction: column;
+    margin-right: 7vw;
+    justify-content: flex-end;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0px 2px 10px #c9c9c9;
+}
+
+.profileForm input[type="text"],
+.profileForm input[type="file"],
+.profileForm textarea {
+    font-size: 12px; /* Smaller text for mobile */
+    padding: 8px; /* Adjust padding */
+}
+
+.profileForm textarea {
+    height: 100px; /* Reduce height */
+}
+
+.submitContainer {
+    text-align: center; /* Center align the submit button */
+}
+
+.uploadLabel {
+    display: flex; /* Allows label to have width and height */
+    flex-direction: column; /* Stack icon and text vertically */
+    width: 50%;
+    align-items: center; /* Center content horizontally */
+    justify-content: center; /* Center content vertically */
+    border-radius: 8px; /* Rounded corners */
+    border: 2px dashed #a8a8a8; /* Dashed border */
+    background-color: #D9D9D9; /* Light background color */
+    cursor: pointer; /* Make it clickable */
+    text-align: center; /* Center the content */
+    padding: 10px 5px; /* Add some padding */
+    margin: 0 auto 20px; /* Center and add spacing below */
+    transition: border-color 0.3s, background-color 0.3s; /* Smooth transitions */
+}
+
+.uploadLabel:hover {
+    border-color: #545454; /* Darker border on hover */
+    background-color: #eee; /* Slightly darker background on hover */
+}
+
+.menuButton {
+    position: relative;
+    display: flex;
+    background: #b0a8bb;
+    justify-content: center;
+    cursor: pointer;
+    color: white;
+    padding: 5px 20px;
+    border-radius: 20px;
+    box-shadow: 0px 3px 4px #282828;
+    z-index: 1000;
+}
+
+.inactiveButton {
+    position: relative;
+    display: flex;
+    background: #c4c4c4;
+    justify-content: center;
+    cursor: unset;
+    color: #868686;
+    padding: 5px 20px;
+    border-radius: 20px;
+    box-shadow: 0px 3px 4px #282828;
+    z-index: 1000;
+}
+
+.info {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    align-items: center;
+    padding: 20px;
+}
+
+@media (max-width: 1213px){
+    .profileContainer {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding-top: 50px;
+        width: calc(100%);
+        margin: 0 auto;
+        height: fit-content;
+        gap: 10px;
+        left: unset;
+        top: 20vh;
+        background-color: #f3f4f4;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+
+    .profileForm {
+        width: 100%; /* Ensures form doesn't touch edges */
+        padding: 15px;
+        box-shadow: none; /* Remove shadow for better mobile experience */
+        display: flex;
+        justify-content: space-evenly;
+    }
+
+    .profileEdit {
+        justify-content: space-evenly;
+    }
+
+}
+
+@media (max-width: 1023px){
+    .page{
+        display: flex;
+        position: absolute;
+        left: 0;
+        top: 20vh;
+        width: calc(100%);
+        align-items: center;
+        justify-content: center;
+        height: calc(100%);
+    }
+
+    .profileContainer {
+        display: flex;
+        position: absolute;
+        justify-content: center;
+        align-items: center;
+        width: calc(100%);
+        height: fit-content;
+        margin: 0 auto;
+        gap: 10px;
+        top: 0;
+        padding-top: 0;
+        left: unset;
+        background-color: #f3f4f4;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .profileForm {
+        width: 100%; /* Ensures form doesn't touch edges */
+        height: calc(100%);
+        padding: 15px;
+        box-shadow: none; /* Remove shadow for better mobile experience */
+        display: flex;
+        position: relative;
+        justify-content: center;
+    }
+
+    .profileEdit {
+        width: 100%; /* Ensures form doesn't touch edges */
+        padding: 15px;
+        box-shadow: none; /* Remove shadow for better mobile experience */
+        display: flex;
+        position: relative;
+        justify-content: center;
+    }
+
+    .header{
+        background: #4A4E69;
+        color: white;
+        display: flex;
+        position: fixed;
+        justify-content: center;
+        align-items: center;
+        font-size: 7.5vmin;
+        padding: 20px 0px;
+        width: calc(100%);
+        z-index: 999;
+        top: 0;
+        left: 0;
+        height: 20vh;
+        box-shadow: 0px 2px 8px #181818;
+        text-shadow: 2px 2px 20px rgba(0, 0, 0, 0.9);
+    }
+
+    .pictureContainer{
+        display: flex;
+        flex-direction: column;
+        margin-right: 7vw;
+        justify-content: flex-end;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0px 2px 10px #c9c9c9;
+        width: 35%;
+    }
+
+    .textField {
+        font-family: "Fira Code", serif;
+        font-optical-sizing: auto;
+        font-style: normal;
+        font-size: large;
+        color: #151515;
+        width: 220px;
+        background-color: #9d9dae;
+        border-radius: 10px;
+        padding: 5px 10px;
+        margin-bottom: 10px;
+    }
+
+}
+
+@media (max-width: 761px) {
+    .textField {
+        font-family: "Fira Code", serif;
+        font-optical-sizing: auto;
+        font-style: normal;
+        font-size: large;
+        color: #151515;
+        width: 120px;
+        background-color: #9d9dae;
+        border-radius: 10px;
+        padding: 5px 10px;
+        margin-bottom: 10px;
+    }
+
+    .uploadLabel {
+        display: flex; /* Allows label to have width and height */
+        flex-direction: column; /* Stack icon and text vertically */
+        width: 75%;
+        align-items: center; /* Center content horizontally */
+        justify-content: center; /* Center content vertically */
+        border-radius: 8px; /* Rounded corners */
+        border: 2px dashed #a8a8a8; /* Dashed border */
+        background-color: #D9D9D9; /* Light background color */
+        cursor: pointer; /* Make it clickable */
+        text-align: center; /* Center the content */
+        padding: 10px 5px; /* Add some padding */
+        margin: 0 auto 20px; /* Center and add spacing below */
+        transition: border-color 0.3s, background-color 0.3s; /* Smooth transitions */
+    }
+
+    .uploadText{
+        font-size: 2vmin;
+    }
+
+    .textBox {
+        width: 200px;
+    }
+
+
+}
+
+@media (max-width: 584px) {
+
+    .profileContainer {
+        display: flex;
+        position: absolute;
+        justify-content: center;
+        align-items: center;
+        height: fit-content;
+        flex-direction: column;
+        width: calc(100%);
+        margin: 0 auto;
+        gap: 10px;
+        top: 0;
+        left: unset;
+        background-color: #f3f4f4;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .profileForm {
+        width: 100%; /* Ensures form doesn't touch edges */
+        height: calc(100%);
+        padding: 15px;
+        gap: 40px;
+        box-shadow: none; /* Remove shadow for better mobile experience */
+        display: flex;
+        position: relative;
+        justify-content: center;
+        flex-direction: column;
+        align-items:  center;
+    }
+
+
+    .profileForm {
+        gap: 40px;
+        display: flex;
+        position: relative;
+        justify-content: center;
+        flex-direction: column;
+        align-items:  center;
+    }
+
+    .profileEdit {
+        gap: 40px;
+        display: flex;
+        position: relative;
+        justify-content: center;
+        flex-direction: column;
+        align-items:  center;
+    }
+
+
+
+    .pictureContainer{
+        margin-right: 0;
+        width: 75%;
+    }
+
+    .textField{
+        width: 175px;
+    }
+
+
+}
+
+@media (max-width: 425px) {
+
+    .profileContainer{
+        padding-top: 0;
+        height: fit-content;
+        padding-bottom: 100px;
+    }
+    .pictureContainer{
+        width: 65%
+    }
+    .uploadText{
+        font-size: 3vmin;
+    }
+    .inputForm{
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: fit-content;
+    }
+    .swipeScreen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: white;
+        z-index: 999;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: center;
+        touch-action: pan-y;
+        transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .menuBox {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: flex-start;
+        gap: 10px;
+        width: 80%;
+        z-index: 999;
+    }
+
+    .textBox {
+        width: 275px;
+    }
+    .bioField{
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+    .menuButton {
+        position: relative;
+        display: flex;
+        flex-direction: row;
+        background: #b0a8bb;
+        align-items: center;
+        cursor: pointer;
+        color: white;
+        width: 100%;
+        padding: 5px 20px;
+        border-radius: 20px;
+        box-shadow: 0px 3px 4px #282828;
+        z-index: 1000;
+    }
+
+    .textField{
+        width: 275px;
+    }
+}

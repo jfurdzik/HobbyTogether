@@ -186,3 +186,49 @@
       margin-bottom: 10px; /* Reduce bottom margin for small screens */
     }
   }
+
+
+  .inputContainer {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1.2rem;
+  }
+  
+  .inputLabel {
+    margin-bottom: 0.4rem;
+    font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    color: #222;
+  }
+  
+  .loginInput {
+    font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    padding: 0.6rem 0.75rem;
+    font-size: 1rem;
+    border-radius: 0.5rem;
+    border: 1.5px solid #333;
+    background-color: #ddd;
+    color: #000;
+    outline: none;
+  }
+
+  
+  .lockedOutInput {
+    background-color: #f9d6d5; /* light red */
+    color: #a00; /* dark red text */
+    border: 1.5px solid #a00;
+    cursor: not-allowed;
+  }
+  
+  .lockedOutInput::placeholder {
+    color: #c44;
+  }
+  
+  .lockoutMessage {
+    margin-top: 1rem;
+    color: #a00;
+    font-weight: 600;
+    text-align: center;
+  }
+  

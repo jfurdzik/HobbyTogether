@@ -25,6 +25,7 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
 
   const [friends, setFriends] = useState(true);
   const [communities, setCommunities] = useState(false);
+  let path = window.location.pathname;
 
   // load all the posts in the database to display on the screen in the home page
 
@@ -37,7 +38,6 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
             }, 1000);
 
             let url = process.env.REACT_APP_API_PATH + "/users/" + userID.toString();
-
             // make an api request to fetch all the posts which are original posts (not comments/don't have a parentId)
             fetch(url, {
                 method: "GET",
@@ -49,8 +49,9 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
                 .then((res) => res.json())
                 .then((result) => {
                     setMyInfo(result);
+                    console.log (myInfo);
                     let lowerHobbies = [];
-                    for (let i = 0; i < result.attributes.selectedHobbies.length; i++){
+                    for (let i = 0; i < result.attributes?.selectedHobbies?.length; i++){
                         let hobby = result.attributes.selectedHobbies[i];
                         lowerHobbies.push(hobby.toLowerCase());
                     }
@@ -67,6 +68,7 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
                     setIsLoaded(true);
                     setError(err);
                     console.log("ERROR loading my profile.");
+                    console.log(err);
                 });
         }
     };
@@ -125,6 +127,7 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
                                 //console.log(element.toUserID.toString())
                                 //console.log(element)
                                 if(!(friendID.includes(element.toUserID.toString()))) {
+                                    console.log(friendID)
                                     setFriendID((prev) => [...prev, element.toUserID.toString()]);
                                 }
                                 console.log("Added")
@@ -189,8 +192,8 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
 
   useEffect(() => {
     // the first thing we do when the component is ready is load the posts.
+      loadMyStats();
     loadFriends();
-    loadMyStats()
   }, []);
 
   useEffect(() =>{
@@ -213,7 +216,7 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
     const [communitiesActive, setCommunitiesActive] = useState(false);
 
   return (
-    <div className={styles.page}>
+    <div>
 
       {/* {showPopup && (
         <div className={'popup'}>
@@ -223,8 +226,7 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
 
         <div className={styles.header}>Updates</div>
 
-      <p>Updates: Hub for seeing all friend posts [Changed from seeing all followed communities]</p>
-        <p>Post format will be changed when we overhaul.</p>
+        <div className={styles.page}>
         <div className={styles.buttonContainer}>
         <button className={`${styles.defaultButton} ${friendsActive ? styles.selectedButton : styles.defaultButton}`} onClick={() => {setCommunities(false); setFriends(true); setFriendsActive(true); setCommunitiesActive(false)}}>Friends</button>
         <button className={`${styles.defaultButton} ${communitiesActive ? styles.selectedButton : styles.defaultButton}`} onClick={() => {setCommunities(true); setFriends(false); setCommunitiesActive(true); setFriendsActive(false)}}>Communities</button>
@@ -241,7 +243,7 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
         type="postlist"
         loadPosts={loadPosts}
       />
-                <div className={styles.discussionBox}>hello</div>
+                {/*<div className={styles.discussionBox}>hello</div>*/}
             </div>
         )}
 
@@ -254,11 +256,13 @@ export const Updates = ({ doRefreshPosts, appRefresh }) => {
                 isLoaded={isLoaded}
                 type="postlist"
                 loadPosts={loadPosts}
+                path={path}
             />
-                <div className={styles.discussionBox}>hello</div>
+                {/*<div className={styles.discussionBox}>hello</div>*/}
             </div>
         )}
 
+        </div>
         </div>
     </div>
   );

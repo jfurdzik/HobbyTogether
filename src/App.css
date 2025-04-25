@@ -119,23 +119,6 @@
   background-color: #eee; /* Slightly darker background on hover */
 }
 
-.upload-icon {
-  width: 50px; /* Adjust icon size */
-  height: 50px; /* Adjust icon size */
-  margin: 0 auto 5px; /* Center the icon and add spacing below */
-  /* Style your icon (e.g., using an SVG or icon font) */
-}
-
-.upload-icon svg {
-  width: 100%;
-  height: 100%;
-  fill: #777; /* Icon color */
-}
-
-.upload-text {
-  font-size: 14px;
-  color: #555;
-}
 
 .hidden-input {
   display: none; /* Hide the actual input element */
@@ -1356,7 +1339,6 @@ textarea:focus {
 
 /* 📌 Buttons */
 button {
-  background-color: #6c63ff;
   color: white;
   padding: 8px 16px;
   border-radius: 8px;
@@ -1365,9 +1347,6 @@ button {
   border: none;
 }
 
-button:hover {
-  background-color: #5548d4;
-}
 
 /* 📎 Comment Section */
 .comment-section {
@@ -1413,7 +1392,7 @@ button:hover {
 /* Specific paragraphs in comments */
 .comments.show p,
 .commentlist p {
-  color: #000 !important;
+  color: #fff !important;
 }
 
 /* Recursive comments */
@@ -1431,4 +1410,21 @@ button:hover {
 html, body {
   margin: 0;
   padding: 0;
+}
+.MuiPaper-root.commentlist {
+  background: linear-gradient(145deg, #323454, #242638) !important;
+  border: 1px solid rgba(187, 134, 252, 0.15) !important;
+  color: #e0e0e0 !important;
+}
+
+/* For the text content */
+.MuiTypography-root {
+  color: #e0e0e0 !important;
+}
+
+.css-1ghc2pd-MuiTypography-root {
+  color: #ffffff !important; /* Pure white */
+}
+.css-w4nesw-MuiInputBase-input-MuiOutlinedInput-input {
+  color: #000000 !important; /* Pure black */
 }
