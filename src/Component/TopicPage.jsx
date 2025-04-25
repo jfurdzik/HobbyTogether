@@ -17,6 +17,7 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { socket } from "../App";
 import CloseIcon from '@mui/icons-material/Close';
 import DropdownButton from "./DropdownButton";
+import infoIcon from "../assets/info.png";
 
 // Import post components from original version
 import Post from "./Post";
@@ -1046,6 +1047,8 @@ export const TopicPage = () => {
     };
 
     const [privacy, setPrivacy] = useState("Public"); //state to track dropdwon selection
+
+    const [inlineVisible, setInlineVisible] = useState(false); //state to track image inline info
     
     return (
       <div className={styles.postForm}>
@@ -1089,8 +1092,24 @@ export const TopicPage = () => {
                   Select Image
                 </Button>
               </label>
+              
             </Box>
           </Box>
+
+          <div onMouseEnter={() => setInlineVisible(true)}
+               onMouseLeave={() => setInlineVisible(false)}
+               style={{ position: 'relative' }}>
+          {inlineVisible && (
+              <div className={styles.popup}>
+                   The following image types are supported: png, jpg, jpeg.
+              </div>)}
+          <button
+                style={{backgroundColor: "transparent", height: "4vh", width: "2vw"}}
+                className={styles.popupTrigger}
+                >
+                <img style={{height: "4vh", width: "2vw"}} src={infoIcon}/>
+          </button>
+          </div>
 
           <Fade in={errorMessage} timeout={500}>
             <Box sx={{
