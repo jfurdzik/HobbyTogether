@@ -20,32 +20,6 @@ export const ProfilePageMirna = () => {
       <div className="overlap-group-wrapper">
         <div className="overlap-group">
           <div className="content">
-            <nav className="top-app-bar">
-              <IconButton color="default" size="medium">
-                <div className="container">
-                  <div className="state-layer">
-                    <img className="img" alt="Back" src={icon2} />
-                  </div>
-                </div>
-              </IconButton>
-              <h1 className="headline">Home</h1>
-              <div className="trailing-icon">
-                <IconButton color="default" size="medium">
-                  <div className="container">
-                    <div className="state-layer">
-                      <img className="img" alt="Search" src={icon4} />
-                    </div>
-                  </div>
-                </IconButton>
-                <IconButton color="default" size="medium">
-                  <div className="container">
-                    <div className="state-layer">
-                      <img className="img" alt="More options" src={icon3} />
-                    </div>
-                  </div>
-                </IconButton>
-              </div>
-            </nav>
 
             <header className="header">
               <img className="IMG" alt="Profile" src={IMG64311} />
@@ -61,61 +35,8 @@ export const ProfilePageMirna = () => {
             </header>
           </div>
 
-          <div className="chrome-browser-bar">
-            <img className="icons" alt="Browser icons" src={icons} />
-            <div className="address-bar">
-              <div className="URL">
-                <img className="lock" alt="Lock" src={lock} />
-                <span className="text">www.altf4.com/profile/ziang_chen</span>
-              </div>
-              <img className="star" alt="Bookmark" src={star} />
-            </div>
-            <div className="avatar">
-              <span className="text-wrapper-2">M</span>
-            </div>
-            <img className="img" alt="More options" src={more} />
-          </div>
-
-          <section className="group">
-            <header className="title-header">
-              <h3 className="title">Section title</h3>
-              <IconButton color="default" size="medium">
-                <div className="container">
-                  <div className="state-layer">
-                    <img className="img" alt="Expand" src={icon} />
-                  </div>
-                </div>
-              </IconButton>
-            </header>
-
-            <div className="column">
-              {[...Array(3)].map((_, index) => (
-                <article key={index} className="list-item">
-                  <div className="text-and-image">
-                    <div className="image" />
-                    <div className="content-2">
-                      <div>
-                        <h4 className="text-wrapper-3">Title</h4>
-                        <p className="secondary-text">
-                          Description duis aute irure dolor in reprehenderit in
-                          voluptate velit.
-                        </p>
-                      </div>
-                      <div className="leading-trailing">
-                        <div className="leading">
-                          <img className="img" alt="Icon" src={icon5} />
-                          <span className="date">Today</span>
-                          <span className="text-wrapper-4">•</span>
-                          <span className="time">23 min</span>
-                        </div>
-                        <img className="img" alt="Thumbnail" src={image} />
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
+          
+            
         </div>
       </div>
     </div>
