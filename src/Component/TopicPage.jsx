@@ -74,6 +74,7 @@ export const TopicPage = () => {
   const [selectedIndex, setSelectedIndex] = useState(null);
   const [selectedUserID, setSelectedUserID] = useState("");
   const [sidebarOffset, setSidebarOffset] = useState("250px");
+  const [tags, setTags] = useState([]);
 
   // Follow feature state
   const [isFollowed, setIsFollowed] = useState(false);
@@ -1017,7 +1018,7 @@ export const TopicPage = () => {
       }
     }
   };
-  const [tags, setTags] = useState([]);
+ 
 const [privacy, setPrivacy] = useState("Public");
 
   // Function to update connection status (for blocking/unblocking)
@@ -1083,7 +1084,7 @@ const [privacy, setPrivacy] = useState("Public");
     const [postText, setPostText] = useState("");
     const [image, setImage] = useState(null);
     const [imageURL, setImageURL] = useState("");
-    const [tags, setTags] = useState([]);
+ 
     //const [privacy, setPrivacy] = useState("Public"); //state to track dropdown selection
     const [errorMessage, setErrorMessage] = useState(false);
 
@@ -1126,7 +1127,7 @@ const [privacy, setPrivacy] = useState("Public");
           topic: topicName,
           communityId: communityId,
           image: imageURL,
-          tags: tags.filter(tag => tag.trim() !== ""),
+      
           isPrivate: privacy === "Private"
         },
       }
@@ -1331,29 +1332,8 @@ const [privacy, setPrivacy] = useState("Public");
             }}
           />
     
-          {/* Add tag input */}
-          <TextField
-            placeholder="Add tags (comma separated)"
-            value={tags.join(',')}
-            onChange={(e) => setTags(e.target.value.split(',').map(t => t.trim()))}
-            disabled={!sessionStorage.getItem("token")}
-            fullWidth
-            variant="outlined"
-            sx={{
-              marginBottom: '16px',
-              "& .MuiOutlinedInput-root": {
-                color: "#e0e0e0",
-                backgroundColor: "rgba(255, 255, 255, 0.05)",
-                borderRadius: "12px",
-                "&:hover .MuiOutlinedInput-notchedOutline": {
-                  borderColor: "rgba(187, 134, 252, 0.5)"
-                },
-                "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-                  borderColor: "#bb86fc"
-                }
-              }
-            }}
-          />
+        
+          
           
           <Box sx={{
             display: 'flex',
@@ -1397,30 +1377,7 @@ const [privacy, setPrivacy] = useState("Public");
           </Box>
           
           {/* Display tag previews */}
-          {tags.length > 0 && tags[0] !== "" && (
-            <Box sx={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: '8px',
-              marginBottom: '16px'
-            }}>
-              {tags.map((tag, index) => (
-                tag.trim() !== "" && (
-                  <Chip
-                    key={index}
-                    label={`#${tag}`}
-                    size="small"
-                    sx={{
-                      backgroundColor: "rgba(187, 134, 252, 0.2)",
-                      color: "#bb86fc",
-                      borderRadius: "16px",
-                      fontSize: "0.75rem"
-                    }}
-                  />
-                )
-              ))}
-            </Box>
-          )}
+         
         </div>
       </Paper>
     );
@@ -1780,34 +1737,7 @@ const [privacy, setPrivacy] = useState("Public");
     />
   </Box>
   
-  {/* Hidden fields that expand when clicking in the textfield */}
-  <Collapse in={newPostContent.length > 0 || image !== null}>
-    <Box sx={{ 
-      display: 'flex', 
-      gap: '12px',
-      pt: 1,
-      justifyContent: 'space-between'
-    }}>
-      {/* Tag input */}
-      <TextField
-        placeholder="Add tags (comma separated)"
-        value={tags ? tags.join(',') : ''}
-        onChange={(e) => setTags(e.target.value.split(',').map(t => t.trim()))}
-        disabled={!isLoggedIn}
-        size="small"
-        sx={{
-          flex: 1,
-          "& .MuiOutlinedInput-root": {
-            color: "#e0e0e0",
-            backgroundColor: "rgba(255,255,255,0.05)",
-            borderRadius: "12px",
-            fontSize: "0.8rem",
-            height: "36px"
-          }
-        }}
-      />
-    </Box>
-  </Collapse>
+  
 </Box>
     
     <input
@@ -1856,7 +1786,7 @@ const [privacy, setPrivacy] = useState("Public");
             topic: topicName,
             communityId: communityId,
             image: image,
-            tags: tags ? tags.filter(tag => tag.trim() !== "") : [],
+   
             isPrivate: privacy === "Private"
           }
         };
@@ -2052,23 +1982,7 @@ const [privacy, setPrivacy] = useState("Public");
       flexDirection: "column"
     }}>
       {/* Tag input */}
-      <TextField
-        placeholder="Add tags (comma separated)"
-        value={tags ? tags.join(',') : ''}
-        onChange={(e) => setTags(e.target.value.split(',').map(t => t.trim()))}
-        disabled={!isLoggedIn}
-        size="small"
-        sx={{
-          flex: 1,
-          "& .MuiOutlinedInput-root": {
-            color: "#e0e0e0",
-            backgroundColor: "rgba(255,255,255,0.05)",
-            borderRadius: "12px",
-            fontSize: "0.8rem",
-            height: "36px"
-          }
-        }}
-      />
+      
     </Box>
   </Collapse>
 </Box>
@@ -2120,7 +2034,7 @@ const [privacy, setPrivacy] = useState("Public");
         topic: topicName,
         communityId: communityId,
         image: image,
-        tags: tags ? tags.filter(tag => tag.trim() !== "") : [],
+     
         isPrivate: privacy === "Private"
       }
       };
