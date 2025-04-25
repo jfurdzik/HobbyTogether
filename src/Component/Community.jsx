@@ -4,7 +4,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useMediaQuery, useTheme, Button, Box } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import accountCircle from "../pages/community_page/assets/account-circle.svg";
-import refresh from "../pages/community_page/assets/refresh.png";
+
 import icon from "../pages/community_page/assets/icon.svg";
 import notifications from "../pages/community_page/assets/notifications.svg";
 import styles from "../pages/community_page/community.module.css";
@@ -790,18 +790,7 @@ export const Community = () => {
     >
       <header className={styles["top-app-bar"]}>
         <div className={styles["leading-trailing"]}>
-          <IconButton
-            color="default"
-            size={isMobile ? "small" : "medium"}
-            onClick={() => fetchServerCommunities()}
-            title="Refresh Communities"
-          >
-            <div className={styles.container}>
-              <div className={styles["state-layer"]}>
-                <img className={styles.img} alt="Refresh" src={refresh}/>
-              </div>
-            </div>
-          </IconButton>
+         
           {/* commented this out bc notifications button does nothing rn */}
           {/* <div className={styles["trailing-icon"]}>
             <IconButton color="default" size={isMobile ? "small" : "medium"}>
