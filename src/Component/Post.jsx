@@ -7,6 +7,8 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import BlockIcon from '@mui/icons-material/Block';
+import PushPinIcon from '@mui/icons-material/PushPin';
+
 
 // Material UI imports
 import Card from '@mui/material/Card';
@@ -62,6 +64,34 @@ const Post = ({ post, type, loadPosts, connections}) => {
   const [blockedUsers, setBlockedUsers] = useState(
     JSON.parse(localStorage.getItem("blockedUsers")) || []
   );
+  
+
+
+  const [isPinned, setIsPinned] = useState(() => {
+    const stored = JSON.parse(localStorage.getItem("pinnedPostIds") || "[]");
+    return stored.includes(post.id);
+  });
+  
+
+  const togglePin = () => {
+    const stored = JSON.parse(localStorage.getItem("pinnedPostIds") || "[]");
+    let updated;
+  
+    if (stored.includes(post.id)) {
+      updated = stored.filter(id => id !== post.id);
+      setIsPinned(false);
+    } else {
+      updated = [...stored, post.id];
+      setIsPinned(true);
+    }
+  
+    localStorage.setItem("pinnedPostIds", JSON.stringify(updated));
+    loadPosts(); // 👈 This triggers the parent to re-sort and re-render immediately
+  };
+  
+
+  
+
 
   const [isMobile, setIsMobile] = useState(window.innerWidth < 690);
   const [isSmall, setIsSmall] = useState(window.innerWidth < 426);
@@ -495,7 +525,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
         position: "relative",
         marginBottom: "28px",
         maxWidth: "1500px",
-        width: isSmall ? "100%" : "90%",
+        width: isSmall ? "100%" : "75%",
         borderRadius: "36px",
         background: "linear-gradient(145deg, #323454, #242638)",
         boxShadow: "0 12px 30px rgba(0,0,0,0.25)",
@@ -575,8 +605,8 @@ const Post = ({ post, type, loadPosts, connections}) => {
           src={profilePic}
           alt={username}
           sx={{ 
-            width: 56, 
-            height: 56,
+            width: 86, 
+            height: 86,
             border: "2px solid #bb86fc",
             boxShadow: "0 0 0 3px rgba(187, 134, 252, 0.3)",
             mr: 2
@@ -586,7 +616,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
         <Box sx={{ flexGrow: 1 }}>
           <Typography variant="subtitle1" sx={{ 
             fontWeight: 600, 
-            fontSize: "1.15rem",
+            fontSize: "1.5rem",
             color: "#fff",
             lineHeight: 1.3
           }}>
@@ -805,7 +835,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
               sx={{ 
                 color: "rgba(255,255,255,0.9)", 
                 lineHeight: 1.7,
-                fontSize: "1.05rem",
+                fontSize: "1.8rem",
                 whiteSpace: "pre-wrap",
                 wordBreak: "break-word",
                 mb: 2
@@ -874,6 +904,24 @@ const Post = ({ post, type, loadPosts, connections}) => {
         zIndex: 1
       }}>
         <Box sx={{ display: "flex", gap: 1 }}>
+        <Button
+  startIcon={
+    <PushPinIcon sx={{ color: isPinned ? "#ffe066" : "rgba(255,255,255,0.6)" }} />
+  }
+  onClick={togglePin}
+  sx={{
+    color: isPinned ? "#ffe066" : "rgba(255,255,255,0.7)",
+    textTransform: "none",
+    borderRadius: "24px",
+    px: 2,
+    '&:hover': {
+      bgcolor: "rgba(255, 224, 102, 0.1)"
+    }
+  }}
+>
+  {isPinned ? "Pinned" : "Pin"}
+</Button>
+
           <Button 
             startIcon={
               hasUserLiked() ? (
@@ -888,6 +936,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
               textTransform: "none",
               borderRadius: "24px",
               px: 2,
+              fontSize: "1.3rem",
               '&:hover': {
                 bgcolor: "rgba(255, 64, 129, 0.1)"
               }
@@ -908,6 +957,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
               textTransform: "none",
               borderRadius: "24px",
               px: 2,
+               fontSize: "1.3rem",
               '&:hover': {
                 bgcolor: "rgba(91, 254, 99, 0.1)"
               }
@@ -928,6 +978,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
             textTransform: "none",
             borderRadius: "24px",
             px: 2,
+            fontSize: "1.3rem",
             '&:hover': {
               bgcolor: "rgba(187, 134, 252, 0.1)"
             }
@@ -935,6 +986,9 @@ const Post = ({ post, type, loadPosts, connections}) => {
         >
           {!isMobile && "Share"}
         </Button>
+
+
+
       </Box>
   
       {/* Comments Section */}
