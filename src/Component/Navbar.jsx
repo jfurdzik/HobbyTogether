@@ -11,7 +11,8 @@ import communityIcon from "./images/communityIcon.png"
 import aboutIcon from "./images/aboutIcon.png"
 import styleIcon from "./images/styleIcon.png"
 import updatesIcon from "./images/updatesIcon.png"
-const Navbar = ({ toggleModal, logout }) => {
+
+const Navbar = ({ logout }) => {
   const [isSidebarVisible, setSidebarVisible] = useState(true);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 1024);
   const userID = sessionStorage.getItem("user");
@@ -83,6 +84,9 @@ const Navbar = ({ toggleModal, logout }) => {
     else if (location === "/team"){
       setSelectedButton(() => "Team");
     }
+    else if (location === "/help"){
+      setSelectedButton(() => "Help");
+    }
     else if (location === "/settings"){
       setSelectedButton(() => "Profile");
     }
@@ -123,7 +127,7 @@ const Navbar = ({ toggleModal, logout }) => {
           {isSidebarVisible ? <FaChevronLeft /> : <FaChevronRight />}
         </button>
       )}
-
+      
       {/* Sidebar */}
 
       {sideBar && (
@@ -142,7 +146,7 @@ const Navbar = ({ toggleModal, logout }) => {
                   <div className={selectedButton === "Friends"? styles.selectedButton : styles.menuButton} onClick={() => {handleNav("/friends")}}>
                     <Link to="/friends"><img src={friendsIcon} alt="Friends" title="Friends" /></Link>
                   </div>
-
+              
                   <div className={selectedButton === "Profile"? styles.selectedButton : styles.menuButton} onClick={() => {handleNav("/settings")}}>
                     <Link to="/settings"><img src={picture} className={styles.profilePic} alt="Settings" title="Settings" /></Link>
                   </div>
@@ -177,8 +181,8 @@ const Navbar = ({ toggleModal, logout }) => {
             </div>
           </li>
           <li>
-            <div className={styles.menuButton} onClick={toggleModal}>
-              <img src={helpIcon} alt="Help" title="Help" /> Help
+            <div className={selectedButton === "Help"? styles.selectedButton : styles.menuButton} onClick={() => {handleNav("/help")}}>
+              <Link to="/help"><img src={helpIcon} alt="Help" title="Help" /></Link> Help
             </div>
           </li>
           <li>
