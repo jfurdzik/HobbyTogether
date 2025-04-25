@@ -1,0 +1,95 @@
+.page{
+    width: calc(100% - 250px);
+    position: absolute;
+    min-height: fit-content;
+    height: 100%;
+    left: 250px;
+    overflow-y: scroll;
+    top: 20vh;
+    padding-top: 25px;
+    background: linear-gradient(-60deg, #c5c0d0, #d7cdf3, #ffffff, #e3d9f1);
+    background-size: 400% 400%;
+    animation: moveGradient 10s linear infinite;
+}
+
+@keyframes moveGradient {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 50% 100%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+
+.header{
+    background: #4A4E69;
+    color: white;
+    display: flex;
+    position: fixed;
+    justify-content: center;
+    align-items: center;
+    font-size: 7.5vmin;
+    padding: 20px 0px;
+    width: calc(100% - 250px);
+    z-index: 999;
+    left: 250px;
+    top: 0;
+    height: 20vh;
+    box-shadow: 0px 2px 8px #181818;
+    text-shadow: 2px 2px 20px rgba(0, 0, 0, 0.9);
+}
+
+.profilePic{
+    max-width: 50%;
+    height: auto;
+    z-index: 10;
+    margin: 0;
+}
+.picName {
+    display: flex;
+    flex-direction: column;
+    gap: 0px;
+    align-items: center;
+}
+
+.name{
+    font-size: 6vmin;
+}
+
+.description{
+    width: 80%;
+    padding-bottom: 50px;
+}
+
+.profileContainer{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 80%;
+}
+
+@media (max-width: 1023px) {
+
+    .page{
+        width: 100%;
+        left: 0px;
+        top: 20vh;
+    }
+
+    .header{
+        width: 100%;
+        left: 0px;
+    }
+
+}
+
+@media (max-width: 425px) {
+    .profilePic{
+        max-width: 80%;
+    }
+
+}

@@ -12,33 +12,22 @@ import image1 from "./assets/image1.svg";
 import lock from "./assets/lock.svg";
 import more from "./assets/more.svg";
 import star from "./assets/star.svg";
-import "./style.css";
+import styles from "../profilePage.module.css";
 
 export const ProfilePageMirna = () => {
   return (
-    <div className="profile-page-ziang">
-      <div className="overlap-group-wrapper">
-        <div className="overlap-group">
-          <div className="content">
+  <div className={styles.page}>
+    <div className={styles.header}>Meet the Team</div>
 
-            <header className="header">
-              <img className="IMG" alt="Profile" src={IMG64311} />
-              <div className="text-column">
-                <div>
-                  <h2 className="text-wrapper">Mirna Ahmed</h2>
-                  <p className="supporting-text">
-                  Hi! I am Mirna, I am a computer science junior at UB. I love Art and drawing, which made me decide to go for software engineering to use code with art. I am currently an intern at Quattron Kids as front-end developer. I also love kickboxing, weightlifting, and jewelry making. I am currently the president of IBM Z club, and I am working on getting an internship at IBM soon. I am half Egyptian, half Turkish. I know 4 languages and yes I don’t know Turkish :), I know Arabic, French, English, and Korean.
-
-                  </p>
-                </div>
-              </div>
-            </header>
-          </div>
-
-          
-            
-        </div>
+    <div className={styles.profileContainer}>
+      <div className={styles.picName}>
+        <img className= {styles.profilePic} style = {{maxWidth: "50%"}} alt="Profile" src={IMG64311} />
+        <text className={styles.name}>Mirna Ahmed</text>
       </div>
+      <p className={styles.description}>
+        Hi! I am Mirna, I am a computer science junior at UB. I love Art and drawing, which made me decide to go for software engineering to use code with art. I am currently an intern at Quattron Kids as front-end developer. I also love kickboxing, weightlifting, and jewelry making. I am currently the president of IBM Z club, and I am working on getting an internship at IBM soon. I am half Egyptian, half Turkish. I know 4 languages and yes I don’t know Turkish :), I know Arabic, French, English, and Korean.
+      </p>
     </div>
+  </div>
   );
 };

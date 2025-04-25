@@ -107,12 +107,77 @@ const Post = ({ post, type, loadPosts, connections}) => {
     // Run once on mount to catch any late render mismatches
     handleResize();
 
+    loadFriends();
+
+    console.log("POSTS:", post);
+
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
 
   // User refs for friends
-  const friends = useRef([]);
+  const [friendID, setFriendID] = useState([]);
+  const uniqueFriends = [...new Map(friendID.map(friend => [friend.id, friend])).values()];
+
+  const loadFriends = () => {
+
+    const apiUrl = `${process.env.REACT_APP_API_PATH}/connections?anyUserID=${userID}`;
+
+    console.log("🔄 Fetching friends list from:", apiUrl);
+    console.log("🔑 Using token:", sessionStorage.getItem("token"));
+
+    fetch(apiUrl, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + sessionStorage.getItem("token"),
+      },
+    })
+        .then((res) => {
+          console.log("📡 Response status:", res.status);
+          if (res.status === 401) {
+            console.error("❌ Unauthorized (401).");
+            return;
+          }
+          if (!res.ok) {
+            throw new Error(`HTTP error! Status: ${res.status}`);
+          }
+          return res.json();
+        })
+        .then(
+            (result) => {
+              console.log("✅ Friends list fetched successfully:", result);
+              setIsLoaded(true);
+              let connect = result[0];
+              for (let i = 0; i < connect.length; i++){
+                let element = connect[i];
+                if((element.attributes.status === "active") && (element.attributes.type === "friend")){
+                  if(!(element.fromUserID.toString() === userID)){
+                    //console.log(element.fromUserID.toString())
+                    //console.log(element)
+                    if (!friendID.some(friend => friend.id === element.fromUserID.toString())) {
+                      setFriendID(prev => [...prev, element.fromUser]);
+                    }
+                    console.log("Added")
+                  }
+                  else{
+                    //console.log(element.toUserID.toString())
+                    //console.log(element)
+                    if (!friendID.some(friend => friend.id === element.toUserID.toString())) {
+                      setFriendID(prev => [...prev, element.toUser]);
+                    }
+                    console.log("Added")
+                  }
+                }
+              }
+            },
+            (error) => {
+              console.error("❌ Error fetching friends list:", error);
+              setIsLoaded(true);
+              alert("Error fetching friends list! Check console for details.");
+            }
+        );
+  };
   
   // Get user ID and token
   const token = sessionStorage.getItem("token");
@@ -340,6 +405,8 @@ const Post = ({ post, type, loadPosts, connections}) => {
       loadComments();
     }
   }, [showModal]);
+
+  const [showUpdateMessage, setShowUpdateMessage] = useState(false);
   
   const handleShare = (toUserID, link) => {
     const currentUserID = sessionStorage.getItem("user");
@@ -348,11 +415,14 @@ const Post = ({ post, type, loadPosts, connections}) => {
     const payload = {
       fromUserID: parseInt(currentUserID),
       toUserID: parseInt(toUserID),
-      message: link,
+      message: "Post by: @" + post.author?.attributes?.username + " => " + link,
     };
 
     if (typeof socket !== 'undefined') {
       socket.emit("/chat/send", payload);
+      setShowUpdateMessage(true);
+      setTimeout(() => setShowUpdateMessage(false), 3000);
+      return;
     } else {
       console.error("Socket not available for sharing");
     }
@@ -519,28 +589,36 @@ const Post = ({ post, type, loadPosts, connections}) => {
   // NEW IMPROVED UI RETURN
   return (
     <Card 
-      className={`${type} postbody`} 
-      elevation={0}
-      sx={{
-        position: "relative",
-        marginBottom: "28px",
-        maxWidth: "1500px",
-        width: isSmall ? "100%" : "75%",
-        borderRadius: "36px",
-        background: "linear-gradient(145deg, #323454, #242638)",
-        boxShadow: "0 12px 30px rgba(0,0,0,0.25)",
-        overflow: "hidden",
-        transition: "all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1)",
-        border: "1px solid rgba(187, 134, 252, 0.15)",
-        backdropFilter: "blur(8px)",
-        transform: "translateY(0)",
-        '&:hover': {
-          transform: "translateY(-6px)",
-          boxShadow: "0 15px 35px rgba(187, 134, 252, 0.2)",
-          borderColor: "rgba(187, 134, 252, 0.3)"
-        }
-      }}
-    >
+  className={`${type} postbody`} 
+  elevation={0}
+  sx={{
+    position: "relative",
+    marginBottom: type === "commentlist" ? "16px" : "28px", // Smaller margin for comments
+    maxWidth: type === "commentlist" ? "100%" : "1500px",
+    width: type === "commentlist" ? "100%" : (isSmall ? "100%" : "85%"),
+    minWidth: type === "commentlist" ? "auto" : "initial",
+    borderRadius: type === "commentlist" ? "16px" : "36px", // Smaller radius for comments
+    background: type === "commentlist" 
+      ? "linear-gradient(145deg, #2d304d, #242638)" // Slightly darker for comments
+      : "linear-gradient(145deg, #323454, #242638)",
+    boxShadow: type === "commentlist" 
+      ? "0 8px 16px rgba(0,0,0,0.2)" // Smaller shadow for comments
+      : "0 12px 30px rgba(0,0,0,0.25)",
+    overflow: "visible",
+    transition: "all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1)",
+    border: "1px solid rgba(187, 134, 252, 0.15)",
+    backdropFilter: "blur(8px)",
+    transform: "translateY(0)",
+    '&:hover': {
+      transform: type === "commentlist" ? "translateY(-3px)" : "translateY(-6px)", // Smaller hover effect for comments
+      boxShadow: type === "commentlist"
+        ? "0 10px 20px rgba(187, 134, 252, 0.15)"
+        : "0 15px 35px rgba(187, 134, 252, 0.2)",
+      borderColor: "rgba(187, 134, 252, 0.3)"
+    }
+  }}
+>
+
       {/* Floating accent shape */}
       <Box sx={{
         position: "absolute",
@@ -706,6 +784,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
       <Typography variant="body2">Delete Post</Typography>
     </MenuItem>
   )}
+        {/*
   {!isCurrentUserAuthor && sessionStorage.getItem("user") && (
     <MenuItem 
       onClick={() => {
@@ -726,7 +805,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
       </ListItemIcon>
       <Typography variant="body2">Block User</Typography>
     </MenuItem>
-  )}
+  )}*/}
   <MenuItem 
     onClick={handleClickBlock}
     sx={{
@@ -895,140 +974,177 @@ const Post = ({ post, type, loadPosts, connections}) => {
   
       {/* Post Actions - Redesigned */}
       <Box sx={{ 
-        px: 3,
-        py: 1.5,
-        borderTop: "1px solid rgba(255,255,255,0.08)",
-        display: "flex",
-        justifyContent: "space-between",
-        position: "relative",
-        zIndex: 1
-      }}>
-        <Box sx={{ display: "flex", gap: 1 }}>
-        <Button
-  startIcon={
-    <PushPinIcon sx={{ color: isPinned ? "#ffe066" : "rgba(255,255,255,0.6)" }} />
-  }
-  onClick={togglePin}
-  sx={{
-    color: isPinned ? "#ffe066" : "rgba(255,255,255,0.7)",
-    textTransform: "none",
-    borderRadius: "24px",
-    px: 2,
-    '&:hover': {
-      bgcolor: "rgba(255, 224, 102, 0.1)"
-    }
-  }}
->
-  {isPinned ? "Pinned" : "Pin"}
-</Button>
+  px: 3,
+  py: 1.5,
+  borderTop: "1px solid rgba(255,255,255,0.08)",
+  display: "flex",
+  flexDirection: type === "commentlist" ? "column" : "row", // Stack vertically for comments
+  gap: type === "commentlist" ? 1 : 0, // Add gap for stacked layout
+  justifyContent: "space-between",
+  position: "relative",
+  zIndex: 1
+}}>
+  {/* First row of buttons */}
+  <Box sx={{ 
+    display: "flex", 
+    flexWrap: "wrap", // Allow wrapping on small screens
+    gap: 1,
+    width: "100%",
+    justifyContent: type === "commentlist" ? "flex-start" : "flex-start" 
+  }}>
+    {/* Pin button - hide for nested comments */}
+    {type !== "commentlist" && (
+      <Button
+        startIcon={
+          <PushPinIcon sx={{ 
+            color: isPinned ? "#ffe066" : "rgba(255,255,255,0.6)",
+            fontSize: type === "commentlist" ? "1.2rem" : "1.4rem" // Smaller for comments
+          }} />
+        }
+        onClick={togglePin}
+        sx={{
+          color: isPinned ? "#ffe066" : "rgba(255,255,255,0.7)",
+          textTransform: "none",
+          borderRadius: "24px",
+          padding: type === "commentlist" ? "4px 8px" : "6px 12px", // Smaller padding for comments
+          minWidth: type === "commentlist" ? "auto" : "64px", // Smaller width for comments
+          '&:hover': {
+            bgcolor: "rgba(255, 224, 102, 0.1)"
+          }
+        }}
+      >
+        {(type !== "commentlist" && !isMobile) ? (isPinned ? "Pinned" : "Pin") : ""}
+      </Button>
+    )}
 
-          <Button 
-            startIcon={
-              hasUserLiked() ? (
-                <FavoriteIcon sx={{ color: "#ff4081" }} />
-              ) : (
-                <FavoriteBorderIcon sx={{ color: "rgba(255,255,255,0.6)" }} />
-              )
-            }
-            onClick={() => tagPost("like", post.id)}
-            sx={{
-              color: hasUserLiked() ? "#ff4081" : "rgba(255,255,255,0.7)",
-              textTransform: "none",
-              borderRadius: "24px",
-              px: 2,
-              fontSize: "1.3rem",
-              '&:hover': {
-                bgcolor: "rgba(255, 64, 129, 0.1)"
-              }
-            }}
-          >
-            {post.reactions.length} {!isMobile && `${post.reactions.length === 1 ? "Like" : "Likes"}`}
-          </Button>
-          
-          <Button 
-            startIcon={
-              <CommentIcon sx={{ 
-                color: showModal ? "#5BFE63" : "rgba(255,255,255,0.6)" 
-              }} />
-            }
-            onClick={() => setShowModal(!showModal)}
-            sx={{
-              color: showModal ? "#5BFE63" : "rgba(255,255,255,0.7)",
-              textTransform: "none",
-              borderRadius: "24px",
-              px: 2,
-               fontSize: "1.3rem",
-              '&:hover': {
-                bgcolor: "rgba(91, 254, 99, 0.1)"
-              }
-            }}
-          >
-            {comments} {!isMobile && `${comments === 1 ? "Comment" : "Comments"}`}
-          </Button>
-        </Box>
-        
-        <Button 
-          startIcon={<ShareIcon sx={{ color: "rgba(255,255,255,0.6)" }} />}
-          onClick={() => {
-            setShareModalVis(true);
-            // Call loadFriends if you have that function
-          }}
-          sx={{
-            color: "rgba(255,255,255,0.7)",
-            textTransform: "none",
-            borderRadius: "24px",
-            px: 2,
-            fontSize: "1.3rem",
-            '&:hover': {
-              bgcolor: "rgba(187, 134, 252, 0.1)"
-            }
-          }}
-        >
-          {!isMobile && "Share"}
-        </Button>
-
-
-
-      </Box>
+    <Button 
+      startIcon={
+        hasUserLiked() ? (
+          <FavoriteIcon sx={{ 
+            color: "#ff4081",
+            fontSize: type === "commentlist" ? "1.2rem" : "1.4rem" // Smaller for comments
+          }} />
+        ) : (
+          <FavoriteBorderIcon sx={{ 
+            color: "rgba(255,255,255,0.6)",
+            fontSize: type === "commentlist" ? "1.2rem" : "1.4rem" // Smaller for comments
+          }} />
+        )
+      }
+      onClick={() => tagPost("like", post.id)}
+      sx={{
+        color: hasUserLiked() ? "#ff4081" : "rgba(255,255,255,0.7)",
+        textTransform: "none",
+        borderRadius: "24px",
+        padding: type === "commentlist" ? "4px 8px" : "6px 12px", // Smaller padding for comments
+        minWidth: type === "commentlist" ? "auto" : "64px", // Smaller width for comments
+        fontSize: type === "commentlist" ? "0.9rem" : "1.3rem", // Smaller font for comments
+        '&:hover': {
+          bgcolor: "rgba(255, 64, 129, 0.1)"
+        }
+      }}
+    >
+      {post.reactions.length} {(!isMobile && type !== "commentlist") ? `${post.reactions.length === 1 ? "Like" : "Likes"}` : ""}
+    </Button>
+    
+    <Button 
+      startIcon={
+        <CommentIcon sx={{ 
+          color: showModal ? "#5BFE63" : "rgba(255,255,255,0.6)",
+          fontSize: type === "commentlist" ? "1.2rem" : "1.4rem" // Smaller for comments
+        }} />
+      }
+      onClick={() => setShowModal(!showModal)}
+      sx={{
+        color: showModal ? "#5BFE63" : "rgba(255,255,255,0.7)",
+        textTransform: "none",
+        borderRadius: "24px",
+        padding: type === "commentlist" ? "4px 8px" : "6px 12px", // Smaller padding for comments
+        minWidth: type === "commentlist" ? "auto" : "64px", // Smaller width for comments
+        fontSize: type === "commentlist" ? "0.9rem" : "1.3rem", // Smaller font for comments
+        '&:hover': {
+          bgcolor: "rgba(91, 254, 99, 0.1)"
+        }
+      }}
+    >
+      {comments} {(!isMobile && type !== "commentlist") ? `${comments === 1 ? "Comment" : "Comments"}` : ""}
+    </Button>
+  
+    <Button 
+      startIcon={
+        <ShareIcon sx={{ 
+          color: "rgba(255,255,255,0.6)",
+          fontSize: type === "commentlist" ? "1.2rem" : "1.4rem" // Smaller for comments
+        }} />
+      }
+      onClick={() => {
+        setShareModalVis(true);
+        // Call loadFriends if you have that function
+      }}
+      sx={{
+        color: "rgba(255,255,255,0.7)",
+        textTransform: "none",
+        borderRadius: "24px",
+        padding: type === "commentlist" ? "4px 8px" : "6px 12px", // Smaller padding for comments
+        minWidth: type === "commentlist" ? "auto" : "64px", // Smaller width for comments
+        fontSize: type === "commentlist" ? "0.9rem" : "1.3rem", // Smaller font for comments
+        marginLeft: type === "commentlist" ? 0 : "auto", // Push to right for main posts
+        '&:hover': {
+          bgcolor: "rgba(187, 134, 252, 0.1)"
+        }
+      }}
+    >
+      {(!isMobile && type !== "commentlist") ? "Share" : ""}
+    </Button>
+  </Box>
+</Box>
   
       {/* Comments Section */}
-      <Collapse in={showModal} timeout="auto" unmountOnExit>
-        <Box sx={{ 
-          p: 3,
-          bgcolor: "rgba(0,0,0,0.15)",
-          borderTop: "1px solid rgba(255,255,255,0.05)"
-        }}>
+      <Collapse sx={{ width: "100%" }} in={showModal} timeout="auto" unmountOnExit>
+  <Box sx={{ 
+    p: 3,
+    bgcolor: "rgba(0,0,0,0.15)",
+    borderTop: "1px solid rgba(255,255,255,0.05)",
+    width: "100%",
+    maxWidth: "100%",
+    overflowX: "visible" // Ensure horizontal overflow is visible
+  }}>
           <CommentForm
             parent={post.id}
             loadPosts={loadPosts}
             loadComments={loadComments}
           />
           
-          <Box sx={{ mt: 3 }}>
-            {postComments && postComments.length > 0 ? (
-              postComments.map((comment) => (
-                <Post
-                  key={comment.id}
-                  post={comment}
-                  type="commentlist"
-                  loadPosts={loadComments}
-                  connections={connections}
-                />
-              ))
-            ) : (
-              <Typography 
-                variant="body2" 
-                align="center" 
-                sx={{ 
-                  color: "rgba(190, 59, 59, 0.5)", 
-                  p: 3,
-                  fontStyle: "italic"
-                }}
-              >
-                No comments yet. Be the first to comment!
-              </Typography>
-            )}
-          </Box>
+          <Box sx={{ 
+  mt: 3, 
+  width: "100%",
+  position: "relative",
+  overflowX: "visible" // Ensure child elements can overflow
+}}>
+  {postComments && postComments.length > 0 ? (
+    postComments.map((comment) => (
+      <Post
+        key={comment.id}
+        post={comment}
+        type="commentlist"
+        loadPosts={loadComments}
+        connections={connections}
+      />
+    ))
+  ) : (
+    <Typography 
+      variant="body2" 
+      align="center" 
+      sx={{ 
+        color: "rgba(190, 59, 59, 0.5)", 
+        p: 3,
+        fontStyle: "italic"
+      }}
+    >
+      No comments yet. Be the first to comment!
+    </Typography>
+  )}
+</Box>
         </Box>
       </Collapse>
   
@@ -1084,7 +1200,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
                 gap: 1.5,
                 p: 1 
               }}>
-                {friends.current.map((friend, index) => (
+                {uniqueFriends.map((friend, index) => (
                   <Button
                     key={friend.attributes?.username || index}
                     variant="outlined"
@@ -1095,7 +1211,7 @@ const Post = ({ post, type, loadPosts, connections}) => {
                         sx={{ width: 32, height: 32 }}
                       />
                     }
-                    onClick={() => handleShare(friend.id, window.location.href)}
+                    onClick={() => handleShare(friend.id, "https://webdev.cse.buffalo.edu/hci/teams/altf4/topic/" + post.attributes?.topic)}
                     sx={{
                       color: "#e0e0e0",
                       borderColor: "rgba(187, 134, 252, 0.3)",
@@ -1117,8 +1233,24 @@ const Post = ({ post, type, loadPosts, connections}) => {
                     </Box>
                   </Button>
                 ))}
+
+                {showUpdateMessage && (
+                    <div style={{
+                      backgroundColor: "#28A745",
+                      display: "inline-block",
+                      padding: "1vmin",
+                      paddingTop: "0.5vmin",
+                      paddingBottom: "0.5vmin",
+                      borderRadius: "10px",
+                      fontFamily: "Fira Code, serif",
+                      boxShadow: "2px 2px 2px dimgrey",
+                      margin: "0 auto",
+                    }}>
+                      <p style={{color: "#ffffff", margin: 0, fontSize: "3vmin"}}>Sent!</p>
+                    </div>
+                )}
                 
-                {friends.current.length === 0 && (
+                {uniqueFriends.length === 0 && (
                   <Typography 
                     variant="body2" 
                     align="center" 

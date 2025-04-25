@@ -164,4 +164,106 @@
   background-color: #dc3545; /* Red */
 }
 
+.gridContainer {
+  margin: 0;
+  width: 100%;
+  justify-content: center;
+  overflow-y: scroll;
+}
+
+.gridItem {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+.button {
+  border-radius: 50%;
+  background-size: cover;
+  background-position: center;
+  background-color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.2);
+  transition: opacity 0.3s ease;
+}
+
+.button:hover {
+  background-color: rgba(0, 0, 0, 0.3);
+}
+
+.label {
+  text-align: center;
+}
+
+.outerGrid{
+  display: grid;
+  margin: 0;
+  width: 100%;
+  justify-content: center;
+  padding: 5px;
+  overflow-y: scroll;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.gridItem {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+.mobilePadding {
+  padding: 5px;
+}
+
+.desktopPadding {
+  padding: 8px;
+}
+
+.gridButton {
+  border-radius: 50%;
+  background-size: cover;
+  background-position: center;
+  background-color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: opacity 0.3s ease;
+}
+
+.gridButton:hover{
+  background-color: rgba(0, 0, 0, 0.3);
+}
+
+.buttonBox{
+  position: relative;
+  bottom: auto;
+  justify-content: space-between;
+  width: 90%;
+  display: flex;
+}
+
+.header{
+  background: #4A4E69;
+  color: white;
+  display: flex;
+  position: fixed;
+  justify-content: center;
+  align-items: center;
+  font-size: 7.5vmin;
+  padding: 20px 0px;
+  width: calc(100% - 250px);
+  z-index: 999;
+  left: 250px;
+  height: 20vh;
+  top: 0;
+  box-shadow: 0px 2px 8px #181818;
+  text-shadow: 2px 2px 20px rgba(0, 0, 0, 0.9);
+}
+
+
+
 

@@ -4,7 +4,7 @@ import { Box, Grid, Button, Typography, Fade, useMediaQuery, useTheme, CircularP
 import CheckIcon from "@mui/icons-material/Check";
 import ShuffleIcon from "@mui/icons-material/Shuffle";
 import ClearAllIcon from "@mui/icons-material/ClearAll";
-import styles from "./styleguide.module.css";
+import styles from "./explore.module.css";
 import volleyIcon from "./images/volleyball.png";
 import basketIcon from "./images/basketball.png";
 import musicIcon from "./images/music.png";
@@ -328,13 +328,13 @@ export const Explore = () => {
   ];
 
   return (
-    <Box
-      sx={{
-        position: "relative",
+    <div
+      style={{
+        position: "absolute",
         backgroundColor: "white",
         height: isMobile ? "100%" : "100%",
-        width: isMobile ? "100%" : "92%",
-        left: isMobile ? 0 : "120px",
+        width: isMobile ? "100%" : "calc(100% - 250px)",
+        left: isMobile ? 0 : "250px",
         alignItems: "center",
         justifyContent: "center",
         display: "flex",
@@ -342,11 +342,12 @@ export const Explore = () => {
         padding: isMobile ? "0" : 0,
       }}
     >
-      <Box
-        sx={{
+      <div className = {styles.header} style = {{left: isMobile ? "0" : "250px", width: isMobile ? "100%" : "calc(100% -250px)"}}>Explore Hobbies</div>
+      <div
+        style ={{
           position: "absolute",
           backgroundColor: "#f5f5f5",
-          height: isMobile ? "80%" : "85vh",
+          height: isMobile ? "62.5%" : "75vh",
           width: isMobile ? "100%" : "80%",
           margin: isMobile ? "20px" : "20px",
           boxShadow: isMobile ? "none" : "4px 4px 4px #d4d4d4",
@@ -355,34 +356,26 @@ export const Explore = () => {
           flexDirection: "column",
           justifyContent: "flex-start",
           alignItems: "center",
-          top: isMobile ? "0" : "20px",
+          top: isMobile ? "18vh" : "22vh",
           paddingBottom: isMobile ? "20px" : "20px",
           overflowY: "auto"
         }}
       >
-        <h1 style={{ 
-          fontSize: isMobile ? "4vmin" : "7vmin",
-          marginTop: isMobile ? "10px" : "30px",
-          marginBottom: isMobile ? "5px" : "20px",
-          textAlign: "center" 
-        }}>
-          Explore Hobbies
-        </h1>
 
         {loading && (
-          <Box sx={{ 
+          <div style={{
             display: 'flex', 
             justifyContent: 'center', 
             alignItems: 'center',
             height: '200px'
           }}>
-            <CircularProgress />
-          </Box>
+
+          </div>
         )}
 
         {!loading && (
-          <Box
-            sx={{
+          <div
+            style={{
               backgroundColor: "#dfdede",
               maxHeight: isMobile ? "auto" : "80%",
               width: "95%",
@@ -396,89 +389,60 @@ export const Explore = () => {
               overflowY: isMobile ? "auto" : "scroll",
             }}
           >
-            <Grid
-              container
-              spacing={isMobile ? 1 : 3.5}
-              sx={{
-                margin: 0,
-                width: "100%",
-                justifyContent: "center",
-                padding: isMobile ? "5px" : 0,
-                overflowY: "scroll"
-              }}
-            >
+            <div className = {styles.outerGrid}>
               {allCommunityData.map((community, index) => (
-                <Grid
-                  item
-                  xs={4}
-                  key={community.id || `community-${index}`}
-                  sx={{
-                    display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    flexDirection: "column",
-                    padding: isMobile ? "5px" : "8px",
-                  }}
-                >
-                  <Button
+                  <div
+                      key={community.id || `community-${index}`}
+                      className={`${styles.gridItem} ${isMobile ? styles.mobilePadding : styles.desktopPadding}`}
+                  >
+
+                  <button
                     onClick={() => handleButtonClick(index)}
-                    sx={{
+                    style={{
                       width: isMobile ? "60px" : "100px",
                       height: isMobile ? "60px" : "100px",
-                      borderRadius: "50%",
                       backgroundImage: `url(${community.imageUrl})`,
                       backgroundSize: "cover",
                       backgroundPosition: "center",
-                      backgroundColor: "white",
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "center",
-                      boxShadow: 3,
+                      backgroundRepeat: "no-repeat",
+                      border: "none",
+                      borderRadius: "50%",
                       opacity: clickedButtons[index] ? 0.5 : 1,
                       transition: "opacity 0.3s ease",
-                      "&:hover": {
-                        backgroundColor: "rgba(0, 0, 0, 0.3)",
-                      },
+                      cursor: "pointer",
                     }}
                   >
                     {clickedButtons[index] && (
-                      <CheckIcon sx={{ color: "white", fontSize: isMobile ? "20px" : "30px" }} />
+                        <text style = {{fontSize: "5vmin"}}> + </text>
                     )}
-                  </Button>
-                  <Typography 
-                    variant="caption" 
-                    sx={{ 
-                      marginTop: isMobile ? 0.5 : 1, 
+                  </button>
+                  <text
+                    variant="caption"
+                    style={{
+                      marginTop: isMobile ? 0.5 : 1,
                       fontSize: isMobile ? "8px" : "12px",
                       textAlign: "center"
                     }}
                   >
                     {community.name}
-                  </Typography>
-                </Grid>
+                  </text>
+                </div>
               ))}
-            </Grid>
-          </Box>
+            </div>
+          </div>
         )}
 
         {!loading && (
             <>
-            <Box
-              sx={{
-                display: "flex",
-                flexDirection: isMobile ? "column" : "row",
-                justifyContent: "space-between",
-                width: "90%",
+            <div className = {styles.buttonBox} style={{
+                flexDirection: "row",
                 position: isMobile ? "relative" : "relative",
                 bottom: isMobile ? "auto" : "auto",
-                marginTop: isMobile ? "20px" : "",
               }}
             >
-              <Button
+              <button
                 onClick={handleClearAll}
-                startIcon={<ClearAllIcon />}
-                variant="contained"
-                sx={{
+                style={{
                   backgroundColor: "#E15D5D",
                   color: "white",
                   padding: "8px 16px",
@@ -490,38 +454,39 @@ export const Explore = () => {
                 }}
                 disabled={saving}
               >
-                Clear All
-              </Button>
+                - Clear All
+              </button>
 
-              <Button
+              <button
                 onClick={handleRandomSelection}
-                startIcon={<ShuffleIcon />}
-                variant="contained"
-                sx={{
+                style={{
                   backgroundColor: "#5D93E1",
                   color: "white",
                   padding: "8px 16px",
                   fontSize: isMobile ? "14px" : "16px",
+                  marginBottom: isMobile ? "10px" : 0,
                   "&:hover": {
                     backgroundColor: "#4A75B3",
                   }
                 }}
                 disabled={saving}
               >
-                Add Random Hobby
-              </Button>
-            </Box>
+                + Add Random Hobby
+              </button>
+            </div>
 
-            <Button
+
+            <button
               id="goodButton"
-              variant="contained"
               onClick={handleNextClick}
               disabled={saving}
-              sx={{
+              style={{
                 position: isMobile ? "relative" : "relative",
                 boxSizing: "border-box",
+                fontSize: "4vmin",
                 bottom: isMobile ? "auto" : "",
                 marginTop: isMobile ? "20px" : "30px",
+                marginBottom: isMobile ? "20px" : "30px",
                 backgroundColor: "#4CAF50",
                 padding: isMobile ? "12px 20px" : "15px 30px",
                 borderRadius: "20px",
@@ -532,54 +497,42 @@ export const Explore = () => {
               }}
             >
               {saving ? "Saving..." : (loggedIn ? "Next" : "Log In to Explore!")}
-            </Button>
+            </button>
+
+              {showUpdateMessage && (
+                  <div style={{
+                    backgroundColor: "#DC3545",
+                    display: "inline-block",
+                    padding: "1vmin",
+                    paddingTop: "0.5vmin",
+                    paddingBottom: "0.5vmin",
+                    borderRadius: "10px",
+                    fontFamily: "Fira Code, serif",
+                    boxShadow: "2px 2px 2px dimgrey",
+                    margin: "0 auto",
+                  }}>
+                    <p style={{color: "#ffffff", margin: 0, fontSize: "3vmin"}}>Please choose at least ONE hobby!</p>
+                  </div>
+              )}
+
+              {showAllSelectedMessage && (
+                  <div style={{
+                    backgroundColor: "#FFC107",
+                    display: "inline-block",
+                    padding: "1vmin",
+                    paddingTop: "0.5vmin",
+                    paddingBottom: "0.5vmin",
+                    borderRadius: "10px",
+                    fontFamily: "Fira Code, serif",
+                    boxShadow: "2px 2px 2px dimgrey",
+                    margin: "0 auto",
+                  }}>
+                    <p style={{color: "#000000", margin: 0, fontSize: "3vmin"}}>All hobbies are already selected!</p>
+                  </div>
+              )}
           </>
         )}
-
-        <Box
-          sx={{
-            position: isMobile ? "fixed" : "absolute",
-            bottom: isMobile ? "20px" : "8vh",
-            left: 0,
-            right: 0,
-            display: "flex",
-            justifyContent: "center",
-            zIndex: 1000
-          }}
-        >
-          <Fade in={showUpdateMessage} timeout={500}>
-            <Box sx={{
-              backgroundColor: "#DC3545",
-              display: "inline-block",
-              padding: "1vmin",
-              paddingTop: "0.5vmin",
-              paddingBottom: "0.5vmin",
-              borderRadius: "10px",
-              fontFamily: "Fira Code, serif",
-              boxShadow: "2px 2px 2px dimgrey",
-              margin: "0 auto",
-            }}>
-              <p style={{color: "#ffffff", margin: 0}}>Please choose at least ONE hobby!</p>
-            </Box>
-          </Fade>
-
-          <Fade in={showAllSelectedMessage} timeout={500}>
-            <Box sx={{
-              backgroundColor: "#FFC107",
-              display: "inline-block",
-              padding: "1vmin",
-              paddingTop: "0.5vmin",
-              paddingBottom: "0.5vmin",
-              borderRadius: "10px",
-              fontFamily: "Fira Code, serif",
-              boxShadow: "2px 2px 2px dimgrey",
-              margin: "0 auto",
-            }}>
-              <p style={{color: "#000000", margin: 0}}>All hobbies are already selected!</p>
-            </Box>
-          </Fade>
-        </Box>
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 };

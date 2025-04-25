@@ -25,6 +25,15 @@ const Friends = () => {
     loadFriends();
   }, [navigate]); // 🔥 Removed `userToken` to prevent infinite loop
 
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      loadFriends(); // 🔁 refresh friend list every 5s
+    }, 1000);
+  
+    return () => clearInterval(interval); // clean up
+  }, []);
+  
   // ✅ Fetch Friends List
   const loadFriends = () => {
     if (!userToken || !userID) {

@@ -60,7 +60,7 @@ const Messaging = () => {
       .then((res) => res.json())
       .then((data) => {
         setOtherUserData(data);
-        setToUsername(() => data.attributes.username)
+        setToUsername(() => data.attributes?.username)
         console.log(data)
       })
       .catch((err) => {

@@ -385,7 +385,6 @@ export const CreateCommunity = () => {
   return (
     <Box
       sx={{
-        backgroundColor: "#D0C6DB",
         minHeight: "100vh",
         width: "100%",
         display: "flex",
@@ -393,8 +392,20 @@ export const CreateCommunity = () => {
         alignItems: "center",
         padding: isMobile ? "10px" : "20px",
         paddingBottom: isMobile ? "70px" : "0",
-        transition: "none",
-        animation: "none"
+        background: "linear-gradient(-60deg, #c5c0d0, #d7cdf3, #ffffff, #e3d9f1)",
+        backgroundSize: "400% 400%",
+        animation: "moveGradient 15s linear infinite",
+        "@keyframes moveGradient": {
+          "0%": {
+            backgroundPosition: "0% 50%"
+          },
+          "50%": {
+            backgroundPosition: "100% 50%"
+          },
+          "100%": {
+            backgroundPosition: "0% 50%"
+          }
+        }
       }}
     >
       <Box
@@ -591,7 +602,6 @@ export const CreateCommunity = () => {
             }}
             disabled={loading}
           />
-          
           <TextField
             label="Community Description"
             variant="outlined"
@@ -600,8 +610,9 @@ export const CreateCommunity = () => {
             rows={4}
             value={communityDescription}
             onChange={(e) => setCommunityDescription(e.target.value)}
-            placeholder="Add a description for your community... (optional)"
-            sx={{ 
+            placeholder="Add a description for your community"
+            helperText=""
+            sx={{
               marginBottom: "10px",
               "& .MuiOutlinedInput-root": {
                 color: "#e0e0e0",
@@ -610,8 +621,19 @@ export const CreateCommunity = () => {
                 "&:hover .MuiOutlinedInput-notchedOutline": {
                   borderColor: "rgba(187, 134, 252, 0.5)"
                 },
+                "&.Mui-focused": {
+                  backgroundColor: "rgba(255, 255, 255, 0.05)"
+                },
                 "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
                   borderColor: "#bb86fc"
+                },
+                "& textarea": {
+                  backgroundColor: "transparent",
+                  color: "#e0e0e0",
+                  "::placeholder": {
+                    color: "#ffffff",
+                    opacity: 1 // ensures it's fully white, not faded
+                  }
                 }
               },
               "& .MuiInputLabel-root": {
@@ -619,6 +641,9 @@ export const CreateCommunity = () => {
               },
               "& .MuiInputLabel-root.Mui-focused": {
                 color: "#bb86fc"
+              },
+              "& .MuiFormHelperText-root": {
+                color: "#ff4081"
               }
             }}
             disabled={loading}
