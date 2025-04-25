@@ -1084,7 +1084,7 @@ const [privacy, setPrivacy] = useState("Public");
     const [image, setImage] = useState(null);
     const [imageURL, setImageURL] = useState("");
     const [tags, setTags] = useState([]);
-    const [privacy, setPrivacy] = useState("Public"); //state to track dropdown selection
+    //const [privacy, setPrivacy] = useState("Public"); //state to track dropdown selection
     const [errorMessage, setErrorMessage] = useState(false);
 
     const showPopup = () => {
@@ -1162,7 +1162,7 @@ const [privacy, setPrivacy] = useState("Public");
     };
 
 
-    const [privacy, setPrivacy] = useState("Public"); //state to track dropdwon selection
+    //const [privacy, setPrivacy] = useState("Public"); //state to track dropdwon selection
 
     const [inlineVisible, setInlineVisible] = useState(false); //state to track image inline info
 
