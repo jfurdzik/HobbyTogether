@@ -12,20 +12,8 @@
   padding-top: 0;
   background: linear-gradient(-60deg, #c5c0d0, #d7cdf3, #ffffff, #e3d9f1);
   background-size: 400% 400%;
-  animation: moveGradient 10s linear infinite;
 }
 
-@keyframes moveGradient {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 50% 100%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
 
 @media (min-width: 1445px) {
 
