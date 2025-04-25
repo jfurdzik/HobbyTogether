@@ -25,6 +25,7 @@ import guidestyles from "./styleguide.module.css";
 export const ProfileTeams = () => {
   return (
       <ul>
+        <div className="top-row">
           <li className="pm admin">
               <Link to="/mirna_ahmed">
                   <img
@@ -56,8 +57,11 @@ export const ProfileTeams = () => {
                       title="Team"
                   />
               </Link>
-              Jennifer
+              Jen
           </li>
+          </div>
+
+          <div className="bottom-row">
           <li className="pm admin">
               <Link to="/ziang_chen">
                   <img
@@ -80,6 +84,7 @@ export const ProfileTeams = () => {
               </Link>
               Eric
           </li>
+          </div>
       </ul>
   );
 };

@@ -37,6 +37,7 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { socket } from "../App";
 import CloseIcon from '@mui/icons-material/Close';
 import DropdownButton from "./DropdownButton";
+import infoIcon from "../assets/info.png";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import InsertPhotoIcon from "@mui/icons-material/InsertPhoto";
@@ -1083,7 +1084,7 @@ const [privacy, setPrivacy] = useState("Public");
     const [image, setImage] = useState(null);
     const [imageURL, setImageURL] = useState("");
     const [tags, setTags] = useState([]);
-    const [privacy, setPrivacy] = useState("Public"); //state to track dropdown selection
+    //const [privacy, setPrivacy] = useState("Public"); //state to track dropdown selection
     const [errorMessage, setErrorMessage] = useState(false);
 
     const showPopup = () => {
@@ -1159,6 +1160,12 @@ const [privacy, setPrivacy] = useState("Public");
           }
         );
     };
+
+
+    //const [privacy, setPrivacy] = useState("Public"); //state to track dropdwon selection
+
+    const [inlineVisible, setInlineVisible] = useState(false); //state to track image inline info
+
     
     // Updated modern UI for the post form
     return (
@@ -1261,9 +1268,25 @@ const [privacy, setPrivacy] = useState("Public");
                   Select Image
                 </Button>
               </label>
+              
             </Box>
           </Box>
-    
+
+          <div onMouseEnter={() => setInlineVisible(true)}
+               onMouseLeave={() => setInlineVisible(false)}
+               style={{ position: 'relative' }}>
+          {inlineVisible && (
+              <div className={styles.popup}>
+                   The following image types are supported: png, jpg, jpeg.
+              </div>)}
+          <button
+                style={{backgroundColor: "transparent", height: "4vh", width: "2vw"}}
+                className={styles.popupTrigger}
+                >
+                <img style={{height: "4vh", width: "2vw"}} src={infoIcon}/>
+          </button>
+          </div>
+
           <Fade in={errorMessage} timeout={500}>
             <Box sx={{
               backgroundColor: "#cf6679",
