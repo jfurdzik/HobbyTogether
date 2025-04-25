@@ -337,7 +337,43 @@ export const TopicPage = () => {
     }
   }, [isLoggedIn, userID, formattedTopicName, communityData, token]);
   
-
+  useEffect(() => {
+    const fetchUserProfile = async () => {
+      if (token && userID) {
+        try {
+          const response = await fetch(
+            `${process.env.REACT_APP_API_PATH}/users/${userID}`,
+            {
+              method: "get",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          );
+          
+          const result = await response.json();
+          
+          if (result && result.attributes && result.attributes.picture) {
+            const userPicture = result.attributes.picture.trim() 
+              ? result.attributes.picture 
+              : defaultProfile;
+              
+            // Store in sessionStorage for consistent usage across components
+            sessionStorage.setItem("profilePicture", userPicture);
+          } else {
+            // Set default if no picture found
+            sessionStorage.setItem("profilePicture", defaultProfile);
+          }
+        } catch (error) {
+          console.error("Error fetching user profile:", error);
+          sessionStorage.setItem("profilePicture", defaultProfile);
+        }
+      }
+    };
+    
+    fetchUserProfile();
+  }, [token, userID]);
   const convertToNewFormat = (namesArray) => {
     if (!Array.isArray(namesArray)) return [];
     
@@ -1368,7 +1404,8 @@ const [privacy, setPrivacy] = useState("Public");
   };
 
   return (
-    <div className={styles.content} style={{ backgroundColor: "#171E4A", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+    <div className={styles.content} style={{ backgroundColor: "#171E4A", minHeight: "100vh", display: "flex", flexDirection: "column",transition: "none",
+      animation: "none" }}>
       <header 
   className={styles["top-app-bar"]}
   style={{
@@ -1686,67 +1723,69 @@ const [privacy, setPrivacy] = useState("Public");
     width: "100%",
   }}>
     <Avatar 
-      src={defaultProfile} 
+      src={sessionStorage.getItem("profilePicture") || defaultProfile} 
       alt="User" 
-      sx={{ width: 40, height: 40}}
+      sx={{ width: 100, height: 100}}
     />
     
     <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+  <Box sx={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+    <TextField
+      placeholder={`Share something about ${formattedTopicName}...`}
+      value={newPostContent}
+      onChange={(e) => setNewPostContent(e.target.value)}
+      disabled={!isLoggedIn}
+      fullWidth
+      variant="outlined"
+      size="small"
+      InputProps={{
+        sx: {
+          borderRadius: "24px",
+          backgroundColor: "rgba(255,255,255,0.05)",
+          color: "#e0e0e0",
+          padding: "4px 16px",
+          width: "100%",
+        }
+      }}
+    />
+    
+    {/* Visibility Toggle - Moved here */}
+    <DropdownButton 
+      onSelect={(visibility) => {
+        setPrivacy(visibility);
+      }}
+    />
+  </Box>
+  
+  {/* Hidden fields that expand when clicking in the textfield */}
+  <Collapse in={newPostContent.length > 0 || image !== null}>
+    <Box sx={{ 
+      display: 'flex', 
+      gap: '12px',
+      pt: 1,
+      justifyContent: 'space-between'
+    }}>
+      {/* Tag input */}
       <TextField
-        placeholder={`Share something about ${formattedTopicName}...`}
-        value={newPostContent}
-        onChange={(e) => setNewPostContent(e.target.value)}
+        placeholder="Add tags (comma separated)"
+        value={tags ? tags.join(',') : ''}
+        onChange={(e) => setTags(e.target.value.split(',').map(t => t.trim()))}
         disabled={!isLoggedIn}
-        fullWidth
-        variant="outlined"
         size="small"
-        InputProps={{
-          sx: {
-            borderRadius: "24px",
-            backgroundColor: "rgba(255,255,255,0.05)",
+        sx={{
+          flex: 1,
+          "& .MuiOutlinedInput-root": {
             color: "#e0e0e0",
-            padding: "4px 16px",
-            width: "100%",
+            backgroundColor: "rgba(255,255,255,0.05)",
+            borderRadius: "12px",
+            fontSize: "0.8rem",
+            height: "36px"
           }
         }}
       />
-      
-      {/* Hidden fields that expand when clicking in the textfield */}
-      <Collapse in={newPostContent.length > 0 || image !== null}>
-        <Box sx={{ 
-          display: 'flex', 
-          gap: '12px',
-          pt: 1,
-          justifyContent: 'space-between'
-        }}>
-          {/* Tag input */}
-          <TextField
-            placeholder="Add tags (comma separated)"
-            value={tags ? tags.join(',') : ''}
-            onChange={(e) => setTags(e.target.value.split(',').map(t => t.trim()))}
-            disabled={!isLoggedIn}
-            size="small"
-            sx={{
-              flex: 1,
-              "& .MuiOutlinedInput-root": {
-                color: "#e0e0e0",
-                backgroundColor: "rgba(255,255,255,0.05)",
-                borderRadius: "12px",
-                fontSize: "0.8rem",
-                height: "36px"
-              }
-            }}
-          />
-          
-          {/* Visibility Toggle */}
-          <DropdownButton 
-            onSelect={(visibility) => {
-              setPrivacy(visibility);
-            }}
-          />
-        </Box>
-      </Collapse>
     </Box>
+  </Collapse>
+</Box>
     
     <input
       type="file"
@@ -1946,63 +1985,70 @@ const [privacy, setPrivacy] = useState("Public");
         width: "100%",
       }}>
 
-        <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-        <TextField
-        placeholder={`Share`}
-        value={newPostContent}
-        onChange={(e) => setNewPostContent(e.target.value)}
-        disabled={!isLoggedIn}
-        fullWidth
-        variant="outlined"
-        size="small"
-        InputProps={{
+<Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+  <Box sx={{ 
+    display: 'flex', 
+    gap: '10px', 
+    alignItems: 'center',
+    flexDirection: isSmall ? "column" : "row" 
+  }}>
+    <TextField
+      placeholder={`Share`}
+      value={newPostContent}
+      onChange={(e) => setNewPostContent(e.target.value)}
+      disabled={!isLoggedIn}
+      fullWidth
+      variant="outlined"
+      size="small"
+      InputProps={{
         sx: {
-        borderRadius: "24px",
-        backgroundColor: "rgba(255,255,255,0.05)",
-        color: "#e0e0e0",
-        padding: "4px 16px",
-        width: "100%",
-      }
+          borderRadius: "24px",
+          backgroundColor: "rgba(255,255,255,0.05)",
+          color: "#e0e0e0",
+          padding: "4px 16px",
+          width: "100%",
+        }
       }}
-        />
+    />
+    
+    {/* Visibility Toggle - Moved here */}
+    <DropdownButton
+      onSelect={(visibility) => {
+        setPrivacy(visibility);
+      }}
+    />
+  </Box>
 
-      {/* Hidden fields that expand when clicking in the textfield */}
-        <Collapse in={newPostContent.length > 0 || image !== null}>
-        <Box sx={{
-        display: 'flex',
-        gap: '12px',
-        pt: 1,
-        justifyContent: 'space-between',
-          flexDirection: "column"
-      }}>
+  {/* Hidden fields that expand when clicking in the textfield */}
+  <Collapse in={newPostContent.length > 0 || image !== null}>
+    <Box sx={{
+      display: 'flex',
+      gap: '12px',
+      pt: 1,
+      justifyContent: 'space-between',
+      flexDirection: "column"
+    }}>
       {/* Tag input */}
-        <TextField
+      <TextField
         placeholder="Add tags (comma separated)"
         value={tags ? tags.join(',') : ''}
         onChange={(e) => setTags(e.target.value.split(',').map(t => t.trim()))}
         disabled={!isLoggedIn}
         size="small"
         sx={{
-        flex: 1,
-        "& .MuiOutlinedInput-root": {
-        color: "#e0e0e0",
-        backgroundColor: "rgba(255,255,255,0.05)",
-        borderRadius: "12px",
-        fontSize: "0.8rem",
-        height: "36px"
-      }
-      }}
-        />
-
-      {/* Visibility Toggle */}
-        <DropdownButton
-        onSelect={(visibility) => {
-        setPrivacy(visibility);
-      }}
-        />
-        </Box>
-        </Collapse>
-        </Box>
+          flex: 1,
+          "& .MuiOutlinedInput-root": {
+            color: "#e0e0e0",
+            backgroundColor: "rgba(255,255,255,0.05)",
+            borderRadius: "12px",
+            fontSize: "0.8rem",
+            height: "36px"
+          }
+        }}
+      />
+    </Box>
+  </Collapse>
+</Box>
 
           <div style = {{display: "flex", flexDirection: "column", gap: "15px"}}>
         <input

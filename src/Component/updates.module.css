@@ -1,6 +1,6 @@
 .page{
   width: calc(100% - 250px);
-  position: fixed;
+  position: absolute;
   height: 100%;
   left: 250px;
   overflow-y: scroll;
