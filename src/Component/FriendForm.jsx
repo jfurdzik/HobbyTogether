@@ -99,13 +99,15 @@ const FriendForm = ({ userid, loadFriends }) => {
       },
       body: JSON.stringify(requestBody),
     })
-      .then((res) => res.json())
-      .then((response) => {
-        console.log("Friend Request API Response:", response);
-        setResponseMessage("Friend request sent! ✅");
-        loadFriends();
-      })
-      .catch(() => alert("❌ Error sending friend request!"));
+    .then((res) => res.json())
+    .then((response) => {
+      console.log("Friend Request API Response:", response);
+      setResponseMessage("Friend request sent! ✅");
+      loadFriends(); // 🔁 Live refresh
+      setTimeout(() => setResponseMessage(""), 2000); // ✅ Optional: clears message after 2s
+    })
+    .catch(() => alert("❌ Error sending friend request!"));
+    
   };
   
   
