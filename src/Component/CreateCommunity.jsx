@@ -591,54 +591,53 @@ export const CreateCommunity = () => {
             }}
             disabled={loading}
           />
-          <TextField
- label="Community Description"
- variant="outlined"
- fullWidth
- multiline
- rows={4}
- value={communityDescription}
- onChange={(e) => setCommunityDescription(e.target.value)}
- placeholder="Add a description for your community"
- helperText=""
- sx={{
-  marginBottom: "10px",
-  "& .MuiOutlinedInput-root": {
-    color: "#e0e0e0",
-    backgroundColor: "rgba(255, 255, 255, 0.05)",
-    borderRadius: "12px",
-    "&:hover .MuiOutlinedInput-notchedOutline": {
-      borderColor: "rgba(187, 134, 252, 0.5)"
-    },
-    "&.Mui-focused": {
-      backgroundColor: "rgba(255, 255, 255, 0.05)"
-    },
-    "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-      borderColor: "#bb86fc"
-    },
-    "& textarea": {
-      backgroundColor: "transparent",
-      color: "#e0e0e0",
-      "::placeholder": {
-        color: "#ffffff",
-        opacity: 1 // ensures it's fully white, not faded
+<TextField
+  label="Community Description"
+  variant="outlined"
+  fullWidth
+  multiline
+  rows={4}
+  value={communityDescription}
+  onChange={(e) => setCommunityDescription(e.target.value)}
+  placeholder="Add a description for your community"
+  helperText=""
+  disabled={loading}
+  sx={{
+    marginBottom: "10px",
+    "& .MuiOutlinedInput-root": {
+      backgroundColor: "rgba(255, 255, 255, 0.05)",
+      borderRadius: "12px",
+      "& .MuiInputBase-inputMultiline": {
+        color: "#e0e0e0 !important", // <- force override
+        backgroundColor: "transparent !important",
+        caretColor: "#e0e0e0 !important",
+        "&::placeholder": {
+          color: "#ffffff",
+          opacity: 0.6
+        }
+      },
+      "&:hover .MuiOutlinedInput-notchedOutline": {
+        borderColor: "rgba(187, 134, 252, 0.5)"
+      },
+      "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+        borderColor: "#bb86fc"
       }
+    },
+    "& .MuiInputLabel-root": {
+      color: "rgba(255, 255, 255, 0.7)"
+    },
+    "& .MuiInputLabel-root.Mui-focused": {
+      color: "#bb86fc"
+    },
+    "& .MuiFormHelperText-root": {
+      color: "#ff4081"
     }
-  },
-  "& .MuiInputLabel-root": {
-    color: "rgba(255, 255, 255, 0.7)"
-  },
-  "& .MuiInputLabel-root.Mui-focused": {
-    color: "#bb86fc"
-  },
-  "& .MuiFormHelperText-root": {
-    color: "#ff4081"
-  }
-}}
-
- disabled={loading}
+  }}
 />
-          
+
+
+
+     
           <Typography variant="body2" sx={{ alignSelf: "flex-start", color: "rgba(255,255,255,0.5)" }}>
             {thumbnailPreview ? "Thumbnail uploaded" : "A default thumbnail will be used if none is uploaded"}
           </Typography>
