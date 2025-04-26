@@ -24,10 +24,8 @@ import DeleteConfirmationPg from "./Component/DeleteConfirmationPg";
 import {StyleGuide} from "./Component/StyleGuide";
 import {Explore} from "./Component/Explore";
 import { CreateCommunity } from "./Component/CreateCommunity";
+import HelpPage from "./Component/HelpPage";
 import {Updates} from "./Component/Updates";
-
-
-
 // App.jsx is the starting point for the application.  This is the component called by index, which will be rendered when
 // a user goes to your app URL.  This component will handle routing to other parts of your app, and any initial setup.
 
@@ -172,6 +170,7 @@ function App() {
               <Route path="/styleguide" element = {<StyleGuide />}/>
               <Route path="/explore" element = {<Explore />}/>
               <Route path="/create-community" element = {<CreateCommunity />}/>
+              <Route path="/help" element={<HelpPage />}/>
               <Route path="/updates" element = {<Updates />}/>
             </Routes>
           </div>
